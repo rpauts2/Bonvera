@@ -779,3 +779,61 @@ body {
   background:linear-gradient(145deg,rgba(29,21,49,.92),rgba(12,9,23,.97));
   box-shadow:0 8px 20px rgba(0,0,0,.2);
 }
+
+
+/* Support center — readable FAQ accordion and prominent contact action. */
+.support-faq-card {
+  border:1px solid rgba(192,132,252,.16);border-radius:19px;
+  background:linear-gradient(145deg,rgba(29,21,49,.92),rgba(12,9,23,.97));
+  box-shadow:0 8px 20px rgba(0,0,0,.2);
+  transition:border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.support-faq-card-open {
+  border-color:rgba(192,132,252,.36);
+  background:
+    radial-gradient(240px 120px at 100% 0%,rgba(168,85,247,.13),transparent 74%),
+    linear-gradient(145deg,rgba(34,23,57,.98),rgba(12,9,23,.99));
+  box-shadow:0 12px 28px rgba(0,0,0,.26),0 0 18px rgba(124,58,237,.08);
+}
+.support-faq-index {
+  display:flex;width:29px;height:29px;flex-shrink:0;align-items:center;justify-content:center;
+  border:1px solid rgba(192,132,252,.18);border-radius:10px;
+  background:rgba(139,92,246,.1);color:rgba(216,180,254,.8);
+  font-size:9px;font-weight:900;letter-spacing:.04em;
+}
+.support-faq-card-open .support-faq-index {
+  border-color:rgba(216,180,254,.35);background:rgba(139,92,246,.2);color:#f3e8ff;
+}
+.support-faq-answer {border-top:1px solid rgba(192,132,252,.1);margin:0 16px;padding-top:12px;}
+.support-contact-button {
+  display:flex;min-height:50px;align-items:center;justify-content:center;gap:9px;
+  border:1px solid rgba(216,180,254,.32);border-radius:16px;
+  background:linear-gradient(105deg,#6d28d9,#9333ea 58%,#7c3aed);
+  color:white;font-size:13px;font-weight:900;
+  box-shadow:0 10px 24px rgba(124,58,237,.25),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.settings-form-card {
+  border:1px solid rgba(192,132,252,.23);border-radius:23px;
+  background:
+    radial-gradient(260px 130px at 100% 0%,rgba(168,85,247,.14),transparent 76%),
+    linear-gradient(150deg,rgba(31,21,52,.97),rgba(12,9,23,.99));
+  box-shadow:0 14px 32px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.settings-input {min-height:48px;border-color:rgba(192,132,252,.2);border-radius:14px;background:rgba(8,7,18,.62);}
+.settings-input:focus {border-color:rgba(192,132,252,.6);box-shadow:0 0 0 3px rgba(139,92,246,.12);}
+.settings-security-note {
+  border:1px solid rgba(52,211,153,.17);border-radius:18px;
+  background:linear-gradient(120deg,rgba(16,185,129,.07),rgba(20,14,34,.86));
+}
+.settings-link-card {
+  border:1px solid rgba(192,132,252,.16);border-radius:17px;
+  background:linear-gradient(145deg,rgba(29,21,49,.9),rgba(12,9,23,.96));
+  box-shadow:0 8px 18px rgba(0,0,0,.18);
+  transition:border-color .18s ease,transform .18s ease;
+}
+.settings-link-card:active {transform:scale(.99);border-color:rgba(192,132,252,.35);}
+.rules-card {
+  border:1px solid rgba(192,132,252,.15);border-radius:20px;
+  background:linear-gradient(145deg,rgba(29,21,49,.9),rgba(12,9,23,.97));
+  box-shadow:0 10px 24px rgba(0,0,0,.2);
+}

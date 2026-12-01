@@ -1814,8 +1814,6 @@ def setup_tma(app: web.Application, bot):
     r.add_post("/api/v1/admin/applications/{id}/action", admin_app_action)
     r.add_put("/api/v1/admin/applications/{id}/reward", admin_application_reward_update)
     r.add_put("/api/v1/admin/users/{id}/balance", admin_user_balance_update)
-    r.add_put("/api/v1/admin/applications/{id}/reward", admin_application_reward_update)
-    r.add_put("/api/v1/admin/users/{id}/balance", admin_user_balance_update)
     r.add_post("/api/v1/admin/postbacks/{id}/bind", admin_postback_bind)
     r.add_get("/api/v1/admin/applications/{id}/proof/{idx}", admin_proof_file)
     r.add_post("/api/v1/admin/users/{id}/action", admin_user_action)

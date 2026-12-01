@@ -130,3 +130,19 @@ test("a sportsbook offer uses its own branded campaign banner", async () => {
   assert.ok(html.includes("/offers/bk/pari.svg"), "PARI uses its custom banner");
   assert.ok(!html.includes("/fallback-sportsbook.png"), "generic artwork is not used when a brand banner exists");
 });
+
+
+test("upcoming bookmaker partners render branded teasers without implying availability", async () => {
+  const { UpcomingBookmakers } = await loadModule("/src/components/UpcomingBookmakers.tsx");
+  const html = await render(React.createElement(UpcomingBookmakers));
+
+  for (const name of ["БК Зенит", "Бет-М", "Леон", "Winline", "Betboom"]) {
+    assert.ok(html.includes(name), `${name} is listed`);
+  }
+  assert.equal((html.match(/>Скоро<\/span>/g) ?? []).length, 5, "every partner is marked as coming soon");
+  assert.ok(html.includes("Условия и вознаграждение появятся после проверки"));
+  assert.ok(!html.includes("<a "), "unverified partner cards are not clickable");
+  for (const slug of ["zenit", "bet-m", "leon", "winline", "betboom"]) {
+    assert.ok(html.includes(`/offers/bk/upcoming-${slug}.svg`), `${slug} has its own banner`);
+  }
+});

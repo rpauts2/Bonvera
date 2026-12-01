@@ -50,14 +50,14 @@ export default function Settings() {
       {meta && (
         <>
           <section className="px-5">
-            <div className="card-glass space-y-3 p-5">
+            <div className="settings-form-card space-y-4 p-5">
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-indigo-300/75" htmlFor="sbp-bank">
                   Банк получателя
                 </label>
                 <select
                   id="sbp-bank"
-                  className="input-dark appearance-none"
+                  className="input-dark settings-input appearance-none"
                   value={bank}
                   onChange={(e) => setBank(e.target.value)}
                 >
@@ -77,7 +77,7 @@ export default function Settings() {
                 </label>
                 <input
                   id="sbp-phone"
-                  className="input-dark"
+                  className="input-dark settings-input"
                   inputMode="tel"
                   placeholder={user?.sbp_phone_masked ? "Оставь пустым, чтобы не менять" : "+7 900 000-00-00"}
                   value={phone}
@@ -96,7 +96,7 @@ export default function Settings() {
           </section>
 
           <section className="px-5 pt-3">
-            <div className="card-glass flex gap-2.5 p-4 text-[12px] leading-relaxed text-indigo-200/65">
+            <div className="settings-security-note flex gap-2.5 p-4 text-[12px] leading-relaxed text-indigo-200/70">
               <Icon name="lock" className="mt-0.5 h-4 w-4 shrink-0 text-emerald-glow" />
               <span>
                 Телефон шифруется и используется только для переводов по СБП. Мы никогда не запрашиваем
@@ -107,7 +107,7 @@ export default function Settings() {
 
           <SectionTitle>Документы</SectionTitle>
           <section className="space-y-2 px-5 pb-8">
-            <Link to="/rules" className="card-glass flex items-center gap-3 p-4" onClick={() => haptic("light")}>
+            <Link to="/rules" className="settings-link-card flex items-center gap-3 p-4" onClick={() => haptic("light")}>
               <Icon name="doc" className="h-5 w-5 text-royal-soft" />
               <span className="flex-1 text-sm font-bold">Правила сервиса</span>
               <Icon name="chevron-right" className="h-4 w-4 text-indigo-300/40" />

@@ -33,7 +33,7 @@ export interface OfferCard {
   brand: string;
   brand_slug: string;
   emoji: string;
-  category: "cards" | "bk" | "mfo" | "cpl";
+  category: string;
   kind: string;
   reward: number;
   condition: string;

@@ -837,3 +837,22 @@ body {
   background:linear-gradient(145deg,rgba(29,21,49,.9),rgba(12,9,23,.97));
   box-shadow:0 10px 24px rgba(0,0,0,.2);
 }
+
+
+/* Notifications and tasks — consistent premium violet surfaces. */
+.notifications-list {padding-top:2px;}
+.notification-card {position:relative;overflow:hidden;align-items:flex-start;border:1px solid rgba(192,132,252,.17);border-radius:19px;background:radial-gradient(190px 100px at 100% 0%,rgba(168,85,247,.12),transparent 76%),linear-gradient(150deg,rgba(30,21,51,.94),rgba(12,9,24,.98));box-shadow:0 9px 22px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.035);transition:transform .18s ease,border-color .18s ease,background .18s ease;}
+.notification-icon {border:1px solid rgba(192,132,252,.2);background:linear-gradient(145deg,rgba(168,85,247,.22),rgba(109,40,217,.12));box-shadow:0 5px 14px rgba(124,58,237,.12);}
+.notification-title {color:#faf5ff;line-height:1.35;}
+.notification-copy {color:rgba(221,214,254,.68);}
+.notification-date {font-size:10px;font-weight:650;letter-spacing:.01em;color:rgba(196,181,253,.42);}
+@media (hover:hover) and (pointer:fine) {.notification-card:hover {transform:translateY(-2px);border-color:rgba(192,132,252,.38);}}
+.task-card {border:1px solid rgba(192,132,252,.18);background:radial-gradient(250px 130px at 100% 0%,rgba(168,85,247,.12),transparent 76%),linear-gradient(150deg,rgba(30,21,51,.95),rgba(12,9,24,.99));box-shadow:0 11px 26px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.035);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;}
+.task-card-done {border-color:rgba(52,211,153,.28);background:radial-gradient(240px 120px at 100% 0%,rgba(16,185,129,.1),transparent 76%),linear-gradient(150deg,rgba(24,38,48,.95),rgba(12,16,25,.99));}
+.task-icon {border:1px solid rgba(192,132,252,.18);box-shadow:0 6px 16px rgba(0,0,0,.2);}
+.task-card-done .task-icon {border-color:rgba(52,211,153,.25);}
+.task-title {color:#faf5ff;line-height:1.35;}
+.task-reward {white-space:nowrap;letter-spacing:-.025em;}
+.tasks-summary {border-color:rgba(192,132,252,.22);background:radial-gradient(230px 140px at 100% 0%,rgba(168,85,247,.19),transparent 75%),linear-gradient(145deg,#21143b,#101326 70%,#0b1020);box-shadow:0 14px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.05);}
+@media (hover:hover) and (pointer:fine) {.task-card:not(.task-card-done):hover {transform:translateY(-2px);border-color:rgba(192,132,252,.36);box-shadow:0 15px 32px rgba(0,0,0,.32),0 0 20px rgba(124,58,237,.08);}}
+@media (max-width:360px) {.task-card {padding:15px;}.task-reward {font-size:14px;}.notification-card {gap:10px;padding:13px;}}

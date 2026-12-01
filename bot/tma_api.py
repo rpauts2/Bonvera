@@ -1049,6 +1049,7 @@ async def admin_application_reward_update(request):
         return err("bad_reason", "Укажи причину изменения длиной от 3 до 500 символов.")
     bot = request.app[BOT_KEY]
     referral_notice = None
+    adjustment_notices = []
     async with Session() as s:
         deal = (await s.execute(select(App).where(App.id == app_id).with_for_update())).scalar_one_or_none()
         if deal is None:
@@ -1066,13 +1067,21 @@ async def admin_application_reward_update(request):
             credit = (await s.execute(select(WalletEntry).where(WalletEntry.ref == f"app:{deal.id}").with_for_update())).scalar_one_or_none()
             if credit is None:
                 return err("ledger_missing", "Не найдена исходная операция начисления. Сначала нужна сверка баланса.", 409)
-            if delta:
+            if delta > 0:
                 user.balance += delta
                 s.add(WalletEntry(
                     user_id=user.id, amount=delta, kind="admin_adjustment",
                     ref=f"admin-app-reward:{deal.id}:{uuid4().hex}",
                     note=f"Корректировка награды по заявке #{deal.id}: {reason}"[:1000],
                 ))
+            elif delta < 0:
+                from bot.logic import clawback_credit
+                user, notices = await clawback_credit(
+                    s, user.id, -delta, f"admin-app-reward:{deal.id}:{uuid4().hex}",
+                    "admin_adjustment", f"Уменьшение награды по заявке #{deal.id}: {reason}",
+                    actor_id=request["uid"],
+                )
+                adjustment_notices.extend(notices)
             deal.cashback = target
             # Keep an already-issued referral commission aligned with the corrected deal reward.
             ref_acc = (await s.execute(select(RefAcc).where(RefAcc.app_id == deal.id).with_for_update())).scalar_one_or_none()
@@ -1082,12 +1091,21 @@ async def admin_application_reward_update(request):
                 if referral_delta:
                     referrer = (await s.execute(select(User).where(User.id == ref_acc.referrer_id).with_for_update())).scalar_one_or_none()
                     if referrer is not None:
-                        referrer.balance += referral_delta
-                        s.add(WalletEntry(
-                            user_id=referrer.id, amount=referral_delta, kind="admin_adjustment",
-                            ref=f"admin-ref-reward:{deal.id}:{uuid4().hex}",
-                            note=f"Корректировка реферального бонуса по заявке #{deal.id}"[:1000],
-                        ))
+                        if referral_delta > 0:
+                            referrer.balance += referral_delta
+                            s.add(WalletEntry(
+                                user_id=referrer.id, amount=referral_delta, kind="admin_adjustment",
+                                ref=f"admin-ref-reward:{deal.id}:{uuid4().hex}",
+                                note=f"Корректировка реферального бонуса по заявке #{deal.id}"[:1000],
+                            ))
+                        elif referral_delta < 0:
+                            from bot.logic import clawback_credit
+                            referrer, notices = await clawback_credit(
+                                s, referrer.id, -referral_delta, f"admin-ref-reward:{deal.id}:{uuid4().hex}",
+                                "admin_adjustment", f"Уменьшение реферального бонуса по заявке #{deal.id}",
+                                actor_id=request["uid"],
+                            )
+                            adjustment_notices.extend(notices)
                         referral_notice = (referrer.id, referral_delta, int(referrer.balance))
                 ref_acc.amount = expected_referral
         snapshot["reward"] = target
@@ -1100,6 +1118,8 @@ async def admin_application_reward_update(request):
                            f"Награда {old_reward} → {target} ₽; изменение {delta:+d} ₽; credited={credited}; причина: {reason}")
         user_balance = int(user.balance or 0)
         await s.commit()
+    for notice_user_id, notice_text in adjustment_notices:
+        await notify(bot, notice_user_id, notice_text)
     await notify(bot, deal.user_id,
                  f"ℹ️ Вознаграждение по заявке #{deal.id} изменено: {old_reward} → {target} ₽."
                  + (f" Доступный баланс: {user_balance} ₽." if credited else " Новая сумма будет начислена после подтверждения заявки."))

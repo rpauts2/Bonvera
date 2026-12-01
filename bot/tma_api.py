@@ -1639,7 +1639,7 @@ def _offer_import_row(raw, line: int):
     if isinstance(raw_reward, bool):
         return None, "user_reward должен быть целым числом"
     if raw_reward is None or str(raw_reward).strip() == "":
-        user_reward = (rate * 8 // 100 // 10) * 10
+        user_reward = (rate * 80 // 100 // 10) * 10
     else:
         try:
             user_reward = int(str(raw_reward).strip())

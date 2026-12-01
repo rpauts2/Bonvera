@@ -632,3 +632,21 @@ body {
   .offer-showcase-art {aspect-ratio:16/7.8;}
   .offer-showcase-body {padding:12px;}
 }
+
+
+/* Wallet and balance hierarchy: keep money prominent without the old gold theme. */
+.home-balance-card {
+  border:1px solid rgba(192,132,252,.3);
+  background:
+    radial-gradient(360px 180px at 100% 0%,rgba(168,85,247,.22),transparent 68%),
+    radial-gradient(300px 180px at 0% 100%,rgba(124,58,237,.13),transparent 70%),
+    linear-gradient(145deg,rgba(39,23,67,.97),rgba(12,8,23,.99));
+  box-shadow:0 16px 40px rgba(0,0,0,.4),0 0 26px rgba(124,58,237,.15);
+}
+.wallet-balance-hero {
+  border-color:rgba(192,132,252,.3);
+  background:
+    radial-gradient(380px 200px at 15% -15%,rgba(168,85,247,.22),transparent 65%),
+    linear-gradient(150deg,rgba(39,23,67,.97),rgba(13,9,25,.99));
+  box-shadow:0 16px 40px rgba(0,0,0,.4),0 0 26px rgba(124,58,237,.15);
+}

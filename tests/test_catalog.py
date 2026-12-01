@@ -6,10 +6,16 @@ import sys
 sys.path.insert(0, str(ROOT))
 DATA = yaml.safe_load((ROOT / "catalog.yaml").read_text(encoding="utf-8"))["offers"]
 
-def test_exact_user_catalog_counts():
-    assert len(DATA) == 93
-    counts = {cat: sum(x["category"] == cat for x in DATA) for cat in ("cards", "bk", "mfo", "cpl")}
-    assert counts == {"cards": 16, "bk": 6, "mfo": 52, "cpl": 19}
+def test_expanded_catalog_counts_and_categories():
+    assert len(DATA) == 171
+    counts = {cat: sum(x["category"] == cat for x in DATA) for cat in (
+        "cards", "bk", "mfo", "cpl", "deposits", "invest", "mortgage", "loans", "other", "games", "telecom"
+    )}
+    assert counts == {
+        "cards": 16, "bk": 6, "mfo": 52, "cpl": 19,
+        "deposits": 16, "invest": 10, "mortgage": 1, "loans": 1,
+        "other": 16, "games": 25, "telecom": 9,
+    }
 
 def test_offer_codes_are_unique():
     codes = [x["code"] for x in DATA]
@@ -18,6 +24,8 @@ def test_offer_codes_are_unique():
 def test_each_offer_has_unique_asset():
     paths = []
     for offer in DATA:
+        if offer.get("enabled") is False:
+            continue
         base = ROOT / "assets" / "offers" / offer["category"] / offer["code"]
         active = next((base.with_suffix(ext) for ext in (".svg", ".jpg", ".jpeg", ".webp", ".png") if base.with_suffix(ext).is_file()), None)
         assert active is not None, offer["code"]
@@ -32,6 +40,8 @@ def test_all_catalog_offer_images_resolve_to_existing_assets():
     from bot.services import offer_image_url
 
     for item in DATA:
+        if item.get("enabled") is False:
+            continue
         offer = SimpleNamespace(
             image_path=f"assets/offers/{item['category']}/{item['code']}.jpg",
             code=item["code"],
@@ -70,7 +80,7 @@ def test_offer_image_url_prefers_reviewed_svg_and_falls_back_to_jpg(tmp_path, mo
     assert offer_image_url(offer, bank) == "/assets/offers/cards/custom.jpg"
 
 def test_user_reward_and_hold_are_exact_and_nonzero():
-    assert all(x["reward"] > 0 for x in DATA)
+    assert all(x["reward"] > 0 or x.get("enabled") is False for x in DATA)
     assert all(x["hold"] in (14, 30, 45, 60) for x in DATA)
 
 def test_age_ranges_are_exact():
@@ -82,7 +92,7 @@ def test_age_ranges_are_exact():
     assert by_code["davaka"] == (18, 75)
     for code in ("baltbet", "melbet", "mts_dengi", "alfa_bank_apelsinovaya"):
         assert by_code[code] == (18, 120)
-    assert sum(1 for x in DATA if (x["age_min"],x["age_max"]) == (18,120)) == 88
+    assert sum(1 for x in DATA if (x["age_min"],x["age_max"]) == (18,120)) == 166
 
 def test_bk_rewards_separate_from_network_commission_and_promos():
     bks = [x for x in DATA if x["category"] == "bk"]
@@ -184,7 +194,7 @@ def test_legacy_single_proof_does_not_bypass_multi_step_review():
     assert len(labels) == 2
 
 
-def test_evidence_checklists_exist_for_all_93_offers():
+def test_evidence_checklists_exist_for_all_171_offers():
     from bot.evidence import required_proofs, verification
     for offer in DATA:
         proofs = required_proofs(offer["category"], offer["condition"], offer.get("kind", ""))
@@ -311,3 +321,20 @@ def test_alembic_chain_has_one_latest_head():
     assert revisions["0006_deal_messages"] == "0005_tma_sessions"
     assert revisions["0005_tma_sessions"] == "0004_offer_audit"
     assert revisions["0004_offer_audit"] == "0003_age_withdrawal_audit"
+
+
+def test_new_cpa_drafts_are_disabled_and_keep_the_20_percent_margin():
+    drafts = [item for item in DATA if item.get("enabled") is False]
+    assert len(drafts) == 78
+    assert all(not item["url"] for item in drafts)
+    for item in drafts:
+        payout = int(item.get("network_payout", 0))
+        expected = (int(payout * 0.8) // 10) * 10
+        assert item["reward"] == expected, item["code"]
+
+
+def test_new_offer_categories_have_no_accidental_live_links():
+    categories = {"deposits", "invest", "mortgage", "loans", "other", "games", "telecom"}
+    drafts = [item for item in DATA if item["category"] in categories]
+    assert len(drafts) == 78
+    assert all(item.get("enabled") is False and item.get("url", "") == "" for item in drafts)

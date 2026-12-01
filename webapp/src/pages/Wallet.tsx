@@ -17,7 +17,7 @@ export default function Wallet() {
       {data && (
         <>
           <section className="px-5">
-            <div className="card-gold relative overflow-hidden p-5">
+            <div className="wallet-balance-hero card-gold relative overflow-hidden p-5">
               <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-gold/10 blur-2xl" />
               <div className="text-xs font-semibold uppercase tracking-wider text-indigo-300/70">
                 Доступно к выводу

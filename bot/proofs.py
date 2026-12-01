@@ -51,8 +51,10 @@ def proofs_complete(app, offer=None, require_submission=True):
 
 
 def awaiting_admin_review(app, offer=None):
-    """True only for a complete, newly submitted proof package not yet reviewed."""
+    """True for an unreviewed proof package or an expired network-approved hold."""
     verification = app.verification or {}
+    if app.status == "hold" and verification.get("network_approved"):
+        return bool(app.hold_until and app.hold_until <= datetime.utcnow())
     submitted_at = verification.get("proof_submitted_at")
     if not submitted_at:
         # The user uploaded evidence but never pressed "send": still put the deal

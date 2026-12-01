@@ -338,3 +338,15 @@ def test_new_offer_categories_have_no_accidental_live_links():
     drafts = [item for item in DATA if item["category"] in categories]
     assert len(drafts) == 78
     assert all(item.get("enabled") is False and item.get("url", "") == "" for item in drafts)
+
+
+def test_new_catalog_categories_have_branded_default_artwork():
+    from types import SimpleNamespace
+    from bot.services import offer_image_url
+
+    for category in ("deposits", "invest", "mortgage", "loans", "other", "games", "telecom"):
+        offer = SimpleNamespace(image_path=f"assets/offers/{category}/missing.jpg", code="missing")
+        bank = SimpleNamespace(category=category, slug="missing")
+        expected = f"/assets/offers/{category}/default.svg"
+        assert offer_image_url(offer, bank) == expected
+        assert (ROOT / expected.lstrip("/")).is_file()

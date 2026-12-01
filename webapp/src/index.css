@@ -740,3 +740,42 @@ body {
 }
 .wallet-history-icon-in {color:#86efac;background:rgba(16,185,129,.11);}
 .wallet-history-icon-out {color:#fda4af;background:rgba(244,63,94,.1);}
+
+
+/* Achievements — collectible premium cards with clear unlocked/locked states. */
+.achievement-card {
+  position:relative;display:flex;min-width:0;flex-direction:column;align-items:center;gap:8px;
+  overflow:hidden;border:1px solid rgba(192,132,252,.17);border-radius:22px;
+  padding:18px 13px 15px;text-align:center;
+  background:linear-gradient(155deg,rgba(30,21,52,.93),rgba(12,9,23,.98));
+  box-shadow:0 10px 24px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.achievement-card-unlocked {
+  border-color:rgba(192,132,252,.35);
+  background:
+    radial-gradient(170px 110px at 50% 0%,rgba(168,85,247,.19),transparent 75%),
+    linear-gradient(155deg,rgba(39,25,66,.98),rgba(12,9,23,.99));
+}
+.achievement-card-locked {opacity:.68;filter:saturate(.62);}
+.achievement-icon {
+  display:flex;height:58px;width:58px;align-items:center;justify-content:center;
+  border-radius:19px;border:1px solid rgba(192,132,252,.18);
+}
+.achievement-icon-unlocked {
+  border-color:rgba(216,180,254,.35);color:#e9d5ff;
+  background:linear-gradient(145deg,rgba(168,85,247,.25),rgba(109,40,217,.12));
+  box-shadow:0 8px 22px rgba(124,58,237,.18),inset 0 1px 0 rgba(255,255,255,.1);
+}
+.achievement-icon-locked {color:rgba(196,181,253,.5);background:rgba(30,25,48,.85);}
+.leaderboard-me-card {
+  border:1px solid rgba(192,132,252,.28);border-radius:22px;
+  background:
+    radial-gradient(250px 130px at 100% 0%,rgba(168,85,247,.2),transparent 74%),
+    linear-gradient(145deg,rgba(39,25,66,.97),rgba(12,9,23,.99));
+  box-shadow:0 14px 32px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.04);
+}
+.leaderboard-row {
+  border:1px solid rgba(192,132,252,.16);border-radius:18px;
+  background:linear-gradient(145deg,rgba(29,21,49,.92),rgba(12,9,23,.97));
+  box-shadow:0 8px 20px rgba(0,0,0,.2);
+}

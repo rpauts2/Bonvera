@@ -149,3 +149,17 @@ test("upcoming bookmaker partners render branded teasers without implying availa
     assert.ok(html.includes(`/offers/bk/upcoming-${slug}.svg`), `${slug} has its own banner`);
   }
 });
+
+
+test("the catalog groups finance products and exposes the new verticals", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const path = await import("node:path");
+  const { projectRoot } = await import("./harness.mjs");
+  const source = await readFile(path.join(projectRoot, "src/pages/Catalog.tsx"), "utf8");
+
+  for (const label of ["Банки и финансы", "Вклады", "Инвестиции", "Ипотека", "РКО", "Игры", "Связь", "Прочее"]) {
+    assert.ok(source.includes(label), `catalog includes ${label}`);
+  }
+  assert.ok(source.includes('category === "finance"'), "finance parent filter is wired");
+  assert.ok(source.includes('category === "rko"'), "RKO remains a separate finance subcategory");
+});

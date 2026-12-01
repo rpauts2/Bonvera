@@ -56,9 +56,9 @@ export default function Wallet() {
           <section className="mt-3 grid grid-cols-2 gap-3 px-5">
             <div className="card-glass p-4">
               <div className="flex items-center gap-1.5 text-[12px] text-indigo-300/75">
-                <Icon name="clock" className="h-3.5 w-3.5 text-gold" /> Холд сети
+                <Icon name="clock" className="h-3.5 w-3.5 text-violet-200" /> Холд сети
               </div>
-              <div className="mt-1 text-lg font-extrabold text-gold">{rub(data.summary.hold)}</div>
+              <div className="mt-1 text-lg font-extrabold text-violet-200">{rub(data.summary.hold)}</div>
               <div className="mt-0.5 text-[12px] leading-snug text-indigo-300/40">
                 ожидание подтверждения партнёрской сетью
               </div>

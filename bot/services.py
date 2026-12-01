@@ -242,7 +242,11 @@ async def offer_card(s: Session, o: Offer, bk: Bank, uid: int, taken: set[int], 
 async def list_offers(s: Session, uid: int, q: str = "", category: str = "", sort: str = "reward", available_only: bool = False, card_type: str = "") -> list[dict]:
     u = await s.get(User, uid)
     stmt = select(Offer, Bank).join(Bank, Bank.id == Offer.bank_id)
-    if category in ("cards", "bk", "mfo", "cpl"):
+    if category == "finance":
+        stmt = stmt.where(Bank.category.in_(["cards", "deposits", "invest", "mortgage", "rko"]))
+    elif category == "loans":
+        stmt = stmt.where(Bank.category.in_(["mfo", "loans"]))
+    elif category in ("cards", "bk", "mfo", "cpl", "deposits", "invest", "mortgage", "rko", "games", "telecom", "other"):
         stmt = stmt.where(Bank.category == category)
     if card_type in ("debit", "credit"):
         stmt = stmt.where(Offer.kind == card_type)

@@ -5,9 +5,9 @@ from sqlalchemy import select
 from bot.db import Session, Bank, Offer, Tier, CatalogState
 from bot.evidence import verification, required_proofs
 
-CATEGORY_EMOJI = {"cards":"💳", "bk":"⚽", "mfo":"🏦", "cpl":"📝"}
-CATEGORY_RU = {"cards":"Карты", "bk":"Букмекеры", "mfo":"Займы МФО", "cpl":"Заявки МФО"}
-CATALOG_VERSION = "user-supplied-93-offer-list-2026-11-13-final"
+CATEGORY_EMOJI = {"cards":"💳", "bk":"⚽", "mfo":"🏦", "cpl":"📝", "deposits":"💰", "invest":"📈", "mortgage":"🏠", "loans":"🏦", "other":"🧩", "games":"🎮", "telecom":"📱"}
+CATEGORY_RU = {"cards":"Карты", "bk":"Букмекеры", "mfo":"Займы МФО", "cpl":"Заявки МФО", "deposits":"Вклады", "invest":"Инвестиции", "mortgage":"Ипотека", "loans":"Кредиты", "other":"Прочее", "games":"Игры", "telecom":"Связь"}
+CATALOG_VERSION = "expanded-171-offers-cpa-drafts-2026-12-01-v1"
 PROOF_TEMPLATE_VERSION = "evidence-checklist-v2-fio-card-issue-mfo-disbursement-bk-settled-bet"
 
 
@@ -47,7 +47,7 @@ async def seed(path="catalog.yaml"):
                 o.name = row["title"]
                 o.action = condition
                 o.condition_text = condition
-                o.condition_type = {"cards":"card_issue_purchase", "bk":"bk_registration_deposit_bet", "mfo":"loan_issued", "cpl":"lead_form"}[cat]
+                o.condition_type = {"cards":"card_issue_purchase", "bk":"bk_registration_deposit_bet", "mfo":"loan_issued", "cpl":"lead_form"}.get(cat, "custom")
                 o.hold = row["hold"]
                 o.age = row["age_min"]
                 o.age_min = row["age_min"]
@@ -57,7 +57,7 @@ async def seed(path="catalog.yaml"):
                 o.image_path = f"assets/offers/{cat}/{row['code']}.jpg"
                 o.source_url = row.get("source_url", "")
                 o.notes = row.get("note", "")
-                o.enabled = True
+                o.enabled = bool(row.get("enabled", True))
             elif is_new:
                 o.enabled = True
             if sync_proofs or is_new:
@@ -73,7 +73,7 @@ async def seed(path="catalog.yaml"):
                 o.url = row.get("url", "")
             if is_new:
                 o.approval = ""
-                s.add(Tier(offer_id=o.id, payout=0, cashback=row["reward"], label="Вознаграждение пользователю по каталогу владельца"))
+                s.add(Tier(offer_id=o.id, payout=int(row.get("network_payout", 0)), cashback=row["reward"], label="Вознаграждение пользователю Bonvera"))
             else:
                 tiers = (await s.execute(select(Tier).where(Tier.offer_id == o.id).order_by(Tier.id))).scalars().all()
                 if not tiers:
@@ -81,8 +81,9 @@ async def seed(path="catalog.yaml"):
                 else:
                     if sync_catalog:
                         tiers[0].cashback = row["reward"]
-                        # Do not overwrite a network payout manually entered by admin.
-                    tiers[0].label = "Вознаграждение пользователю по каталогу владельца"
+                        tiers[0].payout = int(row.get("network_payout", tiers[0].payout or 0))
+                        # Network payout and user cashback are stored separately.
+                    tiers[0].label = "Вознаграждение пользователю Bonvera"
                     for extra in tiers[1:]:
                         await s.delete(extra)
         # Retain legacy records for existing deal history, but remove them from the public catalog.

@@ -1228,11 +1228,11 @@ async def admin_app_action(request):
                 if verification.get("proof_submitted_at"):
                     verification["proof_reviewed_at"] = verification["proof_submitted_at"]
                 deal.verification = verification
-                comment = f"Ручной холд {days} дней через веб-админку; ожидается решение сети"
+                comment = f"Ручной холд {days} дней через веб-админку; " + ("сеть уже подтвердила конверсию" if verification.get("network_approved") else "ожидается решение сети")
             s.add(DealEvent(app_id=deal.id, actor_id=request["uid"], event="hold_set", from_status=old, to_status=deal.status, comment=comment))
             await _admin_audit(s, request["uid"], "application_hold", "application", deal.id, comment)
             await s.commit()
-            await notify(bot, deal.user_id, f"⏳ Заявка #{deal.id} переведена в холд до {deal.hold_until:%d.%m.%Y}. Ожидаем проверку партнёрской сети.")
+            await notify(bot, deal.user_id, f"⏳ Заявка #{deal.id} переведена в холд до {deal.hold_until:%d.%m.%Y}. " + ("Партнёрская сеть уже подтвердила конверсию." if (deal.verification or {}).get("network_approved") else "Ожидаем проверку партнёрской сети."))
             return ok({"id": app_id, "status": "hold"})
         reason = body.get("reason", "") if isinstance(body, dict) else ""
         reason = reason.strip() if isinstance(reason, str) else ""

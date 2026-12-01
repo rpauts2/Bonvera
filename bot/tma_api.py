@@ -1289,7 +1289,7 @@ async def admin_postback_bind(request):
             deal.hold_alerted_at = None
             s.add(DealEvent(app_id=deal.id, actor_id=request["uid"], event="network_approved_manual", from_status=old, to_status="hold",
                             comment=f"Ручная привязка постбэка #{postback.id}: сеть подтвердила конверсию; холд {days} дней до {deal.hold_until:%Y-%m-%d}"))
-            notice = (deal.user_id, f"✅ Партнёрская сеть подтвердила сделку #{deal.id}.\n⏳ Вознаграждение {int((deal.offer_snapshot or {}).get('reward', 0))} ₽ в холде до {deal.hold_until:%d.%m.%Y}. После окончания холда администратор проверит сделку и доказательства; деньги станут доступны после ручного подтверждения.")
+            notice = (deal.user_id, f"✅ Партнёрская сеть подтвердила сделку #{deal.id}.\n⏳ Вознаграждение {int((deal.offer_snapshot or {}).get('reward', 0))} ₽ в холде до {deal.hold_until:%d.%m.%Y}. После окончания холда администратор завершит проверку и начислит вознаграждение. Если сеть уже подтвердила конверсию, отдельные скриншоты не обязательны.")
         await _admin_audit(s, request["uid"], "postback_bound", "postback", str(postback.id), f"app_id={deal.id}; lead_id={_pb_lead_id(postback.raw) or '—'}")
         result = {"id": postback.id, "subid": postback.subid, "app_id": deal.id, "status": deal.status, "payout": deal.payout}
         await s.commit()

@@ -12,6 +12,7 @@ from collections import deque
 from datetime import datetime, timedelta
 from io import BytesIO
 from pathlib import Path
+from uuid import uuid4
 
 from aiohttp import web
 from sqlalchemy import delete, select
@@ -20,7 +21,7 @@ from sqlalchemy.exc import IntegrityError
 from bot import services
 from bot.bonuses import CHANNEL_BONUS, grant_bonus
 from bot.config import cfg
-from bot.db import AdminAuditEvent, App, Bank, BroadcastCampaign, DealEvent, DealMessage, Offer, OfferEvent, PayoutEvent, PayoutReq, PbLog, Session, TmaSession, Tier, User, WalletEntry
+from bot.db import AdminAuditEvent, App, Bank, BroadcastCampaign, DealEvent, DealMessage, Offer, OfferEvent, PayoutEvent, PayoutReq, PbLog, RefAcc, Session, TmaSession, Tier, User, WalletEntry
 from bot.logic import notify, parse_subid, phone_decrypt, phone_encrypt, phone_norm, phash, subid
 from bot.proofs import proof_progress, proofs_complete
 from bot.tma_auth import InitDataError, create_session, session_user_id, token_hash, verify_init_data, verify_telegram_login
@@ -982,6 +983,133 @@ async def admin_user_action(request):
     return ok({"id": uid, "banned": banned})
 
 
+async def admin_user_balance_update(request):
+    """Set the user's available balance through an auditable wallet ledger entry."""
+    if request["uid"] not in cfg.admins:
+        return err("forbidden", "Нет доступа.", 403)
+    try:
+        uid = int(request.match_info["id"])
+        body = await request.json()
+    except Exception:
+        return err("bad_request", "Некорректный запрос.")
+    if not isinstance(body, dict) or isinstance(body.get("balance"), bool):
+        return err("bad_json", "Укажи новый доступный баланс и причину изменения.")
+    try:
+        target = int(body.get("balance"))
+    except (TypeError, ValueError):
+        return err("bad_balance", "Баланс должен быть целым числом.")
+    reason = body.get("reason")
+    reason = reason.strip() if isinstance(reason, str) else ""
+    if target < 0 or target > 100_000_000:
+        return err("bad_balance", "Доступный баланс должен быть от 0 до 100 000 000 ₽.")
+    if not 3 <= len(reason) <= 500:
+        return err("bad_reason", "Укажи причину изменения длиной от 3 до 500 символов.")
+    async with Session() as s:
+        user = (await s.execute(select(User).where(User.id == uid).with_for_update())).scalar_one_or_none()
+        if user is None:
+            return err("not_found", "Пользователь не найден.", 404)
+        old_balance = int(user.balance or 0)
+        delta = target - old_balance
+        if delta:
+            user.balance = target
+            s.add(WalletEntry(
+                user_id=uid, amount=delta, kind="admin_adjustment",
+                ref=f"admin-balance:{uid}:{uuid4().hex}",
+                note=f"Ручная корректировка доступного баланса: {reason}"[:1000],
+            ))
+            await _admin_audit(s, request["uid"], "user_balance_adjusted", "user", uid,
+                               f"Баланс {old_balance} → {target} ₽; изменение {delta:+d} ₽. Причина: {reason}")
+        await s.commit()
+    if delta:
+        await notify(request.app[BOT_KEY], uid,
+                     f"ℹ️ Администратор скорректировал доступный баланс: {old_balance} → {target} ₽.")
+    return ok({"id": uid, "old_balance": old_balance, "balance": target, "delta": delta})
+
+
+async def admin_application_reward_update(request):
+    """Change one deal's reward; credited changes are balanced through ledger deltas."""
+    if request["uid"] not in cfg.admins:
+        return err("forbidden", "Нет доступа.", 403)
+    try:
+        app_id = int(request.match_info["id"])
+        body = await request.json()
+    except Exception:
+        return err("bad_request", "Некорректный запрос.")
+    if not isinstance(body, dict) or isinstance(body.get("reward"), bool):
+        return err("bad_json", "Укажи новую сумму вознаграждения и причину.")
+    try:
+        target = int(body.get("reward"))
+    except (TypeError, ValueError):
+        return err("bad_reward", "Вознаграждение должно быть целым числом.")
+    reason = body.get("reason")
+    reason = reason.strip() if isinstance(reason, str) else ""
+    if target < 1 or target > 100_000_000:
+        return err("bad_reward", "Вознаграждение должно быть от 1 до 100 000 000 ₽.")
+    if not 3 <= len(reason) <= 500:
+        return err("bad_reason", "Укажи причину изменения длиной от 3 до 500 символов.")
+    bot = request.app[BOT_KEY]
+    referral_notice = None
+    async with Session() as s:
+        deal = (await s.execute(select(App).where(App.id == app_id).with_for_update())).scalar_one_or_none()
+        if deal is None:
+            return err("not_found", "Заявка не найдена.", 404)
+        if deal.status not in ("new", "proof", "hold", "confirmed", "paid"):
+            return err("invalid_status", "Нельзя менять награду у отклонённой или истёкшей заявки.", 409)
+        snapshot = dict(deal.offer_snapshot or {})
+        credited = deal.status in ("confirmed", "paid")
+        old_reward = int(deal.cashback or 0) if credited else int(snapshot.get("reward") or 0)
+        delta = target - old_reward
+        user = (await s.execute(select(User).where(User.id == deal.user_id).with_for_update())).scalar_one_or_none()
+        if user is None:
+            return err("user_not_found", "Пользователь заявки не найден.", 404)
+        if credited:
+            credit = (await s.execute(select(WalletEntry).where(WalletEntry.ref == f"app:{deal.id}").with_for_update())).scalar_one_or_none()
+            if credit is None:
+                return err("ledger_missing", "Не найдена исходная операция начисления. Сначала нужна сверка баланса.", 409)
+            if delta:
+                user.balance += delta
+                s.add(WalletEntry(
+                    user_id=user.id, amount=delta, kind="admin_adjustment",
+                    ref=f"admin-app-reward:{deal.id}:{uuid4().hex}",
+                    note=f"Корректировка награды по заявке #{deal.id}: {reason}"[:1000],
+                ))
+            deal.cashback = target
+            # Keep an already-issued referral commission aligned with the corrected deal reward.
+            ref_acc = (await s.execute(select(RefAcc).where(RefAcc.app_id == deal.id).with_for_update())).scalar_one_or_none()
+            if ref_acc is not None:
+                expected_referral = int(target * cfg.ref_pct / 100)
+                referral_delta = expected_referral - int(ref_acc.amount or 0)
+                if referral_delta:
+                    referrer = (await s.execute(select(User).where(User.id == ref_acc.referrer_id).with_for_update())).scalar_one_or_none()
+                    if referrer is not None:
+                        referrer.balance += referral_delta
+                        s.add(WalletEntry(
+                            user_id=referrer.id, amount=referral_delta, kind="admin_adjustment",
+                            ref=f"admin-ref-reward:{deal.id}:{uuid4().hex}",
+                            note=f"Корректировка реферального бонуса по заявке #{deal.id}"[:1000],
+                        ))
+                        referral_notice = (referrer.id, referral_delta, int(referrer.balance))
+                ref_acc.amount = expected_referral
+        snapshot["reward"] = target
+        deal.offer_snapshot = snapshot
+        s.add(DealEvent(app_id=deal.id, actor_id=request["uid"], event="reward_adjusted",
+                        from_status=deal.status, to_status=deal.status,
+                        comment=f"Награда {old_reward} → {target} ₽; изменение {delta:+d} ₽; "
+                                f"{'уже начислено, баланс скорректирован' if credited else 'будет начислено при подтверждении'}. Причина: {reason}"))
+        await _admin_audit(s, request["uid"], "application_reward_adjusted", "application", deal.id,
+                           f"Награда {old_reward} → {target} ₽; изменение {delta:+d} ₽; credited={credited}; причина: {reason}")
+        user_balance = int(user.balance or 0)
+        await s.commit()
+    await notify(bot, deal.user_id,
+                 f"ℹ️ Вознаграждение по заявке #{deal.id} изменено: {old_reward} → {target} ₽."
+                 + (f" Доступный баланс: {user_balance} ₽." if credited else " Новая сумма будет начислена после подтверждения заявки."))
+    if referral_notice:
+        await notify(bot, referral_notice[0],
+                     f"ℹ️ Реферальный бонус по заявке друга скорректирован на {referral_notice[1]:+d} ₽. Баланс: {referral_notice[2]} ₽.")
+    return ok({"id": deal.id, "old_reward": old_reward, "reward": target, "delta": delta,
+               "credited": credited, "user_balance": user_balance})
+
+
 async def admin_proof_file(request):
     if request["uid"] not in cfg.admins:
         return err("forbidden", "Нет доступа.", 403)
@@ -1042,10 +1170,12 @@ async def admin_app_action(request):
         if action == "confirm":
             if old not in ("proof", "hold"):
                 return err("invalid_status", "Подтвердить можно только заявку с отправленными доказательствами или на холде.", 409)
-            offer = await s.get(Offer, deal.offer_id)
-            complete, missing = proofs_complete(deal, offer)
-            if not complete:
-                return err("proofs_incomplete", "Не хватает доказательств: " + "; ".join(missing[:4]), 409)
+            network_approved = bool((deal.verification or {}).get("network_approved"))
+            if not network_approved:
+                offer = await s.get(Offer, deal.offer_id)
+                complete, missing = proofs_complete(deal, offer)
+                if not complete:
+                    return err("proofs_incomplete", "Не хватает доказательств: " + "; ".join(missing[:4]), 409)
             if not (await s.execute(select(Tier.id).where(Tier.offer_id == deal.offer_id))).first():
                 return err("reward_not_configured", "У оффера не настроено вознаграждение.", 409)
             from bot.logic import confirm
@@ -1682,6 +1812,8 @@ def setup_tma(app: web.Application, bot):
     r.add_get("/api/v1/admin/overview", admin_overview)
     r.add_get("/api/v1/admin/section/{section}", admin_section)
     r.add_post("/api/v1/admin/applications/{id}/action", admin_app_action)
+    r.add_put("/api/v1/admin/applications/{id}/reward", admin_application_reward_update)
+    r.add_put("/api/v1/admin/users/{id}/balance", admin_user_balance_update)
     r.add_post("/api/v1/admin/postbacks/{id}/bind", admin_postback_bind)
     r.add_get("/api/v1/admin/applications/{id}/proof/{idx}", admin_proof_file)
     r.add_post("/api/v1/admin/users/{id}/action", admin_user_action)

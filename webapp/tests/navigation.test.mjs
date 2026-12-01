@@ -19,6 +19,7 @@ const ROUTES = [
   ["/src/pages/Withdraw.tsx", "/withdraw", "Вывод средств"],
   ["/src/pages/Achievements.tsx", "/achievements", "Достижения"],
   ["/src/pages/Leaderboard.tsx", "/leaderboard", "Рейтинг"],
+  ["/src/pages/Statistics.tsx", "/statistics", "Статистика"],
   ["/src/pages/Settings.tsx", "/settings", "Настройки СБП"],
   ["/src/pages/Notifications.tsx", "/notifications", "Уведомления"],
   ["/src/pages/Support.tsx", "/support", "Поддержка"],

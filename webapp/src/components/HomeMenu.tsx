@@ -9,7 +9,7 @@ const shortcuts: Array<{ to: string; icon: IconName; title: string; hint: string
   { to: "/apps", icon: "doc", title: "Мои заявки", hint: "Статусы и проверка", tone: "blue" },
   { to: "/withdraw", icon: "arrow-up", title: "Вывод средств", hint: "Запросить выплату", tone: "gold" },
   { to: "/history", icon: "clock", title: "История", hint: "Все начисления", tone: "violet" },
-  { to: "/achievements", icon: "trophy", title: "Бонусы", hint: "Достижения и цели", tone: "gold" },
+  { to: "/statistics", icon: "crystal", title: "Статистика", hint: "Заработок и рефералы", tone: "violet" },
   { to: "/support", icon: "support", title: "Поддержка", hint: "Помощь и вопросы", tone: "cyan" },
 ];
 

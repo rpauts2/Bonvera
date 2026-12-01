@@ -141,7 +141,7 @@ export default function OfferPage() {
         <>
           <section className="px-5">
             <div className="offer-detail-hero card-glass overflow-hidden">
-              <div className="offer-detail-art relative aspect-video w-full overflow-hidden bg-[radial-gradient(circle_at_25%_20%,rgba(168,85,247,.28),transparent_42%),linear-gradient(135deg,#28104f,#090817)]">
+              <div className="offer-detail-art relative aspect-[16/7] w-full overflow-hidden bg-[radial-gradient(circle_at_25%_20%,rgba(168,85,247,.28),transparent_42%),linear-gradient(135deg,#28104f,#090817)]">
                 <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
                   <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06] text-3xl font-black text-white/80 shadow-2xl">
                     {offer.brand.trim().charAt(0).toUpperCase() || "B"}

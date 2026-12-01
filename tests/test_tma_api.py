@@ -384,6 +384,18 @@ def test_admin_widget_login_only_allows_configured_admin(loop, client, monkeypat
     assert resp.status == 200, loop.run_until_complete(resp.text())
     result = loop.run_until_complete(resp.json())["data"]
     assert result["token"]
+    draft_offer = loop.run_until_complete(client.post("/api/v1/admin/offers", json={
+        "name":"Тестовый вклад без ссылки", "bank":"Тестовый банк", "code":"admin-test-deposit-draft",
+        "category":"deposits", "url":"", "rate":1000, "user_reward":800, "hold":30,
+        "condition":"Тестовое действие",
+    }, headers={"Authorization": f"Bearer {result['token']}"}))
+    assert draft_offer.status == 201
+    draft_offer_id = loop.run_until_complete(draft_offer.json())["data"]["id"]
+    status, created_offers = get_json(loop, client, "/api/v1/admin/section/offers", result["token"])
+    draft_row = next(row for row in created_offers["data"]["items"] if row["code"] == "admin-test-deposit-draft")
+    assert draft_row["category"] == "deposits"
+    assert draft_row["network_payout"] == 1000 and draft_row["user_reward"] == 800
+    assert draft_row["enabled"] is False
     monkeypatch.setattr(app_cfg, "webapp_url", "https://bonvera.example/app")
     preview = loop.run_until_complete(client.post("/api/v1/admin/broadcasts/preview", json={"text":"Тестовая новость","audience":"accepted"}, headers={"Authorization": f"Bearer {result['token']}"}))
     assert preview.status == 200 and isinstance(loop.run_until_complete(preview.json())["data"]["recipient_count"], int)
@@ -531,6 +543,9 @@ def test_admin_widget_login_only_allows_configured_admin(loop, client, monkeypat
     async def cleanup_admin_controls():
         async with Session() as session:
             await session.execute(delete(BroadcastCampaign).where(BroadcastCampaign.id == campaign_id))
+            await session.execute(delete(Tier).where(Tier.offer_id == draft_offer_id))
+            await session.execute(delete(Offer).where(Offer.id == draft_offer_id))
+            await session.execute(delete(Bank).where(Bank.slug == "admin-test-deposit-draft"))
             await session.execute(delete(AdminAuditEvent).where(AdminAuditEvent.actor_id == 919991))
             await session.execute(delete(User).where(User.id == 919993))
             await session.execute(delete(DealEvent).where(DealEvent.app_id.in_([confirm_app_id, hold_app_id, reject_app_id, network_app_id, pending_reward_app_id])))

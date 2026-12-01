@@ -16,20 +16,20 @@ export default function Achievements() {
       {data && (
         <>
           <section className="px-5 pb-4">
-            <div className="relative overflow-hidden rounded-3xl border border-gold/20 bg-gradient-to-br from-[#282044] via-[#171b38] to-[#0b1227] p-4">
-              <div className="pointer-events-none absolute -right-7 -top-8 h-28 w-28 rounded-full bg-gold/10 blur-3xl" />
+            <div className="relative overflow-hidden rounded-3xl border border-violet-300/25 bg-gradient-to-br from-[#30204d] via-[#1b1530] to-[#0b0a18] p-4">
+              <div className="pointer-events-none absolute -right-7 -top-8 h-28 w-28 rounded-full bg-violet-500/20 blur-3xl" />
               <div className="relative flex items-center justify-between gap-3">
                 <div>
-                  <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-gold/70">Твои достижения</div>
+                  <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-violet-200/75">Твои достижения</div>
                   <div className="mt-1 text-2xl font-black text-white">{data.filter((a) => a.unlocked).length}<span className="ml-1 text-sm font-semibold text-indigo-200/55">/ {data.length}</span></div>
                   <p className="mt-1 text-[11px] text-indigo-200/65">Открываются за подтверждённые действия</p>
                 </div>
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-gold/20 bg-gold/10 text-gold shadow-glow-gold">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-violet-300/25 bg-violet-500/15 text-violet-200 shadow-glow-violet">
                   <Icon name="trophy" className="h-7 w-7" />
                 </div>
               </div>
               <div className="relative mt-3 h-2 overflow-hidden rounded-full bg-navy-950/70">
-                <div className="h-full rounded-full bg-gradient-to-r from-amber-glow to-gold transition-all duration-700" style={{ width: `${data.length ? (data.filter((a) => a.unlocked).length / data.length) * 100 : 0}%` }} />
+                <div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-400 transition-all duration-700" style={{ width: `${data.length ? (data.filter((a) => a.unlocked).length / data.length) * 100 : 0}%` }} />
               </div>
             </div>
           </section>
@@ -38,12 +38,12 @@ export default function Achievements() {
               <div
                 key={a.key}
                 className={`card-glass relative flex flex-col items-center gap-2 p-5 text-center ${
-                  a.unlocked ? "border-gold/35 bg-gradient-to-b from-gold/[0.06] to-transparent" : "opacity-70"
+                  a.unlocked ? "achievement-card achievement-card-unlocked" : "achievement-card achievement-card-locked"
                 }`}
               >
                 <div
                   className={`relative flex h-14 w-14 items-center justify-center rounded-2xl ${
-                    a.unlocked ? "bg-gold/15 text-gold shadow-glow-gold" : "bg-navy-800 text-indigo-300/45"
+                    a.unlocked ? "achievement-icon achievement-icon-unlocked" : "achievement-icon achievement-icon-locked"
                   }`}
                 >
                   <Icon name={(a.icon as IconName) ?? "star"} className="h-7 w-7" />
@@ -57,7 +57,7 @@ export default function Achievements() {
                 <p className="text-[12px] leading-relaxed text-indigo-300/70">{a.description}</p>
                 <div
                   className={`text-[12px] font-bold ${
-                    a.unlocked ? "text-emerald-glow" : "text-indigo-300/45"
+                    a.unlocked ? "text-emerald-300" : "text-indigo-300/45"
                   }`}
                 >
                   {a.unlocked ? `Получено ${fmtDate(a.unlocked_at)}` : "Впереди"}

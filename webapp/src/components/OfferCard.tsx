@@ -4,15 +4,15 @@ import { Icon } from "./Icon";
 import { haptic } from "../lib/telegram";
 
 const CAT_LABEL: Record<string, string> = {
-  cards: "Карты",
+  cards: "Банковские карты",
   bk: "Букмекеры",
-  mfo: "Займы МФО",
-  cpl: "CPL-заявки",
+  mfo: "Займы и МФО",
+  cpl: "Заявки",
 };
 
 const CAT_SHORT: Record<string, string> = {
-  cards: "Карты",
-  bk: "БК",
+  cards: "КАРТА",
+  bk: "ФРИБЕТЫ",
   mfo: "МФО",
   cpl: "CPL",
 };
@@ -23,37 +23,35 @@ const KIND_LABEL: Record<string, string> = {
 };
 
 function holdTone(days: number): string {
-  if (days <= 14) return "text-emerald-glow";
-  if (days <= 30) return "text-electric";
+  if (days <= 14) return "text-emerald-300";
+  if (days <= 30) return "text-violet-200";
   return "text-indigo-200/70";
+}
+
+function formatReward(reward: number): string {
+  return reward.toLocaleString("ru-RU");
 }
 
 export function OfferCard({ offer, compact }: { offer: OfferCardType; compact?: boolean }) {
   const brandInitial = offer.brand.trim().charAt(0).toUpperCase() || "B";
-  const actionClass = offer.available
-    ? "bg-electric/10 text-electric group-hover:bg-electric/15"
-    : "bg-white/[0.04] text-indigo-200/65";
   const kindLabel = offer.category === "cards" ? KIND_LABEL[offer.kind] ?? "" : "";
   const ageBadge = offer.age_min > 18 ? `${offer.age_min}+` : "";
+  const available = offer.available;
   const muted = !offer.has_partner_link;
+  const category = `offer-category-${offer.category}`;
 
   return (
     <Link
       to={`/offer/${offer.id}`}
       onClick={() => haptic("light")}
-      aria-label={`${offer.brand}: ${offer.name}, награда ${offer.reward.toLocaleString("ru-RU")} рублей`}
-      className="group offer-premium-card block overflow-hidden transition-all duration-200 active:scale-[0.985]"
+      aria-label={`${offer.brand}: ${offer.name}, вознаграждение ${formatReward(offer.reward)} рублей`}
+      className={`group offer-showcase-card ${category} block overflow-hidden transition-all duration-300 active:scale-[0.99]`}
     >
-      <div className="offer-premium-art relative aspect-video w-full overflow-hidden bg-[radial-gradient(circle_at_25%_20%,rgba(168,85,247,.28),transparent_42%),linear-gradient(135deg,#28104f,#090817)]">
-        <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06] text-2xl font-black text-white/80 shadow-2xl">
-            {brandInitial}
-          </div>
-        </div>
-        {offer.image_url && (
+      <div className="offer-showcase-art relative isolate aspect-[16/7] w-full overflow-hidden">
+        {offer.image_url ? (
           <img
             src={offer.image_url}
-            alt={`${offer.brand} · ${offer.name}`}
+            alt=""
             loading="lazy"
             decoding="async"
             width={900}
@@ -61,77 +59,76 @@ export function OfferCard({ offer, compact }: { offer: OfferCardType; compact?: 
             onError={(event) => {
               event.currentTarget.style.display = "none";
             }}
-            className={`relative z-[1] h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.025] ${muted ? "opacity-70" : ""}`}
+            className={`absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.045] ${muted ? "opacity-75" : ""}`}
           />
+        ) : (
+          <div className="absolute inset-0 offer-art-fallback" aria-hidden="true" />
         )}
-        <div className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-t from-[#090611]/95 via-[#090611]/5 to-black/20" />
+        <div className="offer-art-shade absolute inset-0" />
 
-        <div className="absolute inset-x-2.5 top-2.5 z-[3] flex items-start justify-between gap-1.5 sm:inset-x-3 sm:top-3">
-          <div className="flex min-w-0 flex-wrap gap-1.5">
-            <span className="rounded-full border border-white/10 bg-navy-950/80 px-2 py-0.5 text-[10px] font-bold text-indigo-100 backdrop-blur sm:px-2.5 sm:py-1 sm:text-[11px]">
-              <span className="hidden sm:inline">{CAT_LABEL[offer.category] ?? offer.category}</span>
-              <span className="sm:hidden">{CAT_SHORT[offer.category] ?? offer.category}</span>
-            </span>
-            {kindLabel && (
-              <span className="rounded-full border border-violet-300/20 bg-navy-950/80 px-2 py-0.5 text-[9px] font-bold text-violet-200 backdrop-blur sm:px-2.5 sm:py-1 sm:text-[10px]">
-                {kindLabel}
-              </span>
-            )}
-            {ageBadge && (
-              <span className="rounded-full border border-gold/25 bg-navy-950/80 px-2 py-0.5 text-[9px] font-bold text-gold backdrop-blur sm:px-2.5 sm:py-1 sm:text-[10px]">
-                {ageBadge}
-              </span>
-            )}
+        <div className="absolute inset-x-3 top-3 z-[2] flex items-center justify-between gap-2 sm:inset-x-4 sm:top-4">
+          <div className="inline-flex max-w-[65%] items-center gap-1.5 rounded-full border border-white/15 bg-[#090611]/65 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[.13em] text-white/90 backdrop-blur-md sm:px-3 sm:text-[10px]">
+            <span>{offer.emoji}</span>
+            <span className="truncate">{CAT_LABEL[offer.category] ?? offer.category}</span>
           </div>
-
           <span
-            className={`inline-flex shrink-0 items-center gap-1 rounded-full border bg-navy-950/85 px-2 py-0.5 text-[9px] font-bold backdrop-blur sm:px-2.5 sm:py-1 sm:text-[10px] ${offer.available ? "border-emerald-glow/30 text-emerald-glow" : "border-gold/30 text-gold"}`}
-            title={offer.available ? undefined : offer.unavailable_reason ?? undefined}
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9px] font-extrabold backdrop-blur-md sm:px-3 sm:text-[10px] ${available ? "border-emerald-300/35 bg-emerald-950/55 text-emerald-200" : "border-amber-200/30 bg-[#21150b]/70 text-amber-100"}`}
+            title={available ? undefined : offer.unavailable_reason ?? undefined}
           >
-            {offer.available && <span className="h-1.5 w-1.5 rounded-full bg-emerald-glow" />}
-            {offer.available ? "Доступно" : offer.has_partner_link ? "Скоро" : "Нет ссылки"}
+            <span className={`h-1.5 w-1.5 rounded-full ${available ? "bg-emerald-300 shadow-[0_0_8px_rgba(110,231,183,.8)]" : "bg-amber-300"}`} />
+            {available ? "Доступно" : offer.has_partner_link ? "Скоро" : "Ссылка не добавлена"}
           </span>
+        </div>
+
+        <div className="absolute inset-x-4 bottom-3 z-[2] flex items-end justify-between gap-2 sm:inset-x-5 sm:bottom-4">
+          <div className="min-w-0">
+            <div className="mb-1 flex items-center gap-2">
+              <span className="offer-brand-mark" aria-hidden="true">{brandInitial}</span>
+              <span className="truncate text-[11px] font-black uppercase tracking-[.12em] text-white/90 sm:text-xs">{offer.brand}</span>
+            </div>
+            <div className="max-w-[230px] text-[19px] font-black leading-none tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,.7)] sm:text-[25px]">
+              {offer.reward > 0 ? `${formatReward(offer.reward)} ₽` : "Условия скоро"}
+            </div>
+            <div className="mt-1 text-[8px] font-extrabold uppercase tracking-[.2em] text-white/75 sm:text-[9px]">
+              Вознаграждение Bonvera
+            </div>
+          </div>
+          <div className="offer-art-stamp mb-1 hidden shrink-0 sm:flex">
+            <span>{CAT_SHORT[offer.category] ?? "BONUS"}</span>
+          </div>
         </div>
       </div>
 
-      <div className="offer-premium-body space-y-3 p-3.5 sm:p-4">
-        <div className="min-h-[42px]">
-          <div className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-indigo-300/70">
-            {offer.emoji} {offer.brand}
+      <div className="offer-showcase-body p-3.5 sm:p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <h3 className="line-clamp-2 text-[14px] font-extrabold leading-snug text-white sm:text-[15px]">
+              {offer.name}
+            </h3>
+            {!compact && (
+              <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-indigo-100/65 sm:text-xs">
+                {offer.condition}
+              </p>
+            )}
           </div>
-          <div className="mt-1 line-clamp-2 text-[13px] font-extrabold leading-snug text-white sm:text-sm">
-            {offer.name}
-          </div>
+          <span className="offer-open-indicator mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
+            <Icon name="arrow-up-right" className="h-4 w-4" />
+          </span>
         </div>
 
-        <div className="flex flex-col gap-1 border-t border-white/[0.07] pt-3 sm:flex-row sm:items-end sm:justify-between sm:gap-2">
-          <div className="min-w-0">
-            <div className="text-[9px] font-semibold uppercase tracking-wider text-indigo-300/65 sm:text-[10px]">
-              Вознаграждение
-            </div>
-            <div
-              className={`mt-0.5 whitespace-nowrap text-[17px] font-black leading-tight tracking-tight tabular-nums sm:text-xl ${
-                offer.reward > 0 ? "text-violet-gradient" : "text-indigo-200/40"
-              }`}
-            >
-              {offer.reward > 0 ? `${offer.reward.toLocaleString("ru-RU")} ₽` : "Скоро"}
-            </div>
-          </div>
-          <div className="shrink-0 sm:text-right">
-            <div className={`inline-flex items-center gap-1 text-[10px] font-semibold sm:text-[11px] ${holdTone(offer.hold_days)}`}>
-              <Icon name="clock" className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-              холд {offer.hold_days} дн.
-            </div>
-          </div>
-        </div>
-
-        {!compact && (
-          <p className="line-clamp-2 text-[11px] leading-relaxed text-indigo-200/65">{offer.condition}</p>
-        )}
-
-        <div className={`offer-premium-action flex items-center justify-between rounded-xl px-3 py-2.5 text-[11px] font-extrabold ${actionClass}`}>
-          <span>{offer.available ? "Посмотреть условия" : "Узнать подробнее"}</span>
-          <Icon name="chevron-right" className="h-4 w-4" />
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-white/[.08] pt-3">
+          <span className="offer-meta-chip">
+            <Icon name="clock" className={`h-3 w-3 ${holdTone(offer.hold_days)}`} />
+            <span>Холд {offer.hold_days} дн.</span>
+          </span>
+          {kindLabel && <span className="offer-meta-chip">{kindLabel}</span>}
+          {ageBadge && <span className="offer-meta-chip">{ageBadge}</span>}
+          {offer.purchase_min > 0 && (
+            <span className="offer-meta-chip">От {formatReward(offer.purchase_min)} ₽</span>
+          )}
+          <span className="ml-auto text-[10px] font-bold text-violet-200/80">
+            {available ? "Открыть оффер" : "Подробнее"}
+          </span>
         </div>
       </div>
     </Link>

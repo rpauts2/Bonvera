@@ -164,11 +164,11 @@ export default function OfferPage() {
                   <h2 className="mt-1 text-xl font-extrabold leading-snug text-white">{offer.name}</h2>
                 </div>
 
-                <div className="rounded-2xl border border-gold/20 bg-gradient-to-r from-gold/10 via-gold/5 to-transparent p-4">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-gold/75">
+                <div className="offer-reward-panel rounded-2xl p-4">
+                  <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-violet-200/75">
                     Твоё вознаграждение
                   </div>
-                  <div className="mt-1 text-4xl font-black tracking-tight text-gold-gradient">
+                  <div className="mt-1 text-4xl font-black tracking-tight text-violet-gradient">
                     {offer.reward.toLocaleString("ru-RU")} ₽
                   </div>
                   <p className="mt-1 text-[11px] leading-relaxed text-indigo-200/65">

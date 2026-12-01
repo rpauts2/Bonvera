@@ -495,12 +495,17 @@ def test_admin_widget_login_only_allows_configured_admin(loop, client, monkeypat
     assert loop.run_until_complete(resp.json())["data"]["delta"] == 150
     assert loop.run_until_complete(resp.json())["data"]["user_balance"] == 1550
 
+    resp = loop.run_until_complete(client.put(f"/api/v1/admin/applications/{confirm_app_id}/reward", json={"reward":200,"reason":"Снижение после сверки"}, headers={"Authorization": f"Bearer {result['token']}"}))
+    assert resp.status == 200
+    assert loop.run_until_complete(resp.json())["data"]["delta"] == -50
+    assert loop.run_until_complete(resp.json())["data"]["user_balance"] == 1500
+
     resp = loop.run_until_complete(client.post(f"/api/v1/admin/applications/{network_app_id}/action", json={"action":"confirm"}, headers={"Authorization": f"Bearer {result['token']}"}))
     assert resp.status == 200 and loop.run_until_complete(resp.json())["data"]["status"] == "confirmed"
 
     resp = loop.run_until_complete(client.put("/api/v1/admin/users/919991/balance", json={"balance":2222,"reason":"Ручная сверка общего баланса"}, headers={"Authorization": f"Bearer {result['token']}"}))
     assert resp.status == 200
-    assert loop.run_until_complete(resp.json())["data"]["old_balance"] == 1650
+    assert loop.run_until_complete(resp.json())["data"]["old_balance"] == 1600
     assert loop.run_until_complete(resp.json())["data"]["balance"] == 2222
     resp = loop.run_until_complete(client.put("/api/v1/admin/users/919991/balance", json={"balance":-10,"reason":"Некорректная сумма"}, headers={"Authorization": f"Bearer {result['token']}"}))
     assert resp.status == 400 and loop.run_until_complete(resp.json())["err"]["code"] == "bad_balance"

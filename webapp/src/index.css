@@ -532,3 +532,18 @@ body {
   .home-promo-gift { animation:float 5.5s ease-in-out infinite; }
   .home-promo-crown { animation:float 4.5s ease-in-out infinite; }
 }
+
+
+.friends-referral-hero {
+  background:
+    radial-gradient(240px 160px at 100% 0%,rgba(168,85,247,.28),transparent 72%),
+    linear-gradient(140deg,#2b1648,#17102d 65%,#0d091a);
+  border-color:rgba(192,132,252,.3);
+  box-shadow:0 18px 40px rgba(0,0,0,.4),0 0 30px rgba(124,58,237,.14);
+}
+.offer-reward-panel {
+  background:linear-gradient(110deg,rgba(124,58,237,.2),rgba(147,51,234,.09),rgba(13,9,24,.4));
+  border:1px solid rgba(192,132,252,.24);
+}
+.home-shortcut-icon svg { filter:drop-shadow(0 3px 7px rgba(0,0,0,.22)); }
+.app-shell > div > header .text-violet-gradient { letter-spacing:.2em; }

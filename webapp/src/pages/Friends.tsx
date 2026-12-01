@@ -63,7 +63,7 @@ export default function Friends() {
           </section>
 
           <section className="px-5 pt-4">
-            <div className="card-glass p-4">
+            <div className="friends-referral-hero card-glass p-4">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-xs font-extrabold uppercase tracking-wider text-indigo-200">Как работает бонус</h2>
                 <span className="rounded-full bg-gold/10 px-2.5 py-1 text-[10px] font-bold text-gold">+100 ₽</span>

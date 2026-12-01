@@ -22,7 +22,7 @@ export default function Wallet() {
               <div className="text-xs font-semibold uppercase tracking-wider text-indigo-300/70">
                 Доступно к выводу
               </div>
-              <div className="mt-2 text-4xl font-extrabold text-gold-gradient">
+              <div className="mt-2 text-4xl font-extrabold text-violet-gradient">
                 {rub(data.summary.available)}
               </div>
               <div className="mt-1 text-[12px] text-indigo-300/70">
@@ -100,7 +100,7 @@ export default function Wallet() {
               <div className="mt-1 text-[12px] text-indigo-300/75">всего выплачено</div>
             </div>
             <div className="card-glass p-4 text-center">
-              <div className="text-lg font-extrabold text-gold-gradient">
+              <div className="text-lg font-extrabold text-violet-gradient">
                 {rub(data.summary.referral_earned)}
               </div>
               <div className="mt-1 text-[12px] text-indigo-300/75">заработано на друзьях</div>

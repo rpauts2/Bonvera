@@ -26,7 +26,7 @@ test("an offer card shows brand, product, reward and hold of a real offer", asyn
   assert.ok(html.includes("Кредитная карта Тест"));
   assert.ok(html.includes("Тест Банк"));
   assert.ok(html.includes("500"));
-  assert.ok(html.includes("холд 14 дн."));
+  assert.ok(html.includes("Холд 14 дн."));
   assert.ok(html.includes("Банковские карты"), "категория оффера подписана");
   assert.ok(html.includes("Доступно"), "доступный оффер явно отмечен");
   assert.ok(html.includes("Открыть оффер"), "карточка ведёт к условиям, а не обещает мгновенную выплату");
@@ -48,7 +48,7 @@ test("an offer without a partner link is labelled instead of hidden", async () =
     ),
   );
 
-  assert.ok(html.includes("Нет ссылки"));
+  assert.ok(html.includes("Ссылка не добавлена"));
 });
 
 test("the empty state explains what to do instead of showing a blank screen", async () => {

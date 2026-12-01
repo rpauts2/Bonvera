@@ -1738,7 +1738,7 @@ async def admin_offer_import(request):
                         offer.kind = data["kind"]
                     tier = (await s.execute(select(Tier).where(Tier.offer_id == offer.id).order_by(Tier.id))).scalars().first()
                     if tier is None:
-                        s.add(Tier(offer_id=offer.id, payout=data["rate"], cashback=data["rate"], label="Импорт CSV"))
+                        s.add(Tier(offer_id=offer.id, payout=data["rate"], cashback=data["user_reward"], label="Импорт CSV: сеть / пользователь"))
                     else:
                         tier.payout = data["rate"]
                         tier.cashback = data["user_reward"]
@@ -1746,7 +1746,7 @@ async def admin_offer_import(request):
                 if data["condition"] and offer.condition_text != data["condition"]:
                     offer.condition_text = data["condition"]
                     offer.action = data["condition"]
-                s.add(OfferEvent(offer_id=offer.id, actor_id=request["uid"], event="imported", details=f"Импорт CSV: ставка {data['rate']} ₽"))
+                s.add(OfferEvent(offer_id=offer.id, actor_id=request["uid"], event="imported", details=f"Импорт CSV: сеть {data['rate']} ₽ / пользователь {data['user_reward']} ₽"))
             await _admin_audit(s, request["uid"], "offer_imported", "offer", f"batch:{len(parsed)}", f"Импорт CSV: создано {created}, обновлено {updated}; коды: {', '.join(codes)[:1500]}")
             await s.commit()
         except IntegrityError:

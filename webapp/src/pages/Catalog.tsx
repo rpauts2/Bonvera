@@ -248,7 +248,7 @@ export default function Catalog() {
         {data && data.length > 0 && (
           <div className="flex items-center justify-between px-5 pb-3 text-[11px]">
             <span className="text-indigo-300/65">
-              {category === "all" ? "Все предложения" : CATEGORIES.find((item) => item.key === category)?.label}
+              {category === "all" ? "Все предложения" : CATEGORIES.find((item) => item.key === category)?.label ?? FINANCE_CATEGORIES.find((item) => item.key === category)?.label}
             </span>
             <span className="font-semibold text-indigo-100">{data.length} шт.</span>
           </div>

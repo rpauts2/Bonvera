@@ -215,9 +215,9 @@ async def to_hold(c: CallbackQuery, bot: Bot):
         if ver.get("proof_submitted_at"):
             ver["proof_reviewed_at"] = ver["proof_submitted_at"]
         a.verification = ver
-        s.add(DealEvent(app_id=a.id, actor_id=c.from_user.id, event="hold_set", from_status=old, to_status=HOLD, comment=f"Ручной холд {days} дней до {a.hold_until:%Y-%m-%d}; ждём решение сети"))
+        s.add(DealEvent(app_id=a.id, actor_id=c.from_user.id, event="hold_set", from_status=old, to_status=HOLD, comment=f"Ручной холд {days} дней до {a.hold_until:%Y-%m-%d}; " + ("сеть уже подтвердила конверсию" if ver.get("network_approved") else "ждём решение сети")))
         await s.commit()
-        await notify(bot, a.user_id, f"⏳ Сделка #{a.id} переведена в холд до {a.hold_until:%d.%m.%Y}. Ожидаем подтверждение партнёрской сети.")
+        await notify(bot, a.user_id, f"⏳ Сделка #{a.id} переведена в холд до {a.hold_until:%d.%m.%Y}. " + ("Партнёрская сеть уже подтвердила конверсию." if (a.verification or {}).get("network_approved") else "Ожидаем подтверждение партнёрской сети."))
     try: await c.message.edit_reply_markup(reply_markup=None)
     except Exception: pass
     await c.answer("В холде ✅")

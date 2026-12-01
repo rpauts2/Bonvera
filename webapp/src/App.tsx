@@ -19,6 +19,7 @@ const History = lazy(() => import("./pages/History"));
 const Withdraw = lazy(() => import("./pages/Withdraw"));
 const Achievements = lazy(() => import("./pages/Achievements"));
 const Leaderboard = lazy(() => import("./pages/Leaderboard"));
+const Statistics = lazy(() => import("./pages/Statistics"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Notifications = lazy(() => import("./pages/Notifications"));
 const Support = lazy(() => import("./pages/Support"));
@@ -62,6 +63,7 @@ function Shell() {
             <Route path="/withdraw" element={<Withdraw />} />
             <Route path="/achievements" element={<Achievements />} />
             <Route path="/leaderboard" element={<Leaderboard />} />
+            <Route path="/statistics" element={<Statistics />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/support" element={<Support />} />

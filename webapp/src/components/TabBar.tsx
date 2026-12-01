@@ -6,9 +6,9 @@ import { Icon } from "./Icon";
 const tabs = [
   { to: "/", label: "Главная", icon: "home" as const },
   { to: "/tasks", label: "Задания", icon: "tasks" as const },
-  { to: "/catalog", label: "Каталог", icon: "catalog" as const },
+  { to: "/catalog", label: "Акции", icon: "catalog" as const },
   { to: "/friends", label: "Друзья", icon: "friends" as const },
-  { to: "/profile", label: "Профиль", icon: "profile" as const },
+  { to: "/profile", label: "Кабинет", icon: "profile" as const },
 ];
 
 export function TabBar() {

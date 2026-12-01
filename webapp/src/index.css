@@ -305,3 +305,22 @@ input:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Home menu refresh: premium violet cashback dashboard. */
+.home-hero {
+  background:
+    radial-gradient(280px 170px at 100% 0%, rgba(168, 85, 247, .28), transparent 68%),
+    radial-gradient(220px 150px at 0% 100%, rgba(99, 102, 241, .16), transparent 72%),
+    linear-gradient(135deg, #211342 0%, #171432 48%, #0c1228 100%);
+}
+.home-shortcut {
+  box-shadow: 0 8px 22px rgba(2, 4, 12, .28);
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-shortcut:hover {
+    transform: translateY(-2px);
+    border-color: rgba(167, 139, 250, .4);
+    box-shadow: 0 12px 28px rgba(2, 4, 12, .42), 0 0 18px rgba(139, 92, 246, .1);
+  }
+}

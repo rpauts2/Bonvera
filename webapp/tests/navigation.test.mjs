@@ -19,6 +19,7 @@ const ROUTES = [
   ["/src/pages/Withdraw.tsx", "/withdraw", "Вывод средств"],
   ["/src/pages/Achievements.tsx", "/achievements", "Достижения"],
   ["/src/pages/Leaderboard.tsx", "/leaderboard", "Рейтинг"],
+  ["/src/pages/Statistics.tsx", "/statistics", "Статистика"],
   ["/src/pages/Settings.tsx", "/settings", "Настройки СБП"],
   ["/src/pages/Notifications.tsx", "/notifications", "Уведомления"],
   ["/src/pages/Support.tsx", "/support", "Поддержка"],
@@ -51,7 +52,7 @@ test("the bottom navigation exposes exactly the five main sections", async () =>
     React.createElement(MemoryRouter, { initialEntries: ["/"] }, React.createElement(TabBar)),
   );
 
-  for (const label of ["Главная", "Задания", "Каталог", "Друзья", "Профиль"]) {
+  for (const label of ["Главная", "Задания", "Акции", "Друзья", "Кабинет"]) {
     assert.ok(html.includes(`>${label}<`), `вкладка «${label}» присутствует в нижней навигации`);
   }
   const links = html.match(/<a /g) ?? [];

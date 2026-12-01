@@ -185,10 +185,10 @@ export default function OfferPage() {
                     Твоё вознаграждение
                   </div>
                   <div className="mt-1 text-4xl font-black tracking-tight text-violet-gradient">
-                    {offer.reward.toLocaleString("ru-RU")} ₽
+                    {offer.reward > 0 ? `${offer.reward.toLocaleString("ru-RU")} ₽` : "Ставка уточняется"}
                   </div>
                   <p className="mt-1 text-[11px] leading-relaxed text-indigo-200/65">
-                    Начисление после подтверждения выполнения условий партнёра.
+                    {offer.reward > 0 ? "Начисление после подтверждения выполнения условий партнёра." : "Процентная ставка или сумма выплаты ещё не настроена. Оформление будет доступно после проверки."}
                   </p>
                 </div>
 

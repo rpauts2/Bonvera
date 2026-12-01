@@ -147,9 +147,9 @@ export default function OfferPage() {
                     {offer.brand.trim().charAt(0).toUpperCase() || "B"}
                   </div>
                 </div>
-                {offer.image_url && (
+                {(offer.category === "bk" ? BK_BANNERS[offer.brand_slug] ?? offer.image_url : offer.image_url) && (
                   <img
-                    src={offer.image_url}
+                    src={offer.category === "bk" ? BK_BANNERS[offer.brand_slug] ?? offer.image_url : offer.image_url}
                     alt={offer.brand + " · " + offer.name}
                     onError={(event) => { event.currentTarget.style.display = "none"; }}
                     className="relative z-[1] h-full w-full object-cover"

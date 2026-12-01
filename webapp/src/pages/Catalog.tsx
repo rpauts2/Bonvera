@@ -238,7 +238,7 @@ export default function Catalog() {
         )}
       </div>
       )}
-      {(category === "all" || category === "bk") && <UpcomingBookmakers />}
+      {(category === "all" || category === "bk") && <UpcomingBookmakers existingSlugs={data?.map((offer) => offer.brand_slug) ?? []} />}
     </div>
   );
 }

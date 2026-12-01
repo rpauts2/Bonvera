@@ -10,6 +10,8 @@ const UPCOMING_BOOKMAKERS = [
 ] as const;
 
 export function UpcomingBookmakers({ existingSlugs = [] }: { existingSlugs?: string[] }) {
+  const upcoming = UPCOMING_BOOKMAKERS.filter((bookmaker) => !existingSlugs.includes(bookmaker.slug));
+
   return (
     <section className="px-5 pb-7 pt-6" aria-labelledby="upcoming-bookmakers-title">
       <div className="mb-3 flex items-end justify-between gap-3">
@@ -32,7 +34,12 @@ export function UpcomingBookmakers({ existingSlugs = [] }: { existingSlugs?: str
                 <h3 className="text-sm font-extrabold text-white">{bookmaker.name}</h3>
                 <span className={`text-[10px] font-extrabold uppercase tracking-wider ${bookmaker.accent}`}>Готовим запуск</span>
               </div>
-              {"geo" in bookmaker && bookmaker.geo && (\n                <div className="mt-3 flex flex-wrap gap-1.5" aria-label="География предложения">\n                  {bookmaker.geo.map((country) => <span key={country} className="rounded-full border border-white/10 bg-white/[.06] px-2 py-1 text-[10px] font-bold text-indigo-50/90">{country}</span>)}\n                </div>\n              )}\n              <p className="mt-1.5 text-[11px] leading-relaxed text-indigo-100/65">
+              {"geo" in bookmaker && bookmaker.geo && (
+                <div className="mt-3 flex flex-wrap gap-1.5" aria-label="География предложения">
+                  {bookmaker.geo.map((country) => <span key={country} className="rounded-full border border-white/10 bg-white/[.06] px-2 py-1 text-[10px] font-bold text-indigo-50/90">{country}</span>)}
+                </div>
+              )}
+              <p className="mt-1.5 text-[11px] leading-relaxed text-indigo-100/65">
                 Подключаем партнёрское предложение. Условия и вознаграждение появятся после проверки.
               </p>
             </div>

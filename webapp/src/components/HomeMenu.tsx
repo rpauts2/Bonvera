@@ -44,8 +44,8 @@ export function HomeMenu() {
               </span>
             </div>
           </div>
-          <Link to="/catalog" className="btn-violet mt-4 w-full">
-            <Icon name="flame" className="h-4 w-4" /> Перейти к предложениям
+          <Link to="/catalog" className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-500 px-4 py-3.5 text-sm font-extrabold text-white shadow-[0_8px_24px_rgba(124,58,237,.32)] transition-transform active:scale-[0.98]">
+            <Icon name="spark" className="h-4 w-4" /> Перейти к предложениям
             <Icon name="chevron-right" className="h-4 w-4" />
           </Link>
         </div>
@@ -55,8 +55,8 @@ export function HomeMenu() {
         <div className="rounded-2xl border border-white/[0.07] bg-navy-900/65 px-4 py-3">
           <div className="mb-2 text-[12px] font-extrabold text-white">Преимущества BONVERA</div>
           <div className="grid grid-cols-1 gap-2 text-[11px] text-indigo-100/75 sm:grid-cols-3">
-            <div className="flex items-center gap-2"><Icon name="check-circle" className="h-4 w-4 shrink-0 text-emerald-glow" /> Проверяемые предложения</div>
-            <div className="flex items-center gap-2"><Icon name="zap" className="h-4 w-4 shrink-0 text-amber-300" /> Прозрачные статусы выплат</div>
+            <div className="flex items-center gap-2"><Icon name="check" className="h-4 w-4 shrink-0 text-emerald-glow" /> Проверяемые предложения</div>
+            <div className="flex items-center gap-2"><Icon name="crystal" className="h-4 w-4 shrink-0 text-amber-300" /> Прозрачные статусы выплат</div>
             <div className="flex items-center gap-2"><Icon name="shield" className="h-4 w-4 shrink-0 text-cyan-300" /> Защита аккаунта</div>
           </div>
         </div>

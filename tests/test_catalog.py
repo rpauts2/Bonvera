@@ -7,14 +7,14 @@ sys.path.insert(0, str(ROOT))
 DATA = yaml.safe_load((ROOT / "catalog.yaml").read_text(encoding="utf-8"))["offers"]
 
 def test_expanded_catalog_counts_and_categories():
-    assert len(DATA) == 171
+    assert len(DATA) == 183
     counts = {cat: sum(x["category"] == cat for x in DATA) for cat in (
         "cards", "bk", "mfo", "cpl", "deposits", "invest", "mortgage", "loans", "other", "games", "telecom"
     )}
     assert counts == {
         "cards": 16, "bk": 6, "mfo": 52, "cpl": 19,
-        "deposits": 16, "invest": 10, "mortgage": 1, "loans": 1,
-        "other": 16, "games": 25, "telecom": 9,
+        "deposits": 18, "invest": 12, "mortgage": 1, "loans": 1,
+        "other": 22, "games": 26, "telecom": 10,
     }
 
 def test_offer_codes_are_unique():
@@ -92,7 +92,7 @@ def test_age_ranges_are_exact():
     assert by_code["davaka"] == (18, 75)
     for code in ("baltbet", "melbet", "mts_dengi", "alfa_bank_apelsinovaya"):
         assert by_code[code] == (18, 120)
-    assert sum(1 for x in DATA if (x["age_min"],x["age_max"]) == (18,120)) == 166
+    assert sum(1 for x in DATA if (x["age_min"],x["age_max"]) == (18,120)) == 178
 
 def test_bk_rewards_separate_from_network_commission_and_promos():
     bks = [x for x in DATA if x["category"] == "bk"]
@@ -194,7 +194,7 @@ def test_legacy_single_proof_does_not_bypass_multi_step_review():
     assert len(labels) == 2
 
 
-def test_evidence_checklists_exist_for_all_171_offers():
+def test_evidence_checklists_exist_for_all_183_offers():
     from bot.evidence import required_proofs, verification
     for offer in DATA:
         proofs = required_proofs(offer["category"], offer["condition"], offer.get("kind", ""))
@@ -325,7 +325,7 @@ def test_alembic_chain_has_one_latest_head():
 
 def test_new_cpa_drafts_are_disabled_and_keep_the_20_percent_margin():
     drafts = [item for item in DATA if item.get("enabled") is False]
-    assert len(drafts) == 78
+    assert len(drafts) == 90
     assert all(not item["url"] for item in drafts)
     for item in drafts:
         payout = int(item.get("network_payout", 0))
@@ -336,7 +336,7 @@ def test_new_cpa_drafts_are_disabled_and_keep_the_20_percent_margin():
 def test_new_offer_categories_have_no_accidental_live_links():
     categories = {"deposits", "invest", "mortgage", "loans", "other", "games", "telecom"}
     drafts = [item for item in DATA if item["category"] in categories]
-    assert len(drafts) == 78
+    assert len(drafts) == 90
     assert all(item.get("enabled") is False and item.get("url", "") == "" for item in drafts)
 
 
@@ -350,3 +350,19 @@ def test_new_catalog_categories_have_branded_default_artwork():
         expected = f"/assets/offers/{category}/default.svg"
         assert offer_image_url(offer, bank) == expected
         assert (ROOT / expected.lstrip("/")).is_file()
+
+
+def test_percentage_cpa_offers_remain_disabled_until_percentage_rewards_are_supported():
+    percentage_codes = {
+        "loko_savings_plus", "finuslugi_deposit_selection", "npf_soglasie_pds",
+        "vtb_npf_pds", "kaspersky", "movavika", "unisim", "ggsel",
+        "kuva", "gruzovichkof", "rostelecom_games", "esim_world",
+    }
+    by_code = {item["code"]: item for item in DATA}
+    assert percentage_codes.issubset(by_code)
+    for code in percentage_codes:
+        offer = by_code[code]
+        assert offer["reward"] == 0
+        assert offer.get("enabled") is False
+        assert not offer["url"]
+        assert "процентная модель" in offer["note"].lower()

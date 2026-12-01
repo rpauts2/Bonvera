@@ -19,7 +19,7 @@
 | `bot/web.py` | GET /postback (HMAC-секрет, PbLog whitelist, статусная машина OK/NO/WAIT, холд, clawback), /health; планировщик: expire броней, напоминания, hold_check |
 | `bot/seed.py` | catalog.yaml → Bank/Offer/Tier; версионная синхронизация (CATALOG_VERSION), сохраняет admin-правки url/enabled |
 | `bot/evidence.py`, `bot/proofs.py`, `bot/offer_rules.py`, `bot/finance_rules.py` | Чистые правила: чек-листы доказательств по категориям, прогресс/полнота комплекта, сброс согласования БК, политика clawback для выплат |
-| `catalog.yaml` | 171 оффер: 16 cards, 6 bk, 52 mfo, 19 cpl, 16 deposits, 10 invest, 1 mortgage, 1 loans, 16 other, 25 games, 9 telecom. Новые 78 CPA-черновиков выключены до добавления ссылок. |
+| `catalog.yaml` | 183 оффера: 16 cards, 6 bk, 52 mfo, 19 cpl, 18 deposits, 12 invest, 1 mortgage, 1 loans, 22 other, 26 games, 10 telecom. Новые 90 CPA-черновиков выключены до добавления ссылок. |
 | `alembic/versions/` | 0001_initial → 0002_offer_verification_fields → 0003_age_withdrawal_audit → 0004_offer_audit (head) |
 | `tests/test_catalog.py` | 20 тестов: целостность каталога, ассеты, чек-листы, правила доказательств, clawback-политика, валидация секретов, голова Alembic |
 | `assets/offers/<cat>/<code>.jpg` | 93 изображения офферов |
@@ -43,7 +43,7 @@
 - Существующие /admin, postback, планировщик, реферальная программа сохраняются.
 - Миграции только additive; разрушительные изменения и очистка таблиц запрещены.
 - Секреты не коммитятся; публикация без отдельного разрешения запрещена.
-- 165 из 171 оффера без партнёрских ссылок: показываются, оформление заблокировано с честным пояснением.
+- 177 из 183 офферов без партнёрских ссылок: показываются, оформление заблокировано с честным пояснением.
 - БК без `network_status=approved` не оформляются; возрастные ограничения проверяются на сервере.
 
 ### Baseline-тесты

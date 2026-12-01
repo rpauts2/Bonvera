@@ -31,9 +31,9 @@ export default function Friends() {
         <>
           <section className="px-5">
             <div className="friends-referral-hero card-gold relative overflow-hidden p-5">
-              <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-gold/10 blur-2xl" />
+              <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-violet-500/20 blur-2xl" />
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold/15 text-gold shadow-glow-gold">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/20 text-violet-200 shadow-glow-violet">
                   <Icon name="gift" className="h-6 w-6" />
                 </div>
                 <div>
@@ -50,7 +50,7 @@ export default function Friends() {
                   {copied ? "Скопировано" : "Копировать ссылку"}
                 </button>
                 <button
-                  className="btn-gold flex-1"
+                  className="btn-primary flex-1"
                   onClick={() => {
                     hapticNotify("success");
                     openExternal(data.share_link);
@@ -66,7 +66,7 @@ export default function Friends() {
             <div className="friends-referral-hero card-glass p-4">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-xs font-extrabold uppercase tracking-wider text-indigo-200">Как работает бонус</h2>
-                <span className="rounded-full bg-gold/10 px-2.5 py-1 text-[10px] font-bold text-gold">+100 ₽</span>
+                <span className="rounded-full bg-violet-400/10 px-2.5 py-1 text-[10px] font-bold text-violet-200">+100 ₽</span>
               </div>
               <div className="space-y-3">
                 {[
@@ -101,11 +101,11 @@ export default function Friends() {
               <div className="mt-2 text-[10px] text-indigo-300/45">квалифицированные</div>
             </div>
             <div className="card-glass p-4 text-center">
-              <div className="text-xl font-extrabold text-gold-gradient">{rub(data.bonus_earned)}</div>
+              <div className="text-xl font-extrabold text-violet-gradient">{rub(data.bonus_earned)}</div>
               <div className="mt-1 text-[12px] text-indigo-300/75">бонусы +100 ₽</div>
             </div>
             <div className="card-glass p-4 text-center">
-              <div className="text-xl font-extrabold text-gold-gradient">{rub(data.referral_earned)}</div>
+              <div className="text-xl font-extrabold text-violet-gradient">{rub(data.referral_earned)}</div>
               <div className="mt-1 text-[12px] text-indigo-300/75">комиссия {data.ref_percent}%</div>
             </div>
           </section>

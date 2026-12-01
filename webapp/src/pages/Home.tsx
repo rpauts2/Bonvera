@@ -5,6 +5,7 @@ import type { Dashboard } from "../lib/types";
 import { useSession } from "../state/session";
 import { Icon } from "../components/Icon";
 import { OfferCard } from "../components/OfferCard";
+import { HomeMenu } from "../components/HomeMenu";
 import { ErrorState, ProgressBar, SectionTitle } from "../components/ui";
 import { haptic, hapticNotify, openExternal, showAlert } from "../lib/telegram";
 import { isOnboarded } from "../lib/onboarding";
@@ -98,6 +99,8 @@ export default function Home({ initialData }: { initialData?: Dashboard } = {}) 
           </Link>
         </div>
       </header>
+
+      <HomeMenu />
 
       {error && <ErrorState message={error} onRetry={() => void load()} />}
       {!data && !error && (

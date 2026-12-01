@@ -134,7 +134,7 @@ def make_web(bot):
                     s.add(DealEvent(app_id=a.id, actor_id=None, event="network_approved_hold", from_status=old, to_status=HOLD,
                                     comment=f"Сеть подтвердила целевое действие; холд {days} дней до {a.hold_until:%Y-%m-%d}"))
                     await s.commit()
-                    await notify(bot, a.user_id, f"✅ Партнёрская сеть подтвердила сделку #{a.id}.\n⏳ Вознаграждение {int((a.offer_snapshot or {}).get('reward',0))} ₽ в холде до {a.hold_until:%d.%m.%Y}. После окончания холда администратор проверит сделку и доказательства; деньги станут доступны после ручного подтверждения.")
+                    await notify(bot, a.user_id, f"✅ Партнёрская сеть подтвердила сделку #{a.id}.\n⏳ Вознаграждение {int((a.offer_snapshot or {}).get('reward',0))} ₽ в холде до {a.hold_until:%d.%m.%Y}. После окончания холда администратор завершит проверку и начислит вознаграждение. Если сеть уже подтвердила конверсию, отдельные скриншоты не обязательны.")
             elif st in NO and a.status not in (REJECTED, EXPIRED):
                 # Clawback: reverse prior cashback and referral reward if the network revokes a confirmed lead.
                 u = await s.get(User, a.user_id)

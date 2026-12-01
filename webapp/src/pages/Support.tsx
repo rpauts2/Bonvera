@@ -46,7 +46,7 @@ export default function Support() {
 
       <section className="space-y-2 px-5 pb-2">
         {FAQ.map((f, i) => (
-          <div key={i} className="card-glass overflow-hidden">
+          <div key={i} className={`support-faq-card overflow-hidden ${open === i ? "support-faq-card-open" : ""}`}>
             <button
               className="flex w-full items-center justify-between gap-3 p-4 text-left"
               onClick={() => {

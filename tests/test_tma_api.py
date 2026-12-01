@@ -500,24 +500,26 @@ def test_admin_widget_login_only_allows_configured_admin(loop, client, monkeypat
 
     resp = loop.run_until_complete(client.post(f"/api/v1/admin/applications/{confirm_app_id}/action", json={"action":"confirm"}, headers={"Authorization": f"Bearer {result['token']}"}))
     assert resp.status == 200 and loop.run_until_complete(resp.json())["data"]["status"] == "confirmed"
+    status, users_before_reward = get_json(loop, client, "/api/v1/admin/section/users", result["token"])
+    balance_before_reward = next(row for row in users_before_reward["data"]["items"] if row["id"] == 919991)["balance"]
 
     resp = loop.run_until_complete(client.put(f"/api/v1/admin/applications/{confirm_app_id}/reward", json={"reward":250,"reason":"Корректировка начисленной награды"}, headers={"Authorization": f"Bearer {result['token']}"}))
     assert resp.status == 200
     assert loop.run_until_complete(resp.json())["data"]["credited"] is True
     assert loop.run_until_complete(resp.json())["data"]["delta"] == 150
-    assert loop.run_until_complete(resp.json())["data"]["user_balance"] == 1550
+    assert loop.run_until_complete(resp.json())["data"]["user_balance"] == balance_before_reward + 150
 
     resp = loop.run_until_complete(client.put(f"/api/v1/admin/applications/{confirm_app_id}/reward", json={"reward":200,"reason":"Снижение после сверки"}, headers={"Authorization": f"Bearer {result['token']}"}))
     assert resp.status == 200
     assert loop.run_until_complete(resp.json())["data"]["delta"] == -50
-    assert loop.run_until_complete(resp.json())["data"]["user_balance"] == 1500
+    assert loop.run_until_complete(resp.json())["data"]["user_balance"] == balance_before_reward + 100
 
     resp = loop.run_until_complete(client.post(f"/api/v1/admin/applications/{network_app_id}/action", json={"action":"confirm"}, headers={"Authorization": f"Bearer {result['token']}"}))
     assert resp.status == 200 and loop.run_until_complete(resp.json())["data"]["status"] == "confirmed"
 
     resp = loop.run_until_complete(client.put("/api/v1/admin/users/919991/balance", json={"balance":2222,"reason":"Ручная сверка общего баланса"}, headers={"Authorization": f"Bearer {result['token']}"}))
     assert resp.status == 200
-    assert loop.run_until_complete(resp.json())["data"]["old_balance"] == 1600
+    assert loop.run_until_complete(resp.json())["data"]["old_balance"] == balance_before_reward + 200
     assert loop.run_until_complete(resp.json())["data"]["balance"] == 2222
     resp = loop.run_until_complete(client.put("/api/v1/admin/users/919991/balance", json={"balance":-10,"reason":"Некорректная сумма"}, headers={"Authorization": f"Bearer {result['token']}"}))
     assert resp.status == 400 and loop.run_until_complete(resp.json())["err"]["code"] == "bad_balance"

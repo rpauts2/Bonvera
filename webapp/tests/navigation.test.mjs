@@ -51,7 +51,7 @@ test("the bottom navigation exposes exactly the five main sections", async () =>
     React.createElement(MemoryRouter, { initialEntries: ["/"] }, React.createElement(TabBar)),
   );
 
-  for (const label of ["Главная", "Задания", "Каталог", "Друзья", "Профиль"]) {
+  for (const label of ["Главная", "Задания", "Акции", "Друзья", "Кабинет"]) {
     assert.ok(html.includes(`>${label}<`), `вкладка «${label}» присутствует в нижней навигации`);
   }
   const links = html.match(/<a /g) ?? [];

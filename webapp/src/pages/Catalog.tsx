@@ -7,13 +7,26 @@ import { Icon } from "../components/Icon";
 import { EmptyState, ErrorState, ListSkeleton, PageHeader } from "../components/ui";
 import { haptic } from "../lib/telegram";
 
+const FINANCE_CATEGORIES = [
+  { key: "finance", label: "Все финансы" },
+  { key: "cards", label: "Карты" },
+  { key: "deposits", label: "Вклады" },
+  { key: "invest", label: "Инвестиции" },
+  { key: "mortgage", label: "Ипотека" },
+  { key: "rko", label: "РКО" },
+] as const;
+
+const FINANCE_KEYS = FINANCE_CATEGORIES.map((item) => item.key);
+
 const CATEGORIES = [
   { key: "all", label: "Все" },
-  { key: "cards", label: "Карты" },
+  { key: "finance", label: "Банки и финансы" },
   { key: "bk", label: "Букмекеры" },
-  { key: "mfo", label: "Займы МФО" },
+  { key: "loans", label: "Кредиты и МФО" },
+  { key: "games", label: "Игры" },
+  { key: "telecom", label: "Связь" },
+  { key: "other", label: "Прочее" },
   { key: "cpl", label: "CPL-заявки" },
-  { key: "rko", label: "РКО" },
 ] as const;
 
 const SORTS = [
@@ -34,6 +47,8 @@ export default function Catalog() {
     const t = setTimeout(() => setDebouncedQ(q.trim()), 300);
     return () => clearTimeout(t);
   }, [q]);
+
+  const isFinance = FINANCE_KEYS.includes(category as (typeof FINANCE_KEYS)[number]);
 
   const path = useMemo(() => {
     if (category === "rko") return null;
@@ -110,7 +125,7 @@ export default function Catalog() {
                 setCardType("all");
               }}
               className={`shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition-colors ${
-                category === c.key
+                (category === c.key || (c.key === "finance" && isFinance))
                   ? "border-electric/50 bg-electric/15 text-electric shadow-glow-electric"
                   : "border-royal/25 bg-navy-900/70 text-indigo-300/70"
               }`}
@@ -119,6 +134,30 @@ export default function Catalog() {
             </button>
           ))}
         </div>
+
+        {isFinance && (
+          <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1" role="tablist" aria-label="Банковские продукты">
+            {FINANCE_CATEGORIES.map((item) => (
+              <button
+                key={item.key}
+                role="tab"
+                aria-selected={category === item.key}
+                onClick={() => {
+                  haptic("light");
+                  setCategory(item.key);
+                  setCardType("all");
+                }}
+                className={`shrink-0 rounded-xl border px-3.5 py-2 text-[11px] font-bold transition-colors ${
+                  category === item.key
+                    ? "border-electric/45 bg-electric/15 text-electric"
+                    : "border-royal/20 bg-navy-900/50 text-indigo-300/65"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {category === "cards" && (
           <div className="flex gap-2 rounded-2xl border border-royal/20 bg-navy-900/60 p-1" role="tablist" aria-label="Тип карты">

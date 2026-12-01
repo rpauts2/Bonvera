@@ -68,11 +68,11 @@ export default function Home({ initialData }: { initialData?: Dashboard } = {}) 
     <div>
       <header className="safe-top flex items-center justify-between px-5 pb-2 pt-5">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-gold/40 bg-navy-900 shadow-glow-gold">
-            <Icon name="crown" className="h-5 w-5 text-gold" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-violet-300/30 bg-[#21103e] shadow-glow-violet">
+            <Icon name="crown" className="h-5 w-5 text-violet-200" />
           </div>
           <div>
-            <div className="text-base font-extrabold tracking-[0.22em] text-gold-gradient">BONVERA</div>
+            <div className="text-base font-extrabold tracking-[0.22em] text-violet-gradient">BONVERA</div>
             <div className="text-[12px] text-indigo-300/70">привет, {user?.name ?? "игрок"} 👋</div>
           </div>
         </div>

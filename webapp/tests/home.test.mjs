@@ -65,7 +65,7 @@ test("the home screen shows popular offers with an honest badge", async () => {
   assert.ok(html.includes("Популярные предложения"));
   assert.ok(html.includes("Карта Тест"), "доступный оффер показан");
   assert.ok(html.includes("Карта без ссылки"), "оффер без ссылки тоже показан");
-  assert.ok(html.includes("Нет ссылки"), "у оффера без ссылки честный бейдж");
+  assert.ok(html.includes("Ссылка не добавлена"), "у оффера без ссылки честный бейдж");
 });
 
 test("the home screen explains an empty popular list instead of showing a blank block", async () => {

@@ -7,7 +7,7 @@ from bot.evidence import verification, required_proofs
 
 CATEGORY_EMOJI = {"cards":"💳", "bk":"⚽", "mfo":"🏦", "cpl":"📝", "deposits":"💰", "invest":"📈", "mortgage":"🏠", "loans":"🏦", "other":"🧩", "games":"🎮", "telecom":"📱"}
 CATEGORY_RU = {"cards":"Карты", "bk":"Букмекеры", "mfo":"Займы МФО", "cpl":"Заявки МФО", "deposits":"Вклады", "invest":"Инвестиции", "mortgage":"Ипотека", "loans":"Кредиты", "other":"Прочее", "games":"Игры", "telecom":"Связь"}
-CATALOG_VERSION = "expanded-183-offers-cpa-drafts-2026-12-01-v2"
+CATALOG_VERSION = "expanded-183-offers-cpa-drafts-2026-12-01-v3"
 PROOF_TEMPLATE_VERSION = "evidence-checklist-v2-fio-card-issue-mfo-disbursement-bk-settled-bet"
 
 

@@ -1491,7 +1491,7 @@ async def admin_offer_create(request):
             return err("duplicate_code", f"Оффер с кодом {code} уже существует.", 409)
         bank = (await s.execute(select(Bank).where(Bank.slug == code))).scalar_one_or_none()
         if bank is None:
-            emoji = {"cards": "\U0001F4B3", "bk": "\u26bd", "mfo": "\U0001F3E6", "cpl": "\U0001F4DD"}[category]
+            emoji = OFFER_IMPORT_EMOJI[category]
             bank = Bank(slug=code, name=bank_name, emoji=emoji, category=category, sort=900)
             s.add(bank)
             await s.flush()

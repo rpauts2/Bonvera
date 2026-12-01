@@ -9,6 +9,15 @@ import { Icon } from "../components/Icon";
 import { ErrorState, ListSkeleton, PageHeader, SectionTitle } from "../components/ui";
 import { haptic, hapticNotify, openExternal } from "../lib/telegram";
 
+const BK_BANNERS: Record<string, string> = {
+  pari: "/offers/bk/pari.svg",
+  marafon_bet: "/offers/bk/marafon_bet.svg",
+  fonbet: "/offers/bk/fonbet.svg",
+  melbet: "/offers/bk/melbet.svg",
+  baltbet: "/offers/bk/baltbet.svg",
+  leon: "/offers/bk/leon.svg",
+};
+
 const CAT_LABEL: Record<string, string> = {
   cards: "Банковская карта",
   bk: "Букмекер",

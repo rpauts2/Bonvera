@@ -1635,13 +1635,25 @@ def _offer_import_row(raw, line: int):
             return None, "rate должен быть целым числом"
     if not 0 <= rate <= 100000000:
         return None, "rate вне диапазона 0..100000000"
+    raw_reward = raw.get("user_reward")
+    if isinstance(raw_reward, bool):
+        return None, "user_reward должен быть целым числом"
+    if raw_reward is None or str(raw_reward).strip() == "":
+        user_reward = (rate * 8 // 100 // 10) * 10
+    else:
+        try:
+            user_reward = int(str(raw_reward).strip())
+        except (TypeError, ValueError):
+            return None, "user_reward должен быть целым числом"
+    if not 0 <= user_reward <= 100000000:
+        return None, "user_reward вне диапазона 0..100000000"
     if not code:
         code = "".join(ch if (ch.isalnum() or ch in "-_") else "-" for ch in name.lower()).strip("-")[:40]
     if not code or len(code) > 60 or not code.isascii() or not all(ch.isalnum() or ch in "-_" for ch in code):
         return None, "code: латиница, цифры, дефис и подчёркивание (до 60)"
     if category == "cards" and kind not in ("debit", "credit"):
         kind = "credit" if "кредит" in name.lower() else "debit"
-    return {"line": line, "code": code, "name": name, "bank": bank_name, "category": category, "url": url, "rate": rate, "condition": condition, "kind": kind}, ""
+    return {"line": line, "code": code, "name": name, "bank": bank_name, "category": category, "url": url, "rate": rate, "user_reward": user_reward, "condition": condition, "kind": kind}, ""
 
 
 async def _offer_import_preview(session, rows):
@@ -1713,10 +1725,10 @@ async def admin_offer_import(request):
                     bank.name = data["bank"]
                 offer = offers.get(data["code"])
                 if offer is None:
-                    offer = Offer(code=data["code"], bank_id=bank.id, name=data["name"], url=data["url"], link_param="sub1", network_status="approved" if data["url"] and data["category"] != "bk" else "needs_approval", enabled=bool(data["url"]) and data["category"] != "bk" and data["rate"] > 0, kind=data["kind"])
+                    offer = Offer(code=data["code"], bank_id=bank.id, name=data["name"], url=data["url"], link_param="sub1", network_status="approved" if data["url"] and data["category"] != "bk" else "needs_approval", enabled=bool(data["url"]) and data["category"] != "bk" and data["rate"] > 0 and data["user_reward"] > 0, kind=data["kind"])
                     s.add(offer)
                     await s.flush()
-                    s.add(Tier(offer_id=offer.id, payout=data["rate"], cashback=data["rate"], label="Импорт CSV"))
+                    s.add(Tier(offer_id=offer.id, payout=data["rate"], cashback=data["user_reward"], label="Импорт CSV: сеть / пользователь"))
                     created += 1
                 else:
                     offer.name = data["name"]
@@ -1729,7 +1741,7 @@ async def admin_offer_import(request):
                         s.add(Tier(offer_id=offer.id, payout=data["rate"], cashback=data["rate"], label="Импорт CSV"))
                     else:
                         tier.payout = data["rate"]
-                        tier.cashback = data["rate"]
+                        tier.cashback = data["user_reward"]
                     updated += 1
                 if data["condition"] and offer.condition_text != data["condition"]:
                     offer.condition_text = data["condition"]

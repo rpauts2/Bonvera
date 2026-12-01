@@ -17,6 +17,13 @@ const CAT_LABEL: Record<string, string> = {
   bk: "Букмекеры",
   mfo: "Займы и МФО",
   cpl: "Заявки",
+  deposits: "Вклады",
+  invest: "Инвестиции",
+  mortgage: "Ипотека",
+  loans: "Кредиты",
+  other: "Прочее",
+  games: "Игры",
+  telecom: "Связь",
 };
 
 const CAT_SHORT: Record<string, string> = {
@@ -24,6 +31,13 @@ const CAT_SHORT: Record<string, string> = {
   bk: "ФРИБЕТЫ",
   mfo: "МФО",
   cpl: "CPL",
+  deposits: "ВКЛАДЫ",
+  invest: "ИНВЕСТ",
+  mortgage: "ИПОТЕКА",
+  loans: "КРЕДИТ",
+  other: "СЕРВИС",
+  games: "ИГРЫ",
+  telecom: "СВЯЗЬ",
 };
 
 const KIND_LABEL: Record<string, string> = {

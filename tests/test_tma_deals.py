@@ -4,12 +4,15 @@ Runs against the same temporary sqlite database and aiohttp test server as
 test_tma_api (fixtures imported from there). Offers are seeded directly.
 """
 import io
+from datetime import datetime, timedelta
+from types import SimpleNamespace
 
 import pytest
 from aiohttp import FormData
 from sqlalchemy import select
 
 from bot import logic
+from bot.proofs import awaiting_admin_review
 from bot.db import App, Bank, Offer, Session, Tier
 from test_tma_api import (  # noqa: F401  (fixtures reused per-module)
     BotStub, _reset_limiters, client, db, get_json, login, loop, post_json, put_json,
@@ -410,3 +413,26 @@ def test_withdrawal_requires_phone(loop, client, offers):
     other = accepted_user(loop, client, 920021)
     status, _ = post_json(loop, client, f"/api/v1/withdrawals/999999/cancel", other)
     assert status == 404
+
+
+
+def test_expired_network_approved_hold_enters_admin_queue_without_user_proofs():
+    app = SimpleNamespace(
+        status="hold",
+        verification={"network_approved": True},
+        hold_until=datetime.utcnow() - timedelta(seconds=1),
+        proof=None,
+        proof_files=[],
+    )
+    assert awaiting_admin_review(app) is True
+
+
+def test_network_approved_hold_stays_out_of_admin_queue_until_hold_expires():
+    app = SimpleNamespace(
+        status="hold",
+        verification={"network_approved": True},
+        hold_until=datetime.utcnow() + timedelta(days=1),
+        proof=None,
+        proof_files=[],
+    )
+    assert awaiting_admin_review(app) is False

@@ -884,7 +884,7 @@ async def admin_section(request):
             data = [{"id": o.id, "name": o.name, "code": o.code, "bank": b.name, "category": b.category, "enabled": o.enabled, "network_status": o.network_status, "url": o.url, "approval": o.approval, "hold": o.hold, "age_min": o.age_min, "age_max": o.age_max, "network_payout": tier_by_offer[o.id].payout if o.id in tier_by_offer else 0, "user_reward": tier_by_offer[o.id].cashback if o.id in tier_by_offer else 0} for o, b in rows]
         elif section == "applications":
             rows = (await s.execute(select(App).order_by(App.created.desc()).limit(200))).scalars().all()
-            data = [{"id": a.id, "user_id": a.user_id, "offer": (a.offer_snapshot or {}).get("name", f"Оффер #{a.offer_id}"), "status": a.status, "payout": a.payout, "cashback": a.cashback, "created": a.created.isoformat() if a.created else None, "reason": a.reason, "proof_files": [{"index": i, "name": str(item.get("name") or item.get("label") or f"Доказательство {i+1}"), "label": str(item.get("label") or ""), "uploaded_at": item.get("uploaded_at")} for i, item in enumerate(a.proof_files or []) if isinstance(item, dict)]} for a in rows]
+            data = [{"id": a.id, "user_id": a.user_id, "offer": (a.offer_snapshot or {}).get("name", f"Оффер #{a.offer_id}"), "status": a.status, "payout": a.payout, "reward": int((a.offer_snapshot or {}).get("reward") or a.cashback or 0), "cashback": a.cashback, "network_approved": bool((a.verification or {}).get("network_approved")), "created": a.created.isoformat() if a.created else None, "reason": a.reason, "proof_files": [{"index": i, "name": str(item.get("name") or item.get("label") or f"Доказательство {i+1}"), "label": str(item.get("label") or ""), "uploaded_at": item.get("uploaded_at")} for i, item in enumerate(a.proof_files or []) if isinstance(item, dict)]} for a in rows]
         elif section == "payouts":
             rows = (await s.execute(select(PayoutReq).order_by(PayoutReq.created.desc()).limit(200))).scalars().all()
             data = [{"id": p.id, "user_id": p.user_id, "amount": p.amount, "bank": p.bank, "status": p.status, "admin_note": p.admin_note, "created": p.created.isoformat() if p.created else None, "paid_at": p.paid_at.isoformat() if p.paid_at else None} for p in rows]
@@ -1812,6 +1812,8 @@ def setup_tma(app: web.Application, bot):
     r.add_get("/api/v1/admin/overview", admin_overview)
     r.add_get("/api/v1/admin/section/{section}", admin_section)
     r.add_post("/api/v1/admin/applications/{id}/action", admin_app_action)
+    r.add_put("/api/v1/admin/applications/{id}/reward", admin_application_reward_update)
+    r.add_put("/api/v1/admin/users/{id}/balance", admin_user_balance_update)
     r.add_put("/api/v1/admin/applications/{id}/reward", admin_application_reward_update)
     r.add_put("/api/v1/admin/users/{id}/balance", admin_user_balance_update)
     r.add_post("/api/v1/admin/postbacks/{id}/bind", admin_postback_bind)

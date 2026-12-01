@@ -23,12 +23,12 @@ function matches(a: MyApp, f: string): boolean {
   return a.status === "rejected" || a.status === "expired";
 }
 
-function nextStep(a: MyApp): { text: string; tone: string; icon: "upload" | "clock" | "check" | "alert" } | null {
+function nextStep(a: MyApp): { text: string; tone: string; icon: "camera" | "clock" | "check" | "cross" } | null {
   switch (a.status) {
     case "new":
       return a.submitted
         ? { text: "Заявка отправлена — ожидает проверки", tone: "text-violet-200", icon: "clock" }
-        : { text: "Нужно загрузить подтверждение", tone: "text-violet-200", icon: "upload" };
+        : { text: "Нужно загрузить подтверждение", tone: "text-violet-200", icon: "camera" };
     case "proof":
       return { text: "Проверяем подтверждения", tone: "text-violet-200/75", icon: "clock" };
     case "hold":
@@ -38,7 +38,7 @@ function nextStep(a: MyApp): { text: string; tone: string; icon: "upload" | "clo
     case "paid":
       return { text: "Средства выплачены", tone: "text-emerald-300", icon: "check" };
     case "rejected":
-      return { text: "Открой заявку, чтобы узнать причину", tone: "text-rose-300", icon: "alert" };
+      return { text: "Открой заявку, чтобы узнать причину", tone: "text-rose-300", icon: "cross" };
     case "expired":
       return { text: "Срок оформления завершён", tone: "text-indigo-300/60", icon: "clock" };
     default:

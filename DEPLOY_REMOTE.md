@@ -36,7 +36,7 @@ curl http://127.0.0.1:8080/health
 
 Ожидаемый ответ: `{"ok": true}`.
 
-Контейнер выполняет Alembic upgrade, синхронизирует каталог и запускает Telegram polling и планировщик. В Supabase уже подготовлена схема Bonvera и запись Alembic revision `0004_offer_audit`; повторный запуск миграций должен быть no-op. При старте `seed()` загрузит 93 предложения из `catalog.yaml`.
+Контейнер выполняет Alembic upgrade, синхронизирует каталог и запускает Telegram polling и планировщик. В Supabase уже подготовлена схема Bonvera и запись Alembic revision `0004_offer_audit`; повторный запуск миграций должен быть no-op. При старте `seed()` загрузит 171 предложение из `catalog.yaml`; 78 новых CPA-черновиков останутся выключенными до проверки ссылок.
 
 ## Публичный postback
 

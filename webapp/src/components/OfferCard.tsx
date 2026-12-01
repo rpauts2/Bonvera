@@ -24,6 +24,7 @@ const CAT_LABEL: Record<string, string> = {
   other: "Прочее",
   games: "Игры",
   telecom: "Связь",
+  rko: "Расчётный счёт",
 };
 
 const CAT_SHORT: Record<string, string> = {
@@ -38,6 +39,7 @@ const CAT_SHORT: Record<string, string> = {
   other: "СЕРВИС",
   games: "ИГРЫ",
   telecom: "СВЯЗЬ",
+  rko: "РКО",
 };
 
 const KIND_LABEL: Record<string, string> = {

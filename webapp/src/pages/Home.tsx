@@ -99,6 +99,67 @@ export default function Home({ initialData }: { initialData?: Dashboard } = {}) 
         </div>
       </header>
 
+      {data && (
+        <section className="px-4 pt-3">
+          <div className="home-promo relative isolate overflow-hidden rounded-[28px] p-5 sm:p-6">
+            <div className="home-promo-orb home-promo-orb-one" />
+            <div className="home-promo-orb home-promo-orb-two" />
+            <div className="relative z-10 flex min-h-[154px] items-center">
+              <div className="max-w-[72%]">
+                <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-violet-200/20 bg-violet-200/10 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-violet-100">
+                  <Icon name="crown" className="h-3.5 w-3.5" /> BONVERA rewards
+                </div>
+                <h1 className="text-[25px] font-black leading-[1.08] tracking-tight text-white sm:text-3xl">
+                  Зарабатывай<br /><span className="text-violet-gradient">на реферальной программе!</span>
+                </h1>
+                <p className="mt-2 max-w-[260px] text-[12px] leading-relaxed text-violet-100/75 sm:text-sm">
+                  Приглашай друзей и получай бонусы за их подтверждённые действия.
+                </p>
+                <Link to="/friends" className="home-promo-button mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold text-white">
+                  <Icon name="gift" className="h-4 w-4" /> Мои бонусы <Icon name="chevron-right" className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+              <div className="home-promo-art" aria-hidden="true">
+                <div className="home-promo-crown"><Icon name="crown" className="h-10 w-10" /></div>
+                <div className="home-promo-gift"><Icon name="gift" className="h-16 w-16" /></div>
+                <span className="home-promo-coin coin-a">₽</span>
+                <span className="home-promo-coin coin-b">₽</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {data && (
+        <section className="home-shortcuts px-4 pt-4">
+          <div className="mb-3 flex items-center justify-between px-1">
+            <div>
+              <div className="text-sm font-extrabold text-white">Быстрый доступ</div>
+              <div className="mt-0.5 text-[11px] text-indigo-200/55">Все основные разделы в одном месте</div>
+            </div>
+            <span className="rounded-full border border-violet-300/15 bg-violet-300/[0.07] px-2.5 py-1 text-[10px] font-bold text-violet-200">BONVERA</span>
+          </div>
+          <div className="grid grid-cols-3 gap-2.5">
+            {[
+              { label: "БК и фрибеты", icon: "trophy" as const, to: "/catalog", tone: "violet" },
+              { label: "Банковские карты", icon: "wallet" as const, to: "/catalog", tone: "blue" },
+              { label: "Займы и МФО", icon: "coin" as const, to: "/catalog", tone: "gold" },
+              { label: "CPL-заявки", icon: "doc" as const, to: "/catalog", tone: "blue" },
+              { label: "Мои бонусы", icon: "gift" as const, to: "/achievements", tone: "violet" },
+              { label: "Статистика", icon: "crystal" as const, to: "/wallet", tone: "green" },
+              { label: "Рефералы", icon: "friends" as const, to: "/friends", tone: "blue" },
+              { label: "Поддержка", icon: "support" as const, to: "/support", tone: "violet" },
+              { label: "Настройки", icon: "profile" as const, to: "/settings", tone: "muted" },
+            ].map((item) => (
+              <Link key={item.label} to={item.to} onClick={() => haptic("light")} className="home-shortcut group">
+                <span className={`home-shortcut-icon tone-${item.tone}`}><Icon name={item.icon} className="h-6 w-6" /></span>
+                <span className="text-center text-[11px] font-bold leading-tight text-indigo-50/90">{item.label}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       {error && <ErrorState message={error} onRetry={() => void load()} />}
       {!data && !error && (
         <div className="space-y-4 px-5 pt-3">

@@ -26,7 +26,7 @@ export default function Profile() {
     <div>
       <PageHeader title="Профиль" back="/" />
       <section className="px-5">
-        <div className="card-glass flex items-center gap-4 p-5">
+        <div className="profile-identity-hero card-glass flex items-center gap-4 p-5">
           <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-gold/40 bg-navy-800 text-2xl font-extrabold text-gold-gradient shadow-glow-gold">
             {initial}
           </div>

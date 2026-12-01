@@ -3047,3 +3047,219 @@ offers:
   url: ''
   enabled: false
   note: "CPA ID #1292. Дневной лимит 100; разрешено видео. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: deposits
+  slug: loko_savings_plus
+  name: "Локо-Банк — Локо-Счёт Плюс"
+  title: "Локо-Банк — Локо-Счёт Плюс"
+  code: loko_savings_plus
+  emoji: 💰
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Процентное вознаграждение по CPA; точное целевое действие указано в описании оффера и должно быть подтверждено перед запуском."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1664. Ставка сети 0,22% от суммы; модель процентного начисления в Bonvera ещё не реализована. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: deposits
+  slug: finuslugi_deposit_selection
+  name: "Финуслуги — подбор вклада"
+  title: "Финуслуги — подбор вклада"
+  code: finuslugi_deposit_selection
+  emoji: 💰
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Процентное вознаграждение по CPA; точное целевое действие указано в описании оффера и должно быть подтверждено перед запуском."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2553. Ставка сети до 0,14%; требуется процентная модель начисления и подтверждение менеджера. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: invest
+  slug: npf_soglasie_pds
+  name: "НПФ Согласие — ПДС"
+  title: "НПФ Согласие — ПДС"
+  code: npf_soglasie_pds
+  emoji: 📈
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Процентное вознаграждение по CPA; точное целевое действие указано в описании оффера и должно быть подтверждено перед запуском."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1428. Ставка сети 5,31% от взносов за первый год; требуется процентная модель начисления. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: invest
+  slug: vtb_npf_pds
+  name: "НПФ ВТБ — ПДС"
+  title: "НПФ ВТБ — ПДС"
+  code: vtb_npf_pds
+  emoji: 📈
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Процентное вознаграждение по CPA; точное целевое действие указано в описании оффера и должно быть подтверждено перед запуском."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #922. Ставка сети 2,76%; требуется процентная модель начисления. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: other
+  slug: kaspersky
+  name: "Kaspersky"
+  title: "Kaspersky"
+  code: kaspersky
+  emoji: 🧩
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Процентное вознаграждение по CPA; точное целевое действие указано в описании оффера и должно быть подтверждено перед запуском."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2008. 16% CPS от оплаченного B2B/B2C заказа; процентная модель начисления ещё не реализована. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: other
+  slug: movavika
+  name: "Movavika"
+  title: "Movavika"
+  code: movavika
+  emoji: 🧩
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Процентное вознаграждение по CPA; точное целевое действие указано в описании оффера и должно быть подтверждено перед запуском."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1910. 12,32% CPS; для купонного/скидочного трафика 9,86%. Нужна процентная модель начисления. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: other
+  slug: unisim
+  name: "Юнисим — eSIM"
+  title: "Юнисим — eSIM"
+  code: unisim
+  emoji: 🧩
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Процентное вознаграждение по CPA; точное целевое действие указано в описании оффера и должно быть подтверждено перед запуском."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1926. 8% CPS от первой покупки eSIM; нужна процентная модель начисления. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: other
+  slug: ggsel
+  name: "Ggsel"
+  title: "Ggsel"
+  code: ggsel
+  emoji: 🧩
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Процентное вознаграждение по CPA; точное целевое действие указано в описании оффера и должно быть подтверждено перед запуском."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1908. 7,6% CPS; нужна процентная модель начисления. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: other
+  slug: kuva
+  name: "Кува — сертификат отеля"
+  title: "Кува — сертификат отеля"
+  code: kuva
+  emoji: 🧩
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Процентное вознаграждение по CPA; точное целевое действие указано в описании оффера и должно быть подтверждено перед запуском."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2012. 6,02% CPS от оплаченного заказа; нужна процентная модель начисления. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: other
+  slug: gruzovichkof
+  name: "Грузовичкоф"
+  title: "Грузовичкоф"
+  code: gruzovichkof
+  emoji: 🧩
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Процентное вознаграждение по CPA; точное целевое действие указано в описании оффера и должно быть подтверждено перед запуском."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2700. 4,8% CPS от подтверждённого заказа; нужна процентная модель начисления. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: games
+  slug: rostelecom_games
+  name: "Ростелеком — игры и валюта"
+  title: "Ростелеком — игры и валюта"
+  code: rostelecom_games
+  emoji: 🎮
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Процентное вознаграждение по CPA; точное целевое действие указано в описании оффера и должно быть подтверждено перед запуском."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2053. 6,15% CPS от покупки игры/игровой валюты; нужна процентная модель начисления. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: telecom
+  slug: esim_world
+  name: "eSIM.World"
+  title: "eSIM.World"
+  code: esim_world
+  emoji: 📱
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Процентное вознаграждение по CPA; точное целевое действие указано в описании оффера и должно быть подтверждено перед запуском."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1572. 11,43% CPS на покупки в течение 90 дней; нужна процентная модель начисления. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."

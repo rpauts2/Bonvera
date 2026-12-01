@@ -126,7 +126,7 @@ export default function Leaderboard() {
                 {data.rows.map((r) => (
                   <div
                     key={`${r.rank}-${r.display}`}
-                    className={`card-glass flex items-center gap-3 p-3.5 ${
+                    className={`leaderboard-row flex items-center gap-3 p-3.5 ${
                       r.is_me ? "border-violet-300/40 shadow-glow-violet" : ""
                     }`}
                   >

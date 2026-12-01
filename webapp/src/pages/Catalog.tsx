@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLoad } from "../lib/useLoad";
 import type { OfferCard as OfferCardType } from "../lib/types";
 import { OfferCard } from "../components/OfferCard";
+import { UpcomingBookmakers } from "../components/UpcomingBookmakers";
 import { Icon } from "../components/Icon";
 import { EmptyState, ErrorState, ListSkeleton, PageHeader } from "../components/ui";
 import { haptic } from "../lib/telegram";
@@ -237,6 +238,7 @@ export default function Catalog() {
         )}
       </div>
       )}
+      {(category === "all" || category === "bk") && <UpcomingBookmakers />}
     </div>
   );
 }

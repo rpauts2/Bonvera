@@ -112,7 +112,7 @@ export function OfferCard({ offer, compact }: { offer: OfferCardType; compact?: 
             )}
           </div>
           <span className="offer-open-indicator mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
-            <Icon name="arrow-up-right" className="h-4 w-4" />
+            <Icon name="chevron-right" className="h-4 w-4" />
           </span>
         </div>
 

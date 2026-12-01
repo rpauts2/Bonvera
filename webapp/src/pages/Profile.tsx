@@ -27,7 +27,7 @@ export default function Profile() {
       <PageHeader title="Профиль" back="/" />
       <section className="px-5">
         <div className="profile-identity-hero card-glass flex items-center gap-4 p-5">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-gold/40 bg-navy-800 text-2xl font-extrabold text-gold-gradient shadow-glow-gold">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-violet-300/30 bg-violet-500/10 text-2xl font-extrabold text-violet-gradient shadow-glow-violet">
             {initial}
           </div>
           <div className="min-w-0 flex-1">
@@ -45,7 +45,7 @@ export default function Profile() {
 
       <section className="mt-3 grid grid-cols-2 gap-3 px-5">
         <div className="card-glass p-4 text-center">
-          <div className="text-xl font-extrabold text-gold-gradient">{rub(user.balance)}</div>
+          <div className="text-xl font-extrabold text-violet-gradient">{rub(user.balance)}</div>
           <div className="mt-1 text-[12px] text-indigo-300/75">баланс кошелька</div>
         </div>
         <div className="card-glass p-4 text-center">

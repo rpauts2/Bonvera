@@ -42,9 +42,9 @@ export function OfferCard({ offer, compact }: { offer: OfferCardType; compact?: 
       to={`/offer/${offer.id}`}
       onClick={() => haptic("light")}
       aria-label={`${offer.brand}: ${offer.name}, награда ${offer.reward.toLocaleString("ru-RU")} рублей`}
-      className="group card-glass block overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-electric/35 active:scale-[0.985]"
+      className="group offer-premium-card block overflow-hidden transition-all duration-200 active:scale-[0.985]"
     >
-      <div className="relative aspect-video w-full overflow-hidden bg-[radial-gradient(circle_at_25%_20%,rgba(34,211,238,.18),transparent_42%),linear-gradient(135deg,#17234b,#090e20)]">
+      <div className="offer-premium-art relative aspect-[1.72/1] w-full overflow-hidden bg-[radial-gradient(circle_at_25%_20%,rgba(168,85,247,.28),transparent_42%),linear-gradient(135deg,#28104f,#090817)]">
         <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06] text-2xl font-black text-white/80 shadow-2xl">
             {brandInitial}
@@ -64,7 +64,7 @@ export function OfferCard({ offer, compact }: { offer: OfferCardType; compact?: 
             className={`relative z-[1] h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.025] ${muted ? "opacity-70" : ""}`}
           />
         )}
-        <div className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-t from-navy-950/90 via-transparent to-navy-950/10" />
+        <div className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-t from-[#090611]/95 via-[#090611]/5 to-black/20" />
 
         <div className="absolute inset-x-2.5 top-2.5 z-[3] flex items-start justify-between gap-1.5 sm:inset-x-3 sm:top-3">
           <div className="flex min-w-0 flex-wrap gap-1.5">
@@ -94,7 +94,7 @@ export function OfferCard({ offer, compact }: { offer: OfferCardType; compact?: 
         </div>
       </div>
 
-      <div className="space-y-3 p-3.5 sm:p-4">
+      <div className="offer-premium-body space-y-3 p-3.5 sm:p-4">
         <div className="min-h-[42px]">
           <div className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-indigo-300/70">
             {offer.emoji} {offer.brand}
@@ -111,7 +111,7 @@ export function OfferCard({ offer, compact }: { offer: OfferCardType; compact?: 
             </div>
             <div
               className={`mt-0.5 whitespace-nowrap text-[17px] font-black leading-tight tracking-tight tabular-nums sm:text-xl ${
-                offer.reward > 0 ? "text-gold-gradient" : "text-indigo-200/40"
+                offer.reward > 0 ? "text-violet-gradient" : "text-indigo-200/40"
               }`}
             >
               {offer.reward > 0 ? `${offer.reward.toLocaleString("ru-RU")} ₽` : "Скоро"}
@@ -129,7 +129,7 @@ export function OfferCard({ offer, compact }: { offer: OfferCardType; compact?: 
           <p className="line-clamp-2 text-[11px] leading-relaxed text-indigo-200/65">{offer.condition}</p>
         )}
 
-        <div className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-[11px] font-bold ${actionClass}`}>
+        <div className={`offer-premium-action flex items-center justify-between rounded-xl px-3 py-2.5 text-[11px] font-extrabold ${actionClass}`}>
           <span>{offer.available ? "Посмотреть условия" : "Узнать подробнее"}</span>
           <Icon name="chevron-right" className="h-4 w-4" />
         </div>

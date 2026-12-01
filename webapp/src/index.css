@@ -650,3 +650,67 @@ body {
     linear-gradient(150deg,rgba(39,23,67,.97),rgba(13,9,25,.99));
   box-shadow:0 16px 40px rgba(0,0,0,.4),0 0 26px rgba(124,58,237,.15);
 }
+
+
+/* My applications — premium activity dashboard and compact status cards. */
+.myapps-summary {
+  border:1px solid rgba(192,132,252,.2);
+  border-radius:20px;
+  padding:10px;
+  background:
+    radial-gradient(220px 100px at 100% 0%,rgba(168,85,247,.16),transparent 75%),
+    linear-gradient(145deg,rgba(31,21,52,.9),rgba(12,9,23,.96));
+  box-shadow:0 12px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.myapps-stat {
+  display:flex;min-width:0;flex-direction:column;align-items:center;gap:2px;
+  padding:7px 3px;text-align:center;
+}
+.myapps-stat + .myapps-stat {border-left:1px solid rgba(192,132,252,.13);}
+.myapps-stat-label {font-size:10px;font-weight:750;color:rgba(221,214,254,.62);}
+.myapps-stat strong {font-size:23px;line-height:1.15;font-weight:900;letter-spacing:-.04em;color:#f5f3ff;}
+.myapps-stat-foot {font-size:9px;color:rgba(196,181,253,.38);font-weight:650;}
+.myapps-filter {
+  display:inline-flex;align-items:center;gap:7px;min-height:36px;
+  border:1px solid rgba(168,85,247,.18);border-radius:999px;
+  padding:0 12px;background:rgba(19,13,34,.86);
+  color:rgba(221,214,254,.66);font-size:11px;font-weight:800;
+  transition:background .18s ease,border-color .18s ease,color .18s ease;
+}
+.myapps-filter-active {
+  border-color:rgba(192,132,252,.58);
+  background:linear-gradient(100deg,rgba(109,40,217,.42),rgba(147,51,234,.25));
+  color:#f3e8ff;box-shadow:0 4px 16px rgba(124,58,237,.15);
+}
+.myapps-filter-count {
+  display:inline-flex;min-width:18px;height:18px;align-items:center;justify-content:center;
+  border-radius:999px;padding:0 5px;background:rgba(255,255,255,.07);
+  color:inherit;font-size:9px;font-weight:900;
+}
+.myapps-filter-active .myapps-filter-count {background:rgba(255,255,255,.15);}
+.myapp-new-button {
+  display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(216,180,254,.24);
+  border-radius:13px;padding:9px 12px;background:linear-gradient(100deg,#6d28d9,#9333ea 55%,#7c3aed);
+  color:white;font-size:11px;font-weight:850;box-shadow:0 6px 18px rgba(124,58,237,.22);
+}
+.myapp-card {
+  border-color:rgba(192,132,252,.2);
+  background:
+    radial-gradient(260px 130px at 100% 0%,rgba(168,85,247,.13),transparent 74%),
+    linear-gradient(155deg,rgba(31,21,52,.97),rgba(12,9,23,.99));
+  box-shadow:0 12px 28px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.myapp-brand-art {
+  border:1px solid rgba(216,180,254,.2);
+  background:
+    radial-gradient(circle at 70% 25%,rgba(192,132,252,.3),transparent 55%),
+    linear-gradient(145deg,#39205f,#140d27);
+  box-shadow:0 6px 16px rgba(0,0,0,.24);
+}
+.myapp-card-divider {
+  height:1px;
+  background:linear-gradient(90deg,rgba(192,132,252,.2),rgba(192,132,252,.06) 72%,transparent);
+}
+@media (hover:hover) and (pointer:fine) {
+  .myapp-card:hover {transform:translateY(-2px);border-color:rgba(192,132,252,.4);box-shadow:0 16px 34px rgba(0,0,0,.38),0 0 20px rgba(124,58,237,.1);}
+}

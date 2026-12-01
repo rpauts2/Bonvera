@@ -68,7 +68,7 @@ export default function Catalog() {
       <PageHeader title="Каталог" subtitle="Выбирай предложение и получай вознаграждение" back="/" />
 
       <section className="px-5 pb-4 pt-1">
-        <div className="relative overflow-hidden catalog-hero relative overflow-hidden rounded-[26px] border p-4 shadow-card">
+        <div className="relative overflow-hidden catalog-hero rounded-[26px] border p-4 shadow-card">
           <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-electric/10 blur-3xl" />
           <div className="relative flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-electric/20 bg-electric/10 text-electric">
@@ -217,16 +217,16 @@ export default function Catalog() {
 
       {category === "rko" ? (
         <section className="px-5 pt-2" aria-labelledby="rko-title">
-          <div className="relative overflow-hidden catalog-rko-hero relative overflow-hidden rounded-[26px] border p-5 shadow-card">
-            <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-gold/10 blur-3xl" />
+          <div className="relative overflow-hidden catalog-rko-hero rounded-[26px] border p-5 shadow-card">
+            <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-violet-400/10 blur-3xl" />
             <div className="relative flex items-start justify-between gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-gold/25 bg-gold/10 text-gold shadow-glow-gold">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-violet-300/20 bg-violet-300/[0.08] text-violet-200">
                 <Icon name="wallet" className="h-6 w-6" />
               </div>
-              <span className="rounded-full border border-gold/25 bg-gold/10 px-3 py-1 text-[11px] font-bold text-gold">Скоро</span>
+              <span className="rounded-full border border-violet-300/20 bg-violet-300/[0.08] px-3 py-1 text-[11px] font-bold text-violet-200">Скоро</span>
             </div>
             <div className="relative mt-5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold/80">Для бизнеса</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-violet-200/80">Для бизнеса</p>
               <h2 id="rko-title" className="mt-2 text-2xl font-extrabold tracking-tight text-white">Расчётный счёт и РКО</h2>
               <p className="mt-2 max-w-sm text-sm leading-relaxed text-indigo-200/75">Подбор предложений для открытия расчётного счёта, регистрации бизнеса и обслуживания ИП и ООО.</p>
             </div>

@@ -429,3 +429,106 @@ body {
   .home-promo h1 { font-size:22px; }
   .home-shortcut { min-height:96px; }
 }
+
+
+/* Page-level premium treatments */
+.catalog-hero {
+  background:
+    radial-gradient(260px 170px at 100% 0%, rgba(168,85,247,.28), transparent 70%),
+    radial-gradient(220px 160px at 0% 100%, rgba(124,58,237,.18), transparent 72%),
+    linear-gradient(125deg,#241044 0%,#17102c 55%,#0d091a 100%);
+  border-color:rgba(192,132,252,.28);
+  box-shadow:0 18px 40px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.04);
+}
+.catalog-rko-hero {
+  background:
+    radial-gradient(250px 180px at 100% 0%,rgba(251,191,36,.14),transparent 72%),
+    linear-gradient(130deg,#291b39,#171023 62%,#0d0918);
+  border-color:rgba(251,191,36,.24);
+  box-shadow:0 16px 38px rgba(0,0,0,.38);
+}
+.offer-detail-hero {
+  border-color:rgba(192,132,252,.3);
+  box-shadow:0 22px 50px rgba(0,0,0,.44),0 0 34px rgba(124,58,237,.12);
+}
+.offer-detail-art {
+  isolation:isolate;
+}
+.offer-detail-art img {
+  transition:transform .65s cubic-bezier(.2,.7,.2,1);
+}
+.offer-detail-art::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,rgba(8,6,17,.06),transparent 42%,rgba(8,6,17,.25));
+}
+.friends-referral-hero {
+  background:
+    radial-gradient(220px 150px at 100% 0%,rgba(168,85,247,.25),transparent 70%),
+    linear-gradient(145deg,rgba(42,22,73,.98),rgba(15,10,28,.98));
+  border-color:rgba(192,132,252,.28);
+  box-shadow:0 16px 36px rgba(0,0,0,.36),0 0 26px rgba(124,58,237,.1);
+}
+.profile-identity-hero {
+  background:
+    radial-gradient(220px 150px at 100% 0%,rgba(168,85,247,.2),transparent 70%),
+    linear-gradient(145deg,rgba(36,21,62,.98),rgba(13,9,24,.98));
+  border-color:rgba(192,132,252,.25);
+}
+.wallet-balance-hero {
+  background:
+    radial-gradient(380px 180px at 100% 0%,rgba(168,85,247,.24),transparent 68%),
+    radial-gradient(240px 160px at 0% 100%,rgba(124,58,237,.16),transparent 70%),
+    linear-gradient(145deg,#2b1648,#130d25 70%,#0b0815);
+  border-color:rgba(192,132,252,.3);
+  box-shadow:0 20px 42px rgba(0,0,0,.4),0 0 28px rgba(124,58,237,.13);
+}
+.withdraw-form-panel {
+  border-color:rgba(192,132,252,.25);
+  background:linear-gradient(150deg,rgba(32,21,52,.97),rgba(13,9,24,.99));
+}
+.home-balance-card {
+  background:
+    radial-gradient(360px 180px at 100% 0%,rgba(168,85,247,.22),transparent 68%),
+    radial-gradient(300px 180px at 0% 100%,rgba(124,58,237,.16),transparent 70%),
+    linear-gradient(145deg,#2b1648,#130d25 70%,#0b0815);
+  border-color:rgba(192,132,252,.3);
+  box-shadow:0 20px 42px rgba(0,0,0,.4),0 0 28px rgba(124,58,237,.13);
+}
+.home-balance-card .text-gold-gradient { 
+  background:linear-gradient(92deg,#f5d0fe,#d8b4fe 48%,#a855f7);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.text-gold-gradient {
+  background:linear-gradient(92deg,#f5d0fe,#d8b4fe 48%,#a855f7);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.text-electric-gradient {
+  background:linear-gradient(92deg,#f5d0fe,#c084fc 55%,#9333ea);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.offer-premium-card .offer-premium-art {
+  min-height:0;
+}
+.offer-premium-card .offer-premium-art img {
+  filter:saturate(1.08) contrast(1.04);
+}
+.offer-premium-card .offer-brand-fallback {
+  width:78px;height:78px;border-radius:23px;font-size:32px;
+  background:linear-gradient(145deg,#a855f7,#6d28d9 55%,#3b1768);
+  box-shadow:0 14px 34px rgba(0,0,0,.42),0 0 26px rgba(168,85,247,.25);
+}
+.offer-premium-action {
+  min-height:42px;
+  background:linear-gradient(100deg,rgba(124,58,237,.28),rgba(147,51,234,.16));
+}
+.app-shell {
+  background:linear-gradient(180deg,rgba(8,6,17,.08),rgba(8,6,17,.0));
+}
+@media (min-width:640px) {
+  .offer-premium-card { border-radius:24px; }
+  .offer-premium-body { padding:18px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .home-promo-gift { animation:float 5.5s ease-in-out infinite; }
+  .home-promo-crown { animation:float 4.5s ease-in-out infinite; }
+}

@@ -141,12 +141,12 @@ export default function Home({ initialData }: { initialData?: Dashboard } = {}) 
           </div>
           <div className="grid grid-cols-3 gap-2.5">
             {[
-              { label: "БК и фрибеты", icon: "trophy" as const, to: "/catalog", tone: "violet" },
-              { label: "Банковские карты", icon: "wallet" as const, to: "/catalog", tone: "blue" },
-              { label: "Займы и МФО", icon: "coin" as const, to: "/catalog", tone: "gold" },
-              { label: "CPL-заявки", icon: "doc" as const, to: "/catalog", tone: "blue" },
-              { label: "Мои бонусы", icon: "gift" as const, to: "/achievements", tone: "violet" },
-              { label: "Статистика", icon: "crystal" as const, to: "/wallet", tone: "green" },
+              { label: "БК и фрибеты", icon: "trophy" as const, to: "/catalog?category=bk", tone: "violet" },
+              { label: "Банковские карты", icon: "wallet" as const, to: "/catalog?category=cards", tone: "blue" },
+              { label: "Займы и МФО", icon: "coin" as const, to: "/catalog?category=loans", tone: "gold" },
+              { label: "CPL-заявки", icon: "doc" as const, to: "/catalog?category=cpl", tone: "blue" },
+              { label: "Мои бонусы", icon: "gift" as const, to: "/friends", tone: "violet" },
+              { label: "Кошелёк", icon: "wallet" as const, to: "/wallet", tone: "green" },
               { label: "Рефералы", icon: "friends" as const, to: "/friends", tone: "blue" },
               { label: "Поддержка", icon: "support" as const, to: "/support", tone: "violet" },
               { label: "Настройки", icon: "profile" as const, to: "/settings", tone: "muted" },

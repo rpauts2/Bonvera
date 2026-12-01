@@ -714,3 +714,29 @@ body {
 @media (hover:hover) and (pointer:fine) {
   .myapp-card:hover {transform:translateY(-2px);border-color:rgba(192,132,252,.4);box-shadow:0 16px 34px rgba(0,0,0,.38),0 0 20px rgba(124,58,237,.1);}
 }
+
+
+/* Wallet history summary and transaction rows. */
+.wallet-history-summary {
+  border:1px solid rgba(192,132,252,.2);border-radius:20px;padding:10px;
+  background:
+    radial-gradient(220px 110px at 100% 0%,rgba(168,85,247,.15),transparent 74%),
+    linear-gradient(145deg,rgba(31,21,52,.92),rgba(12,9,23,.97));
+  box-shadow:0 12px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.wallet-history-total {display:flex;min-width:0;flex-direction:column;gap:4px;padding:8px 9px;}
+.wallet-history-total + .wallet-history-total {border-left:1px solid rgba(192,132,252,.13);}
+.wallet-history-total-label {font-size:10px;font-weight:800;color:rgba(221,214,254,.6);}
+.wallet-history-total strong {font-size:18px;line-height:1.2;font-weight:950;letter-spacing:-.035em;}
+.wallet-history-total-foot {font-size:9px;color:rgba(196,181,253,.38);font-weight:650;}
+.wallet-history-row {
+  border-color:rgba(192,132,252,.15);
+  background:linear-gradient(145deg,rgba(30,21,52,.9),rgba(13,9,25,.96));
+  box-shadow:0 8px 20px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.025);
+}
+.wallet-history-icon {
+  display:flex;width:42px;height:42px;flex-shrink:0;align-items:center;justify-content:center;
+  border-radius:14px;border:1px solid rgba(192,132,252,.17);
+}
+.wallet-history-icon-in {color:#86efac;background:rgba(16,185,129,.11);}
+.wallet-history-icon-out {color:#fda4af;background:rgba(244,63,94,.1);}

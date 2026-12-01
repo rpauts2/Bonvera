@@ -273,12 +273,12 @@ export default function Withdraw() {
         <>
           <section className="px-5">
             <div className="card-gold relative overflow-hidden p-5">
-              <div className="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-gold/10 blur-2xl" />
+              <div className="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-violet-500/20 blur-2xl" />
               <div className="relative">
                 <div className="text-xs font-semibold uppercase tracking-wider text-indigo-300/70">
                   Доступно к выводу
                 </div>
-                <div className="mt-1 text-4xl font-extrabold text-gold-gradient">{rub(available)}</div>
+                <div className="mt-1 text-4xl font-extrabold text-violet-gradient">{rub(available)}</div>
                 <div className="mt-1 text-[12px] text-indigo-300/70">
                   минимальная сумма — {rub(minWd)}
                 </div>

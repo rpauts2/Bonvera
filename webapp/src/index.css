@@ -547,3 +547,88 @@ body {
 }
 .home-shortcut-icon svg { filter:drop-shadow(0 3px 7px rgba(0,0,0,.22)); }
 .app-shell > div > header .text-violet-gradient { letter-spacing:.2em; }
+
+
+/* Branded offer showcase cards — every offer uses the same premium banner system. */
+.offer-showcase-card {
+  --offer-glow: rgba(168,85,247,.35);
+  --offer-accent: #c084fc;
+  position:relative;
+  border:1px solid rgba(192,132,252,.23);
+  border-radius:23px;
+  background:linear-gradient(155deg,rgba(31,21,52,.98),rgba(10,8,20,.99));
+  box-shadow:0 15px 34px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.035);
+  isolation:isolate;
+}
+.offer-category-cards { --offer-glow:rgba(59,130,246,.4);--offer-accent:#93c5fd; }
+.offer-category-bk { --offer-glow:rgba(249,115,22,.45);--offer-accent:#fdba74; }
+.offer-category-mfo { --offer-glow:rgba(16,185,129,.38);--offer-accent:#6ee7b7; }
+.offer-category-cpl { --offer-glow:rgba(217,70,239,.4);--offer-accent:#e9a8ff; }
+.offer-showcase-art {
+  background:
+    radial-gradient(300px 170px at 76% 45%,var(--offer-glow),transparent 72%),
+    linear-gradient(115deg,#241044,#17102b 58%,#0b0815);
+}
+.offer-showcase-art img {
+  filter:saturate(1.13) contrast(1.07);
+  mix-blend-mode:screen;
+  opacity:.88;
+}
+.offer-art-shade {
+  background:
+    linear-gradient(90deg,rgba(8,6,17,.92) 0%,rgba(8,6,17,.62) 38%,rgba(8,6,17,.05) 75%),
+    linear-gradient(0deg,rgba(8,6,17,.8),transparent 58%,rgba(8,6,17,.18));
+  z-index:1;
+}
+.offer-art-fallback {
+  background:
+    radial-gradient(circle at 75% 35%,var(--offer-glow),transparent 36%),
+    linear-gradient(125deg,#2b1648,#130d25 70%,#090611);
+}
+.offer-brand-mark {
+  display:inline-flex;height:22px;width:22px;align-items:center;justify-content:center;
+  border:1px solid color-mix(in srgb,var(--offer-accent) 48%,transparent);
+  border-radius:7px;background:color-mix(in srgb,var(--offer-accent) 18%,#10091e);
+  color:white;font-size:11px;font-weight:900;
+  box-shadow:0 2px 10px rgba(0,0,0,.3);
+}
+.offer-art-stamp {
+  height:58px;min-width:58px;align-items:center;justify-content:center;
+  border:1px solid color-mix(in srgb,var(--offer-accent) 38%,transparent);
+  border-radius:18px;background:rgba(9,6,17,.42);color:white;
+  box-shadow:0 0 26px var(--offer-glow),inset 0 1px 0 rgba(255,255,255,.1);
+  backdrop-filter:blur(8px);padding:0 12px;
+}
+.offer-art-stamp span {font-size:10px;font-weight:900;letter-spacing:.13em;}
+.offer-showcase-body {
+  background:
+    radial-gradient(260px 100px at 100% 0%,color-mix(in srgb,var(--offer-glow) 24%,transparent),transparent 75%),
+    linear-gradient(180deg,rgba(28,18,47,.98),rgba(12,9,23,.99));
+}
+.offer-open-indicator {
+  border:1px solid color-mix(in srgb,var(--offer-accent) 30%,transparent);
+  background:color-mix(in srgb,var(--offer-accent) 12%,transparent);
+  color:var(--offer-accent);
+  transition:transform .2s ease,background .2s ease;
+}
+.offer-meta-chip {
+  display:inline-flex;align-items:center;gap:5px;
+  min-height:25px;padding:4px 8px;border-radius:999px;
+  border:1px solid rgba(192,132,252,.15);
+  background:rgba(255,255,255,.035);
+  color:rgba(237,233,254,.76);font-size:9px;font-weight:750;
+}
+.offer-showcase-card:focus-visible {outline:2px solid #d8b4fe;outline-offset:3px;}
+@media (hover:hover) and (pointer:fine) {
+  .offer-showcase-card:hover {
+    transform:translateY(-3px);
+    border-color:color-mix(in srgb,var(--offer-accent) 52%,transparent);
+    box-shadow:0 20px 42px rgba(0,0,0,.48),0 0 26px var(--offer-glow);
+  }
+  .offer-showcase-card:hover .offer-open-indicator {transform:translateX(2px);background:color-mix(in srgb,var(--offer-accent) 22%,transparent);}
+}
+@media (max-width:380px) {
+  .offer-showcase-card {border-radius:19px;}
+  .offer-showcase-art {aspect-ratio:16/7.8;}
+  .offer-showcase-body {padding:12px;}
+}

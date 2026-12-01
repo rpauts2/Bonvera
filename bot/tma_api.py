@@ -1590,7 +1590,7 @@ async def admin_offer_update(request):
 
 
 OFFER_IMPORT_LIMIT = 500
-OFFER_IMPORT_EMOJI = {"cards": "\U0001F4B3", "bk": "\u26bd", "mfo": "\U0001F3E6", "cpl": "\U0001F4DD"}
+OFFER_IMPORT_EMOJI = {"cards": "💳", "bk": "⚽", "mfo": "🏦", "cpl": "📝", "deposits": "💰", "invest": "📈", "mortgage": "🏠", "rko": "🏢", "loans": "🏦", "other": "🧩", "games": "🎮", "telecom": "📱"}
 
 
 def _offer_import_row(raw, line: int):

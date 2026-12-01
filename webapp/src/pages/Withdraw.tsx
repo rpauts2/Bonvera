@@ -450,7 +450,7 @@ export default function Withdraw() {
               </section>
 
               <section className="px-5 pt-3">
-                <div className="card-glass space-y-4 p-5">
+                <div className="withdraw-form-panel card-glass space-y-4 p-5">
                   <div>
                     <label className="mb-1.5 block text-sm font-extrabold" htmlFor="wd-bank">
                       Банк для СБП

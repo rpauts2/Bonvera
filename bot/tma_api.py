@@ -1469,11 +1469,14 @@ async def admin_offer_create(request):
         return err("bad_url", "Партнёрская ссылка должна начинаться с http:// или https://.")
     try:
         rate = int(body.get("rate") or 0)
+        user_reward = int(body.get("user_reward") if body.get("user_reward") not in (None, "") else rate)
         hold = int(body.get("hold") or 30)
     except (TypeError, ValueError):
-        return err("bad_field", "Ставка и холд должны быть целыми числами.")
-    if not 0 <= rate <= 100000000:
-        return err("bad_field", "Ставка вне диапазона.")
+        return err("bad_field", "Выплата сети, награда пользователю и холд должны быть целыми числами.")
+    if not 1 <= rate <= 100000000:
+        return err("bad_field", "Выплата сети должна быть от 1 до 100 000 000 ₽.")
+    if not 1 <= user_reward <= 100000000:
+        return err("bad_field", "Награда пользователю должна быть от 1 до 100 000 000 ₽.")
     if not 0 <= hold <= 365:
         return err("bad_field", "Холд вне диапазона.")
 
@@ -1498,16 +1501,16 @@ async def admin_offer_create(request):
         await s.flush()
         offer.url = url
         offer.link_param = "sub1"
-        offer.network_status = "approved"
-        offer.enabled = True
+        offer.network_status = "approved" if url and category != "bk" else "needs_approval"
+        offer.enabled = bool(url) and category != "bk"
         offer.hold = hold
         offer.kind = kind
         if condition:
             offer.condition_text = condition
             offer.action = condition
-        s.add(Tier(offer_id=offer.id, payout=rate, cashback=rate, label="Ставка ProCPA"))
+        s.add(Tier(offer_id=offer.id, payout=rate, cashback=user_reward, label="Выплата сети / награда пользователю"))
         s.add(AdminAuditEvent(actor_id=request["uid"], action="offer_created", target_type="offer",
-                              target_id=str(offer.id), details=f"{name} / {code} / {category} / {rate}"))
+                              target_id=str(offer.id), details=f"{name} / {code} / {category} / сеть {rate} / пользователь {user_reward} / enabled={offer.enabled}"))
         await s.commit()
         return ok({"id": offer.id, "code": code}, status=201)
 
@@ -1710,7 +1713,7 @@ async def admin_offer_import(request):
                     bank.name = data["bank"]
                 offer = offers.get(data["code"])
                 if offer is None:
-                    offer = Offer(code=data["code"], bank_id=bank.id, name=data["name"], url=data["url"], link_param="sub1", network_status="approved", enabled=True, kind=data["kind"])
+                    offer = Offer(code=data["code"], bank_id=bank.id, name=data["name"], url=data["url"], link_param="sub1", network_status="approved" if data["url"] and data["category"] != "bk" else "needs_approval", enabled=bool(data["url"]) and data["category"] != "bk" and data["rate"] > 0, kind=data["kind"])
                     s.add(offer)
                     await s.flush()
                     s.add(Tier(offer_id=offer.id, payout=data["rate"], cashback=data["rate"], label="Импорт CSV"))

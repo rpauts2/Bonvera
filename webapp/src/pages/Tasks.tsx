@@ -45,7 +45,7 @@ export default function Tasks() {
       {!data && !error && <ListSkeleton rows={4} />}
       {data && (
         <div className="space-y-3 px-5 pb-6">
-          <section className="relative overflow-hidden rounded-3xl border border-electric/15 bg-gradient-to-br from-[#142544] via-[#101a36] to-[#0a1124] p-4">
+          <section className="tasks-summary relative overflow-hidden rounded-3xl border border-electric/15 bg-gradient-to-br from-[#142544] via-[#101a36] to-[#0a1124] p-4">
             <div className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-electric/10 blur-3xl" />
             <div className="relative flex items-center justify-between gap-3">
               <div>
@@ -62,10 +62,10 @@ export default function Tasks() {
             </div>
           </section>
           {data.map((t) => (
-            <div key={t.key} className={`card-glass p-5 ${t.done ? "border-emerald-glow/30" : ""}`}>
+            <div key={t.key} className={`task-card card-glass p-5 ${t.done ? "task-card-done border-emerald-glow/30" : ""}`}>
               <div className="flex items-start gap-3">
                 <div
-                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
+                  className={`task-icon flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
                     t.done ? "bg-emerald-glow/15 text-emerald-glow" : "bg-royal/20 text-royal-soft"
                   }`}
                 >
@@ -73,8 +73,8 @@ export default function Tasks() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="text-sm font-bold">{t.title}</div>
-                    <div className="shrink-0 text-base font-extrabold text-gold-gradient">+{t.reward} ₽</div>
+                    <div className="task-title text-sm font-bold">{t.title}</div>
+                    <div className="task-reward shrink-0 text-base font-extrabold text-gold-gradient">+{t.reward} ₽</div>
                   </div>
                   <div className={`mt-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider ${t.done ? "text-emerald-glow" : "text-indigo-300/45"}`}>
                     <span className={`h-1.5 w-1.5 rounded-full ${t.done ? "bg-emerald-glow" : "bg-indigo-300/35"}`} />

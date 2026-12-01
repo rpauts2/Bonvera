@@ -856,3 +856,19 @@ body {
 .tasks-summary {border-color:rgba(192,132,252,.22);background:radial-gradient(230px 140px at 100% 0%,rgba(168,85,247,.19),transparent 75%),linear-gradient(145deg,#21143b,#101326 70%,#0b1020);box-shadow:0 14px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.05);}
 @media (hover:hover) and (pointer:fine) {.task-card:not(.task-card-done):hover {transform:translateY(-2px);border-color:rgba(192,132,252,.36);box-shadow:0 15px 32px rgba(0,0,0,.32),0 0 20px rgba(124,58,237,.08);}}
 @media (max-width:360px) {.task-card {padding:15px;}.task-reward {font-size:14px;}.notification-card {gap:10px;padding:13px;}}
+
+/* Upcoming bookmaker partners — branded launch teasers, intentionally non-clickable. */
+.upcoming-bk-card {
+  border:1px solid rgba(192,132,252,.2);
+  border-radius:22px;
+  background:linear-gradient(150deg,rgba(30,21,51,.96),rgba(12,9,24,.99));
+  box-shadow:0 12px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.035);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+  .upcoming-bk-card:hover {transform:translateY(-2px);border-color:rgba(192,132,252,.38);box-shadow:0 16px 34px rgba(0,0,0,.34),0 0 20px rgba(124,58,237,.1);}
+}
+@media (max-width:360px) {
+  .upcoming-bk-card {border-radius:18px;}
+  .upcoming-bk-card .aspect-\\[16\\/7\\] {min-height:112px;}
+}

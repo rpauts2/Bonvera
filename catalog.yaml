@@ -2189,10 +2189,10 @@ offers:
   title: "REG.RU — сервисы"
   code: regru
   emoji: 🏦
-  reward: 1000
-  network_payout: 1250
+  reward: 1600
+  network_payout: 2000
   hold: 30
-  condition: "Заказать сервер минимум на 3 000 ₽; отдельный продукт «Сайт PRO» оплачивается по более высокой ставке."
+  condition: "Оплатить продукт «Сайт PRO»."
   age_min: 18
   age_max: 120
   minimum: 0
@@ -2200,7 +2200,7 @@ offers:
   source_url: ''
   url: ''
   enabled: false
-  note: "CPA ID #2705. Максимум сети — 2 000 ₽; здесь указан консервативный уровень. Ссылка CPA не добавлена; оффер отключён до проверки."
+  note: "CPA ID #2705. Альтернативное действие — аренда сервера от 3 000 ₽ с выплатой сети 1 250 ₽. Ссылка CPA не добавлена; оффер отключён до проверки."
 - category: other
   slug: priem_food
   name: "ПриЕм — готовая еда"
@@ -2297,10 +2297,10 @@ offers:
   title: "Яндекс 360 — годовая подписка"
   code: yandex360
   emoji: 🏦
-  reward: 320
-  network_payout: 400
+  reward: 160
+  network_payout: 200
   hold: 30
-  condition: "Новый пользователь оплачивает годовую подписку."
+  condition: "Новый пользователь оплачивает годовую подписку; для cashback/скидочного трафика применяется пониженная ставка."
   age_min: 18
   age_max: 120
   minimum: 0
@@ -2308,7 +2308,7 @@ offers:
   source_url: ''
   url: ''
   enabled: false
-  note: "CPA ID #2694. Для cashback/скидочного трафика выплата сети ниже. Ссылка CPA не добавлена; оффер отключён до проверки."
+  note: "CPA ID #2694. Для Bonvera используется сниженная выплата сети 200 ₽. Ссылка CPA не добавлена; оффер отключён до проверки."
 - category: other
   slug: kinopoisk
   name: "Кинопоиск — пробный период"

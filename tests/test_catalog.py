@@ -366,3 +366,11 @@ def test_percentage_cpa_offers_remain_disabled_until_percentage_rewards_are_supp
         assert offer.get("enabled") is False
         assert not offer["url"]
         assert "процентная модель" in offer["note"].lower()
+
+
+def test_cashback_traffic_uses_the_correct_reduced_cpa_tier():
+    by_code = {item["code"]: item for item in DATA}
+    assert by_code["regru"]["network_payout"] == 2000
+    assert by_code["regru"]["reward"] == 1600
+    assert by_code["yandex360"]["network_payout"] == 200
+    assert by_code["yandex360"]["reward"] == 160

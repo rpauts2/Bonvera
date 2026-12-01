@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="490" viewBox="0 0 1120 490" role="img" aria-label="WINLINE">
+ <defs>
+  <linearGradient id="u3bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#24103f"/><stop offset=".58" stop-color="#a43ce0"/><stop offset="1" stop-color="#080713"/></linearGradient>
+  <radialGradient id="u3glow"><stop stop-color="#e7b5ff" stop-opacity=".65"/><stop offset="1" stop-color="#e7b5ff" stop-opacity="0"/></radialGradient>
+  <filter id="u3blur"><feGaussianBlur stdDeviation="30"/></filter>
+  <pattern id="u3grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#fff" stroke-opacity=".06"/></pattern>
+ </defs>
+ <rect width="1120" height="490" fill="url(#u3bg)"/>
+ <ellipse cx="850" cy="250" rx="390" ry="260" fill="url(#u3glow)" filter="url(#u3blur)"/>
+ <rect width="1120" height="490" fill="url(#u3grid)"/>
+ <path d="M0 360 Q250 285 520 350 T1120 320V490H0Z" fill="#050610" opacity=".55"/>
+ <path d="M0 390 Q270 320 560 385 T1120 350" fill="none" stroke="#e7b5ff" stroke-width="3" opacity=".42"/>
+ <path d="M850 -50L1030 -50L770 540H590Z" fill="#fff" opacity=".045"/>
+ <path d="M940 -50L1090 -50L830 540H680Z" fill="#e7b5ff" opacity=".13"/>
+ <text x="74" y="215" font-family="Arial,Helvetica,sans-serif" font-size="100" font-weight="900" letter-spacing="-3" fill="#fff">WINLINE</text>
+ <rect x="78" y="247" width="205" height="5" rx="2.5" fill="#e7b5ff"/>
+ <text x="78" y="291" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" letter-spacing="4" fill="#fff" opacity=".78">БОЛЬШЕ ЧЕМ ИГРА</text>
+ <g transform="translate(850 260)">
+  <circle r="150" fill="#e7b5ff" opacity=".15" filter="url(#u3blur)"/>
+  <circle r="112" fill="#f3f5f8" stroke="#fff" stroke-width="5"/>
+  <g fill="#10131d" stroke="#303746" stroke-width="3">
+   <path d="M-23 -38L-62 -70L-98 -45L-91 0L-49 10Z"/>
+   <path d="M28 -39L68 -70L100 -37L84 5L48 12Z"/>
+   <path d="M-48 34L-78 68L-50 98L-9 87L-5 49Z"/>
+   <path d="M47 34L78 68L50 98L9 87L5 49Z"/>
+   <path d="M-23 -38L28 -39L48 12L5 49L-49 10Z"/>
+  </g>
+  <ellipse cx="-35" cy="-55" rx="42" ry="15" fill="#fff" opacity=".26" transform="rotate(-35)"/>
+ </g>
+ <g transform="translate(1030 46)"><circle r="25" fill="#080713" fill-opacity=".72" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><text y="8" text-anchor="middle" font-family="Arial" font-size="20" font-weight="900" fill="#fff">18+</text></g>
+ <text x="78" y="428" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" letter-spacing="3" fill="#fff" opacity=".5">BONVERA • ПАРТНЁРСКОЕ ПРЕДЛОЖЕНИЕ ГОТОВИТСЯ</text>
+ </svg>

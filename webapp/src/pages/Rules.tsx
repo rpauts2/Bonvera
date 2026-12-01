@@ -71,10 +71,10 @@ export default function Rules() {
         {SECTIONS.map((s) => (
           <section key={s.title}>
             <div className="mb-2 flex items-center gap-2 px-1">
-              <Icon name={s.icon} className="h-4 w-4 text-gold" />
+              <Icon name={s.icon} className="h-4 w-4 text-violet-200" />
               <h2 className="text-sm font-bold uppercase tracking-wider text-indigo-300/70">{s.title}</h2>
             </div>
-            <div className="card-glass space-y-3 p-5">
+            <div className="rules-card space-y-3 p-5">
               {s.items.map((item, i) => (
                 <p key={i} className="text-xs leading-relaxed text-indigo-200/70">
                   {item}

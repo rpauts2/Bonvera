@@ -162,6 +162,9 @@ def offer_image_url(o: Offer, bk: Bank) -> str:
             return "/" + candidate.as_posix()
     if configured and configured.exists():
         return "/" + o.image_path.replace("\\", "/").lstrip("/")
+    category_default = Path("assets/offers") / bk.category / "default.svg"
+    if category_default.exists():
+        return "/" + category_default.as_posix()
     if bk.category == "bk":
         candidate = Path("assets/offers/bk") / BK_FALLBACK_IMAGES.get(bk.slug, "bk_blue.jpg")
         if candidate.exists():

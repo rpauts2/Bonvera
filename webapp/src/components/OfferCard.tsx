@@ -44,7 +44,7 @@ export function OfferCard({ offer, compact }: { offer: OfferCardType; compact?: 
       aria-label={`${offer.brand}: ${offer.name}, награда ${offer.reward.toLocaleString("ru-RU")} рублей`}
       className="group offer-premium-card block overflow-hidden transition-all duration-200 active:scale-[0.985]"
     >
-      <div className="offer-premium-art relative aspect-[1.72/1] w-full overflow-hidden bg-[radial-gradient(circle_at_25%_20%,rgba(168,85,247,.28),transparent_42%),linear-gradient(135deg,#28104f,#090817)]">
+      <div className="offer-premium-art relative aspect-video w-full overflow-hidden bg-[radial-gradient(circle_at_25%_20%,rgba(168,85,247,.28),transparent_42%),linear-gradient(135deg,#28104f,#090817)]">
         <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06] text-2xl font-black text-white/80 shadow-2xl">
             {brandInitial}

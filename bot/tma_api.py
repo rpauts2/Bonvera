@@ -1463,7 +1463,7 @@ async def admin_offer_create(request):
         return err("bad_field", "Название оффера обязательно, до 160 символов.")
     if not bank_name or len(bank_name) > 80:
         return err("bad_field", "Название партнёра обязательно, до 80 символов.")
-    if category not in ("cards", "bk", "mfo", "cpl"):
+    if category not in ("cards", "bk", "mfo", "cpl", "deposits", "invest", "mortgage", "rko", "loans", "other", "games", "telecom"):
         return err("bad_field", "Неизвестная категория.")
     if url and not url.startswith(("https://", "http://")):
         return err("bad_url", "Партнёрская ссылка должна начинаться с http:// или https://.")

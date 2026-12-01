@@ -32,17 +32,17 @@ export default function Notifications() {
         />
       )}
       {data && data.length > 0 && (
-        <div className="space-y-2 px-5 pb-6">
+        <div className="notifications-list space-y-2 px-5 pb-6">
           {data.map((n) => {
             const body = (
-              <div className="card-glass flex gap-3 p-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-royal/15 text-royal-soft">
+              <div className="notification-card card-glass flex gap-3 p-4">
+                <div className="notification-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-royal/15 text-royal-soft">
                   <Icon name={KIND_ICON[n.kind] ?? "bell"} className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-bold">{n.title}</div>
-                  <p className="mt-0.5 text-xs leading-relaxed text-indigo-200/65">{n.text}</p>
-                  <div className="mt-1 text-[12px] text-indigo-300/40">{fmtDateTime(n.created)}</div>
+                  <div className="notification-title text-sm font-bold">{n.title}</div>
+                  <p className="notification-copy mt-0.5 text-xs leading-relaxed text-indigo-200/65">{n.text}</p>
+                  <div className="notification-date mt-1 text-[12px] text-indigo-300/40">{fmtDateTime(n.created)}</div>
                 </div>
                 {n.app_id != null && (
                   <Icon name="chevron-right" className="mt-1 h-4 w-4 shrink-0 text-indigo-300/40" />

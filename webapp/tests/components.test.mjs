@@ -160,6 +160,6 @@ test("the catalog groups finance products and exposes the new verticals", async 
   for (const label of ["Банки и финансы", "Вклады", "Инвестиции", "Ипотека", "РКО", "Игры", "Связь", "Прочее"]) {
     assert.ok(source.includes(label), `catalog includes ${label}`);
   }
-  assert.ok(source.includes('category === "finance"'), "finance parent filter is wired");
+  assert.ok(source.includes('key: "finance"'), "finance parent filter is wired");
   assert.ok(source.includes('category === "rko"'), "RKO remains a separate finance subcategory");
 });

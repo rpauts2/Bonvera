@@ -3,6 +3,15 @@ import type { OfferCard as OfferCardType } from "../lib/types";
 import { Icon } from "./Icon";
 import { haptic } from "../lib/telegram";
 
+const BK_BANNERS: Record<string, string> = {
+  pari: "/offers/bk/pari.svg",
+  marafon_bet: "/offers/bk/marafon_bet.svg",
+  fonbet: "/offers/bk/fonbet.svg",
+  melbet: "/offers/bk/melbet.svg",
+  baltbet: "/offers/bk/baltbet.svg",
+  leon: "/offers/bk/leon.svg",
+};
+
 const CAT_LABEL: Record<string, string> = {
   cards: "Банковские карты",
   bk: "Букмекеры",
@@ -39,6 +48,7 @@ export function OfferCard({ offer, compact }: { offer: OfferCardType; compact?: 
   const available = offer.available;
   const muted = !offer.has_partner_link;
   const category = `offer-category-${offer.category}`;
+  const bannerUrl = offer.category === "bk" ? BK_BANNERS[offer.brand_slug] ?? offer.image_url : offer.image_url;
 
   return (
     <Link
@@ -48,9 +58,9 @@ export function OfferCard({ offer, compact }: { offer: OfferCardType; compact?: 
       className={`group offer-showcase-card ${category} block overflow-hidden transition-all duration-300 active:scale-[0.99]`}
     >
       <div className="offer-showcase-art relative isolate aspect-[16/7] w-full overflow-hidden">
-        {offer.image_url ? (
+        {bannerUrl ? (
           <img
-            src={offer.image_url}
+            src={bannerUrl}
             alt=""
             loading="lazy"
             decoding="async"

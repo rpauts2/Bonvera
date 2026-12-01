@@ -30,7 +30,7 @@ export default function Friends() {
       {data && (
         <>
           <section className="px-5">
-            <div className="card-gold relative overflow-hidden p-5">
+            <div className="friends-referral-hero card-gold relative overflow-hidden p-5">
               <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-gold/10 blur-2xl" />
               <div className="flex items-center gap-3">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold/15 text-gold shadow-glow-gold">

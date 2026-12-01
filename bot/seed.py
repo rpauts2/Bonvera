@@ -57,9 +57,8 @@ async def seed(path="catalog.yaml"):
                 o.image_path = f"assets/offers/{cat}/{row['code']}.jpg"
                 o.source_url = row.get("source_url", "")
                 o.notes = row.get("note", "")
-                o.enabled = bool(row.get("enabled", True))
-            elif is_new:
-                o.enabled = True
+                if is_new or "enabled" in row:
+                    o.enabled = bool(row.get("enabled", True))
             if sync_proofs or is_new:
                 # Refresh the checklist once per template version; later admin edits
                 # are preserved across restarts until the template version is bumped.
@@ -77,7 +76,7 @@ async def seed(path="catalog.yaml"):
             else:
                 tiers = (await s.execute(select(Tier).where(Tier.offer_id == o.id).order_by(Tier.id))).scalars().all()
                 if not tiers:
-                    s.add(Tier(offer_id=o.id, payout=0, cashback=row["reward"], label="Вознаграждение пользователю по каталогу владельца"))
+                    s.add(Tier(offer_id=o.id, payout=int(row.get("network_payout", 0)), cashback=row["reward"], label="Вознаграждение пользователю Bonvera"))
                 else:
                     if sync_catalog:
                         tiers[0].cashback = row["reward"]

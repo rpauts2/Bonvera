@@ -165,13 +165,15 @@ async def manual_confirm(c: CallbackQuery, bot: Bot):
     async with Session() as s:
         a = (await s.execute(select(App).where(App.id == aid).with_for_update())).scalar_one_or_none()
         if not a or a.status not in (PROOF, HOLD): return await c.answer("Заявка уже обработана или ещё не прислано подтверждение", show_alert=True)
-        o = await s.get(Offer, a.offer_id)
-        complete, missing = proofs_complete(a, o)
-        if not complete:
-            return await c.answer("Нельзя начислить: не хватает обязательных доказательств/не отправлен комплект. " + "; ".join(missing[:2]), show_alert=True)
+        network_approved = bool((a.verification or {}).get("network_approved"))
+        if not network_approved:
+            o = await s.get(Offer, a.offer_id)
+            complete, missing = proofs_complete(a, o)
+            if not complete:
+                return await c.answer("Нельзя начислить: не хватает обязательных доказательств/не отправлен комплект. " + "; ".join(missing[:2]), show_alert=True)
         ts = (await s.execute(select(Tier).where(Tier.offer_id == a.offer_id))).scalars().all()
         if not ts: return await c.answer("У оффера не настроена выплата", show_alert=True)
-        credited = await confirm(bot, s, a, None, actor_id=c.from_user.id, comment="Подтверждено администратором вручную")
+        credited = await confirm(bot, s, a, None, actor_id=c.from_user.id, comment="Подтверждено администратором вручную по postback сети без пользовательских доказательств" if network_approved else "Подтверждено администратором вручную")
         if not credited:
             return await c.answer("Сделка уже изменилась или была обработана другим администратором.", show_alert=True)
     if c.message.photo:

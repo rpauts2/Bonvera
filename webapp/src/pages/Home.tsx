@@ -185,13 +185,13 @@ export default function Home({ initialData }: { initialData?: Dashboard } = {}) 
                     Доступно к выводу
                   </div>
                 </div>
-                <Icon name="wallet" className="h-5 w-5 text-gold" />
+                <Icon name="wallet" className="h-5 w-5 text-violet-200" />
               </div>
               <div className="relative mt-2 flex items-end gap-2">
-                <div className="text-[38px] font-extrabold leading-none tracking-tight text-gold-gradient tabular-nums">
+                <div className="text-[38px] font-extrabold leading-none tracking-tight text-violet-gradient tabular-nums">
                   {rub(available)}
                 </div>
-                <span className="pb-1 text-[11px] font-semibold text-gold/65">можно вывести</span>
+                <span className="pb-1 text-[11px] font-semibold text-violet-200/65">можно вывести</span>
               </div>
 
               {hasActivity ? (

@@ -108,3 +108,25 @@ test("the safe-area and responsive helpers are defined in the stylesheet", async
   assert.ok(css.includes("overscroll-behavior-y: none"), "отскок страницы отключён");
   assert.ok(css.includes("min-height: 100vh"), "приложение занимает весь экран");
 });
+
+test("a sportsbook offer uses its own branded campaign banner", async () => {
+  const { OfferCard } = await loadModule("/src/components/OfferCard.tsx");
+
+  const html = await render(
+    React.createElement(
+      MemoryRouter,
+      null,
+      React.createElement(OfferCard, {
+        offer: offerStub({
+          category: "bk",
+          brand: "PARI",
+          brand_slug: "pari",
+          image_url: "/fallback-sportsbook.png",
+        }),
+      }),
+    ),
+  );
+
+  assert.ok(html.includes("/offers/bk/pari.svg"), "PARI uses its custom banner");
+  assert.ok(!html.includes("/fallback-sportsbook.png"), "generic artwork is not used when a brand banner exists");
+});

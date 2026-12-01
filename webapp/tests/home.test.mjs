@@ -21,6 +21,16 @@ async function renderHome(dashboard) {
   });
 }
 
+test("home category shortcuts open the matching catalog filters", async () => {
+  const html = await renderHome(dashboardStub());
+
+  assert.ok(html.includes('href="/catalog?category=bk"'), "bookmaker shortcut opens bookmaker offers");
+  assert.ok(html.includes('href="/catalog?category=cards"'), "card shortcut opens bank cards");
+  assert.ok(html.includes('href="/catalog?category=loans"'), "loan shortcut opens loans and MFO");
+  assert.ok(html.includes('href="/catalog?category=cpl"'), "CPL shortcut opens CPL offers");
+  assert.ok(html.includes('href="/friends">'), "bonus shortcut opens referral bonuses");
+});
+
 test("the home screen invites to earn when the balance is below the minimum", async () => {
   const html = await renderHome(dashboardStub());
 

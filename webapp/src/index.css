@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --color-abyss: #05070f;
-  --color-navy-950: #070b1a;
-  --color-navy-900: #0a1128;
-  --color-navy-800: #0e1735;
-  --color-navy-700: #16224d;
-  --color-navy-600: #1f2f63;
+  --color-abyss: #080611;
+  --color-navy-950: #090714;
+  --color-navy-900: #100b20;
+  --color-navy-800: #19112e;
+  --color-navy-700: #25173f;
+  --color-navy-600: #35205a;
   --color-royal: #7c3aed;
   --color-royal-soft: #8b5cf6;
-  --color-electric: #22d3ee;
-  --color-electric-soft: #67e8f9;
+  --color-electric: #a855f7;
+  --color-electric-soft: #d8b4fe;
   --color-emerald-glow: #34d399;
   --color-emerald-deep: #059669;
   --color-gold: #fbbf24;
@@ -21,7 +21,7 @@
 
   --shadow-glow-gold: 0 0 24px rgba(251, 191, 36, 0.28);
   --shadow-glow-violet: 0 0 28px rgba(139, 92, 246, 0.3);
-  --shadow-glow-electric: 0 0 24px rgba(34, 211, 238, 0.25);
+  --shadow-glow-electric: 0 0 26px rgba(168, 85, 247, 0.28);
   --shadow-card: 0 12px 32px rgba(2, 4, 12, 0.55);
 
   --animate-shimmer: shimmer 2.6s linear infinite;
@@ -304,4 +304,128 @@ input:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+
+/* Premium purple cashback visual system — aligned to the supplied reference. */
+body {
+  background:
+    radial-gradient(900px 480px at 90% -8%, rgba(124, 58, 237, .25), transparent 62%),
+    radial-gradient(700px 420px at -12% 18%, rgba(168, 85, 247, .13), transparent 58%),
+    radial-gradient(620px 500px at 50% 110%, rgba(76, 29, 149, .15), transparent 62%),
+    #080611;
+}
+.card-glass {
+  background: linear-gradient(155deg, rgba(30, 21, 52, .94), rgba(13, 10, 25, .97));
+  border: 1px solid rgba(167, 112, 255, .18);
+  box-shadow: 0 14px 34px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.025);
+  border-radius: 22px;
+}
+.card-gold {
+  background:
+    radial-gradient(380px 200px at 15% -15%, rgba(251,191,36,.12), transparent 65%),
+    linear-gradient(150deg, rgba(39, 23, 67, .96), rgba(13, 9, 25, .98));
+  border-color: rgba(192, 132, 252, .26);
+  box-shadow: 0 16px 40px rgba(0,0,0,.4), 0 0 26px rgba(124,58,237,.12);
+}
+.btn-primary, .btn-gold {
+  color: #fff;
+  background: linear-gradient(100deg, #6d28d9 0%, #9333ea 52%, #7c3aed 100%);
+  box-shadow: 0 8px 24px rgba(124,58,237,.28), inset 0 1px 0 rgba(255,255,255,.18);
+  border: 1px solid rgba(216,180,254,.22);
+}
+.btn-ghost {
+  color: #e9d5ff;
+  background: rgba(124,58,237,.11);
+  border-color: rgba(168,85,247,.24);
+}
+.input-dark {
+  background: rgba(12, 8, 22, .88);
+  border-color: rgba(168,85,247,.24);
+}
+.input-dark:focus {
+  border-color: rgba(192,132,252,.75);
+  box-shadow: 0 0 0 3px rgba(168,85,247,.14);
+}
+.home-promo {
+  border: 1px solid rgba(192,132,252,.32);
+  background:
+    radial-gradient(280px 180px at 85% 50%, rgba(168,85,247,.34), transparent 72%),
+    linear-gradient(115deg, #21103e 0%, #17102e 54%, #0c091b 100%);
+  box-shadow: 0 18px 42px rgba(0,0,0,.38), 0 0 32px rgba(124,58,237,.12);
+}
+.home-promo-orb {
+  position:absolute; border-radius:999px; pointer-events:none; filter:blur(1px);
+}
+.home-promo-orb-one { width:180px;height:180px;right:-42px;top:-60px;background:rgba(168,85,247,.22);filter:blur(32px); }
+.home-promo-orb-two { width:130px;height:130px;right:80px;bottom:-90px;background:rgba(124,58,237,.25);filter:blur(28px); }
+.text-violet-gradient {
+  background:linear-gradient(95deg,#e9d5ff,#c084fc 48%,#a855f7);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.home-promo-button {
+  background:linear-gradient(100deg,#6d28d9,#9333ea 55%,#7c3aed);
+  box-shadow:0 7px 20px rgba(124,58,237,.32),inset 0 1px 0 rgba(255,255,255,.2);
+  border:1px solid rgba(216,180,254,.25);
+}
+.home-promo-art {
+  position:absolute; right:0; top:50%; width:42%; height:150px; transform:translateY(-50%);
+  display:flex; align-items:center; justify-content:center;
+}
+.home-promo-gift {
+  width:104px;height:96px;display:flex;align-items:center;justify-content:center;
+  color:#e9d5ff;border:1px solid rgba(216,180,254,.42);border-radius:24px;
+  background:linear-gradient(145deg,#9333ea,#4c1d95 70%,#2e1065);
+  box-shadow:0 18px 36px rgba(0,0,0,.42),0 0 28px rgba(168,85,247,.4);
+  transform:rotate(-8deg);
+}
+.home-promo-gift svg { filter:drop-shadow(0 4px 8px rgba(0,0,0,.3)); }
+.home-promo-crown { position:absolute;top:-7px;left:calc(50% - 25px);z-index:2;color:#fcd34d;filter:drop-shadow(0 4px 8px rgba(251,191,36,.35));transform:rotate(8deg); }
+.home-promo-coin { position:absolute;display:flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;font-weight:900;color:#713f12;background:linear-gradient(145deg,#fde68a,#d97706);box-shadow:0 4px 10px rgba(0,0,0,.3); }
+.coin-a { right:3px;top:15px;transform:rotate(18deg); }
+.coin-b { left:3px;bottom:15px;transform:rotate(-18deg); }
+.home-shortcut {
+  min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  padding:12px 6px;border-radius:19px;border:1px solid rgba(168,85,247,.16);
+  background:linear-gradient(155deg,rgba(31,21,52,.94),rgba(14,10,26,.98));
+  box-shadow:0 8px 22px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.025);
+  transition:transform .18s ease,border-color .18s ease,background .18s ease;
+}
+.home-shortcut:active { transform:scale(.97); }
+.home-shortcut-icon { width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:14px; }
+.tone-violet { color:#d8b4fe;background:linear-gradient(145deg,rgba(147,51,234,.25),rgba(76,29,149,.18)); }
+.tone-blue { color:#93c5fd;background:rgba(59,130,246,.15); }
+.tone-gold { color:#fcd34d;background:rgba(245,158,11,.14); }
+.tone-green { color:#86efac;background:rgba(34,197,94,.13); }
+.tone-muted { color:#c4b5fd;background:rgba(139,92,246,.13); }
+.offer-premium-card {
+  overflow:hidden;border-radius:22px;border:1px solid rgba(168,85,247,.23);
+  background:linear-gradient(155deg,rgba(31,21,52,.98),rgba(12,9,23,.99));
+  box-shadow:0 13px 30px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.offer-premium-art { border-bottom:1px solid rgba(216,180,254,.12); }
+.offer-brand-fallback {
+  display:flex;width:62px;height:62px;align-items:center;justify-content:center;border-radius:20px;
+  border:1px solid rgba(216,180,254,.3);background:linear-gradient(145deg,#9333ea,#3b1768);
+  color:white;font-size:28px;font-weight:900;box-shadow:0 10px 24px rgba(0,0,0,.3);
+}
+.offer-premium-body { background:linear-gradient(180deg,rgba(26,17,44,.96),rgba(12,9,23,.98)); }
+.offer-premium-action {
+  border:1px solid rgba(168,85,247,.2);
+  background:linear-gradient(100deg,rgba(124,58,237,.22),rgba(147,51,234,.12));
+  color:#e9d5ff;
+}
+.offer-premium-action:has(svg) { box-shadow:inset 0 1px 0 rgba(255,255,255,.035); }
+.offer-card:focus-visible, button:focus-visible, a:focus-visible {
+  outline-color:rgba(216,180,254,.9);
+}
+@media (hover:hover) and (pointer:fine) {
+  .home-shortcut:hover { transform:translateY(-2px);border-color:rgba(192,132,252,.42); }
+  .offer-premium-card:hover { transform:translateY(-3px);border-color:rgba(192,132,252,.48);box-shadow:0 18px 38px rgba(0,0,0,.46),0 0 24px rgba(124,58,237,.12); }
+}
+@media (max-width:380px) {
+  .home-promo { padding:16px; }
+  .home-promo-art { width:38%;transform:translateY(-50%) scale(.82);transform-origin:center right; }
+  .home-promo h1 { font-size:22px; }
+  .home-shortcut { min-height:96px; }
 }

@@ -13,6 +13,7 @@ from sqlalchemy import select
 
 from bot import logic
 from bot.proofs import awaiting_admin_review
+from bot.services import entry_view
 from bot.db import App, Bank, Offer, Session, Tier
 from test_tma_api import (  # noqa: F401  (fixtures reused per-module)
     BotStub, _reset_limiters, client, db, get_json, login, loop, post_json, put_json,
@@ -436,3 +437,12 @@ def test_network_approved_hold_stays_out_of_admin_queue_until_hold_expires():
         proof_files=[],
     )
     assert awaiting_admin_review(app) is False
+
+
+
+def test_admin_adjustment_wallet_entries_have_a_human_readable_label():
+    entry = SimpleNamespace(
+        id=1, amount=-25, kind="admin_adjustment", ref="admin-balance:test",
+        note="Корректировка тест", created=None,
+    )
+    assert entry_view(entry)["kind_ru"] == "Корректировка администратором"

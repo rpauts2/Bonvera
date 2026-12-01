@@ -14,7 +14,7 @@ class Base(DeclarativeBase): pass
 NEW, PROOF, HOLD, CONFIRMED, PAID, REJECTED, EXPIRED = "new","proof","hold","confirmed","paid","rejected","expired"
 RU = {NEW:"🕐 Оформляешь", PROOF:"📤 На проверке", HOLD:"⏳ Холд", CONFIRMED:"✅ Подтверждено",
       PAID:"💸 Выплачено", REJECTED:"❌ Отклонено", EXPIRED:"⌛️ Истекло"}
-CAT_RU = {"cards":"💳 Карты", "bk":"⚽ Ставки", "mfo":"🏦 Займы", "cpl":"📝 Заявки"}
+CAT_RU = {"cards":"💳 Карты", "bk":"⚽ Ставки", "mfo":"🏦 Займы", "cpl":"📝 Заявки", "deposits":"💰 Вклады", "invest":"📈 Инвестиции", "mortgage":"🏠 Ипотека", "loans":"🏦 Кредиты", "other":"🧩 Прочее", "games":"🎮 Игры", "telecom":"📱 Связь"}
 
 class User(Base):
     __tablename__ = "users"

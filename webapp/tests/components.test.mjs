@@ -140,7 +140,10 @@ test("upcoming bookmaker partners render branded teasers without implying availa
     assert.ok(html.includes(name), `${name} is listed`);
   }
   assert.equal((html.match(/>Скоро<\/span>/g) ?? [] ).length, 8, "every partner is marked as coming soon");
-  assert.ok(html.includes("Условия и вознаграждение появятся после проверки"));\n  for (const geo of ["🇦🇿 AZ", "🇺🇿 UZ", "🇰🇿 KZ", "🇹🇯 TJ", "🇰🇬 KG", "🇨🇱 CL", "🇪🇨 EC", "🇲🇽 MX", "🇧🇴 BO", "🇬🇹 GT", "🇨🇩 CD"]) {\n    assert.ok(html.includes(geo), `PIN-UP includes ${geo} geo`);\n  }
+  assert.ok(html.includes("Условия и вознаграждение появятся после проверки"));
+  for (const geo of ["🇦🇿 AZ", "🇺🇿 UZ", "🇰🇿 KZ", "🇹🇯 TJ", "🇰🇬 KG", "🇨🇱 CL", "🇪🇨 EC", "🇲🇽 MX", "🇧🇴 BO", "🇬🇹 GT", "🇨🇩 CD"]) {
+    assert.ok(html.includes(geo), `PIN-UP includes ${geo} geo`);
+  }
   assert.ok(!html.includes("<a "), "unverified partner cards are not clickable");
   for (const slug of ["zenit", "bet-m", "leon", "winline", "betboom", "pinup", "1xbet", "melbet"]) {
     assert.ok(html.includes(`/offers/bk/upcoming-${slug}.svg`), `${slug} has its own banner`);

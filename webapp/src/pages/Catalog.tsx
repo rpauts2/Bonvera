@@ -52,7 +52,7 @@ export default function Catalog() {
       <PageHeader title="Каталог" subtitle="Выбирай предложение и получай вознаграждение" back="/" />
 
       <section className="px-5 pb-4 pt-1">
-        <div className="relative overflow-hidden rounded-3xl border border-electric/15 bg-gradient-to-br from-[#142544] via-[#101a36] to-[#0a1124] p-4 shadow-card">
+        <div className="relative overflow-hidden catalog-hero relative overflow-hidden rounded-[26px] border p-4 shadow-card">
           <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-electric/10 blur-3xl" />
           <div className="relative flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-electric/20 bg-electric/10 text-electric">
@@ -177,7 +177,7 @@ export default function Catalog() {
 
       {category === "rko" ? (
         <section className="px-5 pt-2" aria-labelledby="rko-title">
-          <div className="relative overflow-hidden rounded-3xl border border-gold/25 bg-gradient-to-br from-[#17172f] via-[#11172d] to-[#101c2c] p-5 shadow-card">
+          <div className="relative overflow-hidden catalog-rko-hero relative overflow-hidden rounded-[26px] border p-5 shadow-card">
             <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-gold/10 blur-3xl" />
             <div className="relative flex items-start justify-between gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-gold/25 bg-gold/10 text-gold shadow-glow-gold">

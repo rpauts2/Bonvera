@@ -74,7 +74,7 @@ export default function Tasks() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <div className="task-title text-sm font-bold">{t.title}</div>
-                    <div className="task-reward shrink-0 text-base font-extrabold text-gold-gradient">+{t.reward} ₽</div>
+                    <div className="task-reward shrink-0 text-base font-extrabold text-violet-gradient">+{t.reward} ₽</div>
                   </div>
                   <div className={`mt-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider ${t.done ? "text-emerald-glow" : "text-indigo-300/45"}`}>
                     <span className={`h-1.5 w-1.5 rounded-full ${t.done ? "bg-emerald-glow" : "bg-indigo-300/35"}`} />
@@ -96,7 +96,7 @@ export default function Tasks() {
                 </div>
               )}
 
-              {t.hint && <p className="mt-3 text-[12px] leading-relaxed text-gold/80">{t.hint}</p>}
+              {t.hint && <p className="mt-3 text-[12px] leading-relaxed text-violet-200/75">{t.hint}</p>}
 
               <div className="mt-4">
                 {t.done ? (
@@ -122,9 +122,9 @@ export default function Tasks() {
                       </button>
                     </div>
                   ) : (
-                    <div className="flex items-center justify-between gap-3 rounded-2xl border border-gold/25 bg-gold/10 px-4 py-3">
+                    <div className="flex items-center justify-between gap-3 rounded-2xl border border-violet-300/20 bg-violet-300/[0.07] px-4 py-3">
                       <span className="text-[13px] text-indigo-200/80">Канал откроется позже</span>
-                      <span className="shrink-0 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1 text-[12px] font-bold text-gold">
+                      <span className="shrink-0 rounded-full border border-violet-300/20 bg-violet-300/[0.07] px-2.5 py-1 text-[12px] font-bold text-violet-200">
                         Скоро
                       </span>
                     </div>

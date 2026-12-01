@@ -30,6 +30,7 @@ KIND_RU = {
     "withdraw_release": "Возврат резерва",
     "clawback": "Сторно кэшбэка",
     "referral_clawback": "Сторно реферального начисления",
+    "admin_adjustment": "Корректировка администратором",
 }
 
 PAYOUT_RU = {

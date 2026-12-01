@@ -6,7 +6,7 @@ const UPCOMING_BOOKMAKERS = [
   { slug: "betboom", name: "Betboom", image: "/offers/bk/upcoming-betboom.svg", accent: "text-orange-200" },
 ] as const;
 
-export function UpcomingBookmakers() {
+export function UpcomingBookmakers({ existingSlugs = [] }: { existingSlugs?: string[] }) {
   return (
     <section className="px-5 pb-7 pt-6" aria-labelledby="upcoming-bookmakers-title">
       <div className="mb-3 flex items-end justify-between gap-3">
@@ -17,7 +17,7 @@ export function UpcomingBookmakers() {
         <span className="rounded-full border border-violet-300/20 bg-violet-400/10 px-3 py-1 text-[10px] font-extrabold text-violet-200">5 предложений</span>
       </div>
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-        {UPCOMING_BOOKMAKERS.map((bookmaker) => (
+        {UPCOMING_BOOKMAKERS.filter((bookmaker) => !existingSlugs.includes(bookmaker.slug)).map((bookmaker) => (
           <article key={bookmaker.slug} className="upcoming-bk-card overflow-hidden">
             <div className="relative aspect-[16/7] overflow-hidden">
               <img src={bookmaker.image} alt={bookmaker.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />

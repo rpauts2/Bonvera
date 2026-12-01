@@ -310,7 +310,7 @@ export default function Home({ initialData }: { initialData?: Dashboard } = {}) 
               </div>
             </div>
           ) : (
-            <section className="grid grid-cols-2 gap-3 px-5 sm:grid-cols-3 xl:grid-cols-4">
+            <section className="grid grid-cols-1 gap-3.5 px-5 sm:grid-cols-2">
               {data.popular_offers.map((o) => (
                 <OfferCard key={o.id} offer={o} compact />
               ))}

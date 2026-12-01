@@ -547,3 +547,25 @@ def test_admin_widget_login_only_allows_configured_admin(loop, client, monkeypat
             await session.execute(delete(User).where(User.id == 919991))
             await session.commit()
     loop.run_until_complete(cleanup_admin_controls())
+
+
+
+def test_admin_offer_import_supports_new_categories_and_uses_80_percent_user_reward():
+    from bot.tma_api import _offer_import_row
+
+    categories = ("deposits", "invest", "mortgage", "rko", "loans", "other", "games", "telecom")
+    for category in categories:
+        data, error = _offer_import_row({
+            "code": f"test_{category}", "name": f"Тест {category}", "bank": "Тест",
+            "category": category, "url": "", "rate": "1500",
+        }, 1)
+        assert error == ""
+        assert data["category"] == category
+        assert data["user_reward"] == 1200
+
+    data, error = _offer_import_row({
+        "code": "test_custom_reward", "name": "Тест с ручной наградой", "bank": "Тест",
+        "category": "deposits", "url": "", "rate": "1500", "user_reward": "1110",
+    }, 1)
+    assert error == ""
+    assert data["user_reward"] == 1110

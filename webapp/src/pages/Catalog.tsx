@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLoad } from "../lib/useLoad";
+import { useSearchParams } from "react-router-dom";
 import type { OfferCard as OfferCardType } from "../lib/types";
 import { OfferCard } from "../components/OfferCard";
 import { UpcomingBookmakers } from "../components/UpcomingBookmakers";
@@ -36,9 +37,12 @@ const SORTS = [
 ] as const;
 
 export default function Catalog() {
+  const [searchParams] = useSearchParams();
+  const requestedCategory = searchParams.get("category") ?? "all";
+  const initialCategory = [...CATEGORIES, ...FINANCE_CATEGORIES].some((item) => item.key === requestedCategory) ? requestedCategory : "all";
   const [q, setQ] = useState("");
   const [debouncedQ, setDebouncedQ] = useState("");
-  const [category, setCategory] = useState<string>("all");
+  const [category, setCategory] = useState<string>(initialCategory);
   const [sort, setSort] = useState<string>("reward");
   const [availableOnly, setAvailableOnly] = useState(false);
   const [cardType, setCardType] = useState<string>("all");

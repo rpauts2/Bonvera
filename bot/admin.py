@@ -266,17 +266,32 @@ async def rej(c: CallbackQuery, state: FSMContext):
 @r.message(A.rej)
 async def rej_do(m: Message, state: FSMContext, bot: Bot):
     if not adm(m.from_user.id): return
-    d = await state.get_data(); await state.clear()
+    d = await state.get_data()
     if d.get("payout_id"):
         pid = int(d["payout_id"])
         async with Session() as s:
             pre = await s.get(PayoutReq, pid)
-            if not pre: return await m.answer("Запрос на вывод не найден.")
+            if not pre:
+                await state.clear()
+                return await m.answer("Запрос на вывод не найден.")
             u = (await s.execute(select(User).where(User.id == pre.user_id).with_for_update())).scalar_one_or_none()
             p = (await s.execute(select(PayoutReq).where(PayoutReq.id == pid).with_for_update())).scalar_one_or_none()
             if not u or not p or p.status not in ("pending", "processing", "review_required"):
+                await state.clear()
                 return await m.answer("Запрос на вывод уже обработан; повторный возврат запрещён.")
-            old = p.status; p.status, p.admin_note, p.updated_at, p.processed_by = "rejected", (m.text or "Причина не указана")[:1500], datetime.utcnow(), m.from_user.id
+            raw_reason = (m.text or "").strip()
+            if p.status == "review_required":
+                prefix = "НЕ ПЕРЕВЕДЕНО:"
+                if not raw_reason.upper().startswith(prefix):
+                    return await m.answer("Возврат заблокирован. Сначала проверь банковскую выписку. Если перевода точно не было, введи: НЕ ПЕРЕВЕДЕНО: причина. Если перевод был — не возвращай деньги, подтверди фактический перевод.")
+                reason = raw_reason[len(prefix):].strip()
+                if not reason:
+                    return await m.answer("После «НЕ ПЕРЕВЕДЕНО:» укажи причину. Состояние запроса не изменено.")
+            else:
+                reason = raw_reason or "Причина не указана"
+            old = p.status
+            audit_reason = (("Проверено администратором: банковский перевод не выполнялся. " if old == "review_required" else "") + reason)[:1500]
+            p.status, p.admin_note, p.updated_at, p.processed_by = "rejected", audit_reason, datetime.utcnow(), m.from_user.id
             ref = f"withdraw-refund:{p.id}"
             exists = (await s.execute(select(WalletEntry).where(WalletEntry.ref == ref))).scalar_one_or_none()
             if not exists:
@@ -284,8 +299,10 @@ async def rej_do(m: Message, state: FSMContext, bot: Bot):
                 s.add(WalletEntry(user_id=u.id, amount=p.amount, kind="withdraw_refund", ref=ref, note="Возврат отклонённой выплаты"))
             s.add(PayoutEvent(payout_id=p.id, actor_id=m.from_user.id, event="rejected", from_status=old, to_status="rejected", comment=p.admin_note))
             await s.commit()
+            await state.clear()
             await notify(bot, u.id, f"❌ Запрос на вывод #{p.id} отклонён.\nПричина: {p.admin_note}\n{p.amount} ₽ возвращены на доступный баланс.")
         return await m.answer(f"Запрос #{pid} отклонён; средства возвращены.")
+    await state.clear()
     async with Session() as s:
         a = (await s.execute(select(App).where(App.id == d["aid"]).with_for_update())).scalar_one_or_none()
         if not a or a.status in (CONFIRMED, PAID, REJECTED, EXPIRED): return await m.answer("Сделка уже закрыта; изменение отменено.")
@@ -375,7 +392,10 @@ async def payout_reject(c: CallbackQuery, state: FSMContext):
         p = await s.get(PayoutReq, pid)
         if not p or p.status not in ("pending", "processing", "review_required"): return await c.answer("Запрос уже обработан", show_alert=True)
     await state.set_state(A.rej); await state.update_data(payout_id=pid)
-    await c.message.answer(f"Укажи причину отклонения запроса на вывод #{pid}. Деньги будут возвращены на доступный баланс.")
+    if p.status == "review_required":
+        await c.message.answer(f"Запрос #{pid} заморожен после отзыва партнёрского лида. Перед возвратом ОБЯЗАТЕЛЬНО проверь банковскую выписку. Если перевода точно не было, введи: НЕ ПЕРЕВЕДЕНО: причина. Если перевод был — не отклоняй запрос, нажми «Подтвердить фактический перевод».")
+    else:
+        await c.message.answer(f"Укажи причину отклонения запроса на вывод #{pid}. Деньги будут возвращены на доступный баланс.")
     await c.answer()
 
 @r.callback_query(F.data == "adm:apps")

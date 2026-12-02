@@ -1791,6 +1791,9 @@ async def admin_payout_action(request):
             reason = reason.strip() if isinstance(reason, str) else ""
             if not reason or len(reason) > 1500:
                 return err("bad_reason", "Для отказа укажи причину длиной до 1500 символов.")
+            from bot.finance_rules import review_required_refund_allowed
+            if not review_required_refund_allowed(old, body.get("confirm_not_sent") is True):
+                return err("manual_transfer_check_required", "Запрос заморожен после отзыва лида. Перед возвратом проверь банковскую выписку и явно подтверди, что перевод не выполнялся.", 409)
             if old not in ("pending", "processing", "review_required"):
                 return err("invalid_status", "Этот запрос уже закрыт; повторный возврат запрещён.", 409)
             user = (await s.execute(select(User).where(User.id == payout.user_id).with_for_update())).scalar_one_or_none()

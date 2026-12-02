@@ -17,8 +17,8 @@ export default function Wallet() {
       {data && (
         <>
           <section className="px-5">
-            <div className="wallet-balance-hero card-gold relative overflow-hidden p-5">
-              <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-gold/10 blur-2xl" />
+            <div className="wallet-balance-hero relative overflow-hidden p-5">
+              <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-violet-400/10 blur-2xl" />
               <div className="text-xs font-semibold uppercase tracking-wider text-indigo-300/70">
                 Доступно к выводу
               </div>
@@ -29,7 +29,7 @@ export default function Wallet() {
                 минимальная сумма вывода — {rub(data.summary.min_withdraw)}
               </div>
               {data.summary.available >= data.summary.min_withdraw ? (
-                <Link to="/withdraw" className="btn-gold mt-4 w-full" onClick={() => haptic("medium")}>
+                <Link to="/withdraw" className="btn-violet mt-4 w-full" onClick={() => haptic("medium")}>
                   <Icon name="arrow-up" className="h-4 w-4" /> Вывести по СБП
                 </Link>
               ) : (

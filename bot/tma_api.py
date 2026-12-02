@@ -1771,8 +1771,18 @@ async def admin_payout_action(request):
         return err("bad_id", "Некорректный ID выплаты.")
     referral = None
     async with Session() as s:
+        preview = await s.get(PayoutReq, payout_id)
+        if preview is None:
+            return err("not_found", "Запрос на вывод не найден.", 404)
+        # Match clawback_credit lock order: user first, then payout. This avoids
+        # a user<->payout deadlock when an admin action races a network clawback.
+        user = None
+        if action in {"paid", "reject"}:
+            user = (await s.execute(select(User).where(User.id == preview.user_id).with_for_update())).scalar_one_or_none()
+            if user is None:
+                return err("user_not_found", "Пользователь не найден.", 409)
         payout = (await s.execute(select(PayoutReq).where(PayoutReq.id == payout_id).with_for_update())).scalar_one_or_none()
-        if payout is None:
+        if payout is None or payout.user_id != preview.user_id:
             return err("not_found", "Запрос на вывод не найден.", 404)
         old = payout.status
         if action == "take":
@@ -1796,9 +1806,8 @@ async def admin_payout_action(request):
                 return err("manual_transfer_check_required", "Запрос заморожен после отзыва лида. Перед возвратом проверь банковскую выписку и явно подтверди, что перевод не выполнялся.", 409)
             if old not in ("pending", "processing", "review_required"):
                 return err("invalid_status", "Этот запрос уже закрыт; повторный возврат запрещён.", 409)
-            user = (await s.execute(select(User).where(User.id == payout.user_id).with_for_update())).scalar_one_or_none()
-            if user is None:
-                return err("user_not_found", "Пользователь не найден.", 409)
+            if old == "review_required":
+                reason = "Проверено администратором: банковский перевод не выполнялся. " + reason
             payout.status, payout.admin_note, payout.updated_at, payout.processed_by = "rejected", reason, datetime.utcnow(), request["uid"]
             refund_ref = f"withdraw-refund:{payout.id}"
             exists = (await s.execute(select(WalletEntry).where(WalletEntry.ref == refund_ref))).scalar_one_or_none()

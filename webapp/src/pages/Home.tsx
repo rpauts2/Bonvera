@@ -173,12 +173,12 @@ export default function Home({ initialData }: { initialData?: Dashboard } = {}) 
         <>
           {/* Финансовая карточка */}
           <section className="px-5 pt-3">
-            <div className="home-balance-card card-gold relative overflow-hidden p-5">
-              <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-gold/10 blur-2xl" />
+            <div className="home-balance-card relative overflow-hidden p-5">
+              <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-violet-400/10 blur-2xl" />
               <div className="pointer-events-none absolute -bottom-16 left-1/3 h-36 w-36 rounded-full bg-electric/10 blur-3xl" />
               <div className="relative flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-gold/75">
+                  <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-violet-200/75">
                     BONVERA · КОШЕЛЁК
                   </span>
                   <div className="mt-1 text-[12px] font-semibold text-indigo-200/75">
@@ -216,7 +216,7 @@ export default function Home({ initialData }: { initialData?: Dashboard } = {}) 
               )}
 
               {canWithdraw ? (
-                <Link to="/withdraw" className="btn-gold mt-4 w-full" onClick={() => haptic("medium")}>
+                <Link to="/withdraw" className="btn-violet mt-4 w-full" onClick={() => haptic("medium")}>
                   <Icon name="arrow-up" className="h-4 w-4" /> Вывести
                 </Link>
               ) : (
@@ -257,7 +257,7 @@ export default function Home({ initialData }: { initialData?: Dashboard } = {}) 
                     </div>
                   </div>
                 </div>
-                <span className="text-lg font-extrabold text-gold-gradient">{data.confirmed_orders}</span>
+                <span className="text-lg font-extrabold text-violet-gradient">{data.confirmed_orders}</span>
               </div>
               <ProgressBar value={data.ten_progress} max={10} gold />
               {data.confirmed_orders === 0 && (

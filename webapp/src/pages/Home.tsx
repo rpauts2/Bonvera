@@ -145,7 +145,7 @@ export default function Home({ initialData }: { initialData?: Dashboard } = {}) 
               { label: "Банковские карты", icon: "wallet" as const, to: "/catalog?category=cards", tone: "blue" },
               { label: "Займы и МФО", icon: "coin" as const, to: "/catalog?category=loans", tone: "gold" },
               { label: "CPL-заявки", icon: "doc" as const, to: "/catalog?category=cpl", tone: "blue" },
-              { label: "Мои бонусы", icon: "gift" as const, to: "/friends", tone: "violet" },
+              { label: "Мои бонусы", icon: "gift" as const, to: "/achievements", tone: "violet" },
               { label: "Кошелёк", icon: "wallet" as const, to: "/wallet", tone: "green" },
               { label: "Рефералы", icon: "friends" as const, to: "/friends", tone: "blue" },
               { label: "Поддержка", icon: "support" as const, to: "/support", tone: "violet" },

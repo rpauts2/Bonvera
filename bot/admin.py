@@ -364,6 +364,11 @@ async def paid(c: CallbackQuery, bot: Bot):
     if not adm(c.from_user.id): return
     pid = int(c.data.split(":")[2])
     async with Session() as s:
+        preview = await s.get(PayoutReq, pid)
+        if not preview:
+            return await c.answer("Запрос не найден.", show_alert=True)
+        # Keep the same user -> payout lock order as clawback_credit.
+        await s.execute(select(User).where(User.id == preview.user_id).with_for_update())
         p = (await s.execute(select(PayoutReq).where(PayoutReq.id == pid).with_for_update())).scalar_one_or_none()
         if not p or p.status not in ("processing", "review_required"):
             return await c.answer("Запрос не находится в обработке или уже закрыт.", show_alert=True)

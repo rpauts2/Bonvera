@@ -28,7 +28,7 @@ test("home category shortcuts open the matching catalog filters", async () => {
   assert.ok(html.includes('href="/catalog?category=cards"'), "card shortcut opens bank cards");
   assert.ok(html.includes('href="/catalog?category=loans"'), "loan shortcut opens loans and MFO");
   assert.ok(html.includes('href="/catalog?category=cpl"'), "CPL shortcut opens CPL offers");
-  assert.ok(html.includes('href="/friends"'), "bonus shortcut opens referral bonuses");
+  assert.ok(html.includes('href="/achievements"'), "bonus shortcut opens achievements");
 });
 
 test("the home screen invites to earn when the balance is below the minimum", async () => {

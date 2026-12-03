@@ -13,7 +13,7 @@ from sqlalchemy import select
 
 from bot import logic
 from bot.proofs import awaiting_admin_review
-from bot.services import entry_view
+from bot.services import entry_view, app_reward_estimate
 from bot.db import App, Bank, Offer, Session, Tier, User
 from test_tma_api import (  # noqa: F401  (fixtures reused per-module)
     BotStub, _reset_limiters, client, db, get_json, login, loop, post_json, put_json,
@@ -483,3 +483,25 @@ def test_percentage_cps_deal_credits_share_of_actual_network_postback(loop, clie
     cashback, balance = loop.run_until_complete(create_and_confirm())
     assert cashback == 1000
     assert balance == 1010  # 1000 ₽ CPS cashback plus the existing 10 ₽ first-order task bonus
+
+
+
+def test_percentage_reward_estimate_requires_known_network_payout():
+    pending = SimpleNamespace(
+        payout=0, cashback=0,
+        offer_snapshot={"reward": 0, "reward_mode": "percent", "user_share_percent": 80},
+    )
+    known = SimpleNamespace(
+        payout=1250, cashback=0,
+        offer_snapshot={"reward": 0, "reward_mode": "percent", "user_share_percent": 80},
+    )
+    assert app_reward_estimate(pending) == 0
+    assert app_reward_estimate(known) == 1000
+
+
+def test_fixed_reward_estimate_uses_immutable_snapshot():
+    fixed = SimpleNamespace(
+        payout=500, cashback=450,
+        offer_snapshot={"reward": 400, "reward_mode": "fixed"},
+    )
+    assert app_reward_estimate(fixed) == 400

@@ -186,7 +186,7 @@ export default function OfferPage() {
                     Твоё вознаграждение
                   </div>
                   <div className="mt-1 text-4xl font-black tracking-tight text-violet-gradient">
-                    {offer.reward_mode === "percent" ? offer.reward_label : offer.reward > 0 ? `${offer.reward.toLocaleString("ru-RU")} ₽` : "Ставка уточняется"}
+                    {offer.reward_mode === "percent" ? offer.reward_label : offer.reward > 0 ? `${offer.reward_mode === "percent" ? offer.reward_label : `${offer.reward.toLocaleString("ru-RU")} ₽`}` : "Ставка уточняется"}
                   </div>
                   <p className="mt-1 text-[11px] leading-relaxed text-indigo-200/65">
                     {offer.reward_mode === "percent" ? `Тебе начисляется ${offer.user_share_percent}% от фактической выплаты партнёрской сети после подтверждения конверсии.` : offer.reward > 0 ? "Начисление после подтверждения выполнения условий партнёра." : "Сумма выплаты ещё не настроена. Оформление будет доступно после проверки."}
@@ -366,7 +366,7 @@ export default function OfferPage() {
               </>
             ) : (
               <div className="space-y-2">
-                <button className="btn-gold w-full" disabled>
+                <button className="btn-violet w-full" disabled>
                   <Icon name="lock" className="h-4 w-4" /> Оформление недоступно
                 </button>
                 <p className="text-center text-[12px] leading-relaxed text-indigo-300/75">

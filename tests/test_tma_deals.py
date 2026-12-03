@@ -446,3 +446,42 @@ def test_admin_adjustment_wallet_entries_have_a_human_readable_label():
         note="Корректировка тест", created=None,
     )
     assert entry_view(entry)["kind_ru"] == "Корректировка администратором"
+
+
+
+def test_percentage_cps_deal_credits_share_of_actual_network_postback(loop, client, offers):
+    token = accepted_user(loop, client, 920099)
+    async def create_and_confirm():
+        async with Session() as s:
+            user = (await s.execute(select(__import__("bot.db", fromlist=["User"]).User).where(
+                __import__("bot.db", fromlist=["User"]).User.id == 920099
+            ))).scalar_one()
+            bank = Bank(slug="tstpercent", name="CPS Partner", category="other")
+            s.add(bank)
+            await s.flush()
+            offer = Offer(
+                bank_id=bank.id, code="tst_percent_cps", name="Percentage CPS",
+                enabled=True, url="https://partner.example/cps", reward_mode="percent",
+                user_share_percent=80,
+            )
+            s.add(offer)
+            await s.flush()
+            tier = Tier(offer_id=offer.id, payout=0, cashback=0)
+            s.add(tier)
+            app = App(
+                user_id=user.id, offer_id=offer.id, subid="tst-percent-cps-subid",
+                status="hold", payout=1250,
+                offer_snapshot={"reward": 0, "reward_mode": "percent", "user_share_percent": 80},
+            )
+            s.add(app)
+            await s.commit()
+            from bot.logic import confirm
+            done = await confirm(BotStub(), s, app, None, comment="CPS test")
+            assert done is True
+            await s.refresh(app)
+            await s.refresh(user)
+            return app.cashback, user.balance
+
+    cashback, balance = loop.run_until_complete(create_and_confirm())
+    assert cashback == 1000
+    assert balance == 1000

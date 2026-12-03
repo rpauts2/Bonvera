@@ -44,10 +44,14 @@ def validate_runtime_config():
         errors.append("BOT_TOKEN не заполнен реальным токеном BotFather")
     if not cfg.admins:
         errors.append("ADMINS пуст: укажи Telegram ID администраторов через запятую")
+    secret_values = []
     for env_name in ("HASH_SALT", "PHONE_ENCRYPTION_KEY", "POSTBACK_SECRET"):
         value = os.getenv(env_name, "")
         if len(value) < 32 or value.upper().startswith(("CHANGE_ME", "REPLACE", "LONG_RANDOM", "GENERATE", "PASTE")):
             errors.append(f"{env_name} должен быть индивидуальным случайным секретом длиной минимум 32 символа")
+        secret_values.append(value)
+    if all(secret_values) and len(set(secret_values)) != len(secret_values):
+        errors.append("HASH_SALT, PHONE_ENCRYPTION_KEY и POSTBACK_SECRET должны быть разными секретами")
     if cfg.db.startswith("postgresql"):
         pg = os.getenv("POSTGRES_PASSWORD", "")
         if len(pg) < 24 or pg.upper().startswith(("CHANGE_ME", "REPLACE", "GENERATE", "PASTE")):
@@ -57,5 +61,7 @@ def validate_runtime_config():
             errors.append("В production DB_URL должен использовать PostgreSQL через postgresql+asyncpg://")
         if not cfg.webapp_url.startswith("https://"):
             errors.append("В production WEBAPP_URL должен быть публичным HTTPS-адресом Mini App")
+        if not cfg.redis_url.startswith("rediss://"):
+            errors.append("В production REDIS_URL должен использовать TLS: rediss://")
     if errors:
         raise RuntimeError("Конфигурация не готова к запуску:\n- " + "\n- ".join(errors))

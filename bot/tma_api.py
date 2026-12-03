@@ -1060,7 +1060,22 @@ async def admin_application_reward_update(request):
         credited = deal.status in ("confirmed", "paid")
         old_reward = int(deal.cashback or 0) if credited else int(snapshot.get("reward") or 0)
         delta = target - old_reward
-        user = (await s.execute(select(User).where(User.id == deal.user_id).with_for_update())).scalar_one_or_none()
+        ref_acc = None
+        if credited:
+            ref_acc = (await s.execute(
+                select(RefAcc).where(RefAcc.app_id == deal.id).with_for_update()
+            )).scalar_one_or_none()
+        # The deal owner and referrer may be different users. Acquire both
+        # balance locks in deterministic ID order to avoid reciprocal-referral
+        # deadlocks during concurrent reward corrections.
+        affected_ids = {deal.user_id}
+        if ref_acc is not None:
+            affected_ids.add(ref_acc.referrer_id)
+        locked_users = (await s.execute(
+            select(User).where(User.id.in_(affected_ids)).order_by(User.id).with_for_update()
+        )).scalars().all()
+        users_by_id = {row.id: row for row in locked_users}
+        user = users_by_id.get(deal.user_id)
         if user is None:
             return err("user_not_found", "Пользователь заявки не найден.", 404)
         if credited:
@@ -1084,7 +1099,6 @@ async def admin_application_reward_update(request):
                 adjustment_notices.extend(notices)
             deal.cashback = target
             # Keep an already-issued referral commission aligned with the corrected deal reward.
-            ref_acc = (await s.execute(select(RefAcc).where(RefAcc.app_id == deal.id).with_for_update())).scalar_one_or_none()
             if ref_acc is not None:
                 expected_referral = int(target * cfg.ref_pct / 100)
                 referral_delta = expected_referral - int(ref_acc.amount or 0)

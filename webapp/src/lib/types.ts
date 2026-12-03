@@ -36,6 +36,9 @@ export interface OfferCard {
   category: string;
   kind: string;
   reward: number;
+  reward_mode: "fixed" | "percent";
+  user_share_percent: number;
+  reward_label: string;
   condition: string;
   hold_days: number;
   purchase_min: number;

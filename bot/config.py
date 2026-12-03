@@ -6,6 +6,7 @@ _b = lambda k, d="true": os.getenv(k, d).lower() == "true"
 
 @dataclass
 class Cfg:
+    environment: str = os.getenv("APP_ENV", "development").lower()
     token: str = os.getenv("BOT_TOKEN", "")
     admins: list = field(default_factory=lambda: [int(x) for x in os.getenv("ADMINS", "").split(",") if x.strip()])
     db: str = os.getenv("DB_URL", "sqlite+aiosqlite:///bot.db")
@@ -51,5 +52,10 @@ def validate_runtime_config():
         pg = os.getenv("POSTGRES_PASSWORD", "")
         if len(pg) < 24 or pg.upper().startswith(("CHANGE_ME", "REPLACE", "GENERATE", "PASTE")):
             errors.append("POSTGRES_PASSWORD должен быть задан (не менее 24 символов)")
+    if cfg.environment == "production":
+        if not cfg.db.startswith("postgresql+asyncpg://"):
+            errors.append("В production DB_URL должен использовать PostgreSQL через postgresql+asyncpg://")
+        if not cfg.webapp_url.startswith("https://"):
+            errors.append("В production WEBAPP_URL должен быть публичным HTTPS-адресом Mini App")
     if errors:
         raise RuntimeError("Конфигурация не готова к запуску:\n- " + "\n- ".join(errors))

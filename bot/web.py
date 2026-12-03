@@ -113,7 +113,7 @@ def make_web(bot):
             # network payout. Unknown currencies must never be treated as RUB.
             offer_for_reward = await s.get(Offer, a.offer_id)
             currency = (q.get("currency") or "RUB").strip().upper()
-            if offer_for_reward and offer_for_reward.reward_mode == "percent" and currency not in {"RUB", "RUR", "643"}:
+            if (a.offer_snapshot or {}).get("reward_mode") == "percent" and currency not in {"RUB", "RUR", "643"}:
                 payout = 0
                 for admin_id in cfg.admins:
                     await notify(bot, admin_id, f"⚠️ CPS postback по заявке #{a.id}: валюта {currency!r} не распознана как RUB. Автоматический расчёт награды отключён; требуется ручная сверка.")

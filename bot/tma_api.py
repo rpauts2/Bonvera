@@ -1837,7 +1837,16 @@ async def admin_payout_action(request):
         # a user<->payout deadlock when an admin action races a network clawback.
         user = None
         if action in {"paid", "reject"}:
-            user = (await s.execute(select(User).where(User.id == preview.user_id).with_for_update())).scalar_one_or_none()
+            friend_preview = await s.get(User, preview.user_id)
+            if friend_preview is None:
+                return err("user_not_found", "Пользователь не найден.", 409)
+            affected_ids = {preview.user_id}
+            if action == "paid" and friend_preview.referrer_id and friend_preview.referrer_id != preview.user_id:
+                affected_ids.add(friend_preview.referrer_id)
+            locked_users = (await s.execute(
+                select(User).where(User.id.in_(affected_ids)).order_by(User.id).with_for_update()
+            )).scalars().all()
+            user = next((row for row in locked_users if row.id == preview.user_id), None)
             if user is None:
                 return err("user_not_found", "Пользователь не найден.", 409)
         payout = (await s.execute(select(PayoutReq).where(PayoutReq.id == payout_id).with_for_update())).scalar_one_or_none()

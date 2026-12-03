@@ -13,3 +13,20 @@ def clawback_withdrawal_action(status: str) -> str:
 def review_required_refund_allowed(status: str, confirm_not_sent: bool = False) -> bool:
     """A clawback-frozen payout can be refunded only after an explicit bank check."""
     return status != "review_required" or confirm_not_sent is True
+
+
+from decimal import Decimal, InvalidOperation, ROUND_FLOOR
+
+
+def percentage_user_reward(network_payout: int, user_share_percent) -> int:
+    """Calculate a percentage CPS reward in whole rubles, always rounding down."""
+    try:
+        payout = Decimal(str(network_payout))
+        share = Decimal(str(user_share_percent))
+    except (InvalidOperation, TypeError, ValueError):
+        raise ValueError("Invalid percentage reward inputs")
+    if payout <= 0 or payout != payout.to_integral_value():
+        raise ValueError("Network payout must be a positive whole-ruble amount")
+    if share <= 0 or share > 100:
+        raise ValueError("User share must be greater than 0 and at most 100 percent")
+    return int((payout * share / Decimal("100")).to_integral_value(rounding=ROUND_FLOOR))

@@ -98,6 +98,9 @@ export interface MyApp {
   status_ru: string;
   reward: number;
   cashback: number;
+  reward_mode: "fixed" | "percent";
+  user_share_percent: number;
+  reward_label: string;
   condition: string;
   created: string;
   hold_until: string | null;

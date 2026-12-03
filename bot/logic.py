@@ -123,8 +123,8 @@ async def confirm(bot, s, a, network_payout=None, actor_id=None, comment=""):
     old_status = a.status
     o = await s.get(Offer, a.offer_id)
     tier = (await s.execute(select(Tier).where(Tier.offer_id == o.id).order_by(Tier.id))).scalars().first()
-    if tier is None or int(tier.cashback or 0) <= 0:
-        raise ValueError(f"Offer {o.code} has no positive user reward configured")
+    if tier is None:
+        raise ValueError(f"Offer {o.code} has no reward tier configured")
     snapshot = a.offer_snapshot or {}
     override_reward = int(snapshot.get("reward") or 0)
     if override_reward > 0:

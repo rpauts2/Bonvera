@@ -1467,16 +1467,24 @@ async def admin_offer_create(request):
         return err("bad_field", "Неизвестная категория.")
     if url and not url.startswith(("https://", "http://")):
         return err("bad_url", "Партнёрская ссылка должна начинаться с http:// или https://.")
+    reward_mode = str(body.get("reward_mode") or "fixed").strip().lower()
     try:
         rate = int(body.get("rate") or 0)
         user_reward = int(body.get("user_reward") if body.get("user_reward") not in (None, "") else rate)
+        user_share_percent = float(body.get("user_share_percent", 80))
         hold = int(body.get("hold") or 30)
     except (TypeError, ValueError):
-        return err("bad_field", "Выплата сети, награда пользователю и холд должны быть целыми числами.")
-    if not 1 <= rate <= 100000000:
+        return err("bad_field", "Ставка сети, награда, доля пользователя и холд должны быть корректными числами.")
+    if reward_mode not in ("fixed", "percent"):
+        return err("bad_reward_mode", "Режим награды должен быть fixed или percent.")
+    if reward_mode == "fixed" and not 1 <= rate <= 100000000:
         return err("bad_field", "Выплата сети должна быть от 1 до 100 000 000 ₽.")
-    if not 1 <= user_reward <= 100000000:
+    if reward_mode == "fixed" and not 1 <= user_reward <= 100000000:
         return err("bad_field", "Награда пользователю должна быть от 1 до 100 000 000 ₽.")
+    if reward_mode == "percent" and not 0 <= rate <= 100000000:
+        return err("bad_field", "Для процентной модели ставка сети должна быть от 0 до 100 000 000.")
+    if reward_mode == "percent" and not 0 < user_share_percent <= 100:
+        return err("bad_user_share", "Доля пользователя должна быть больше 0 и не выше 100%.")
     if not 0 <= hold <= 365:
         return err("bad_field", "Холд вне диапазона.")
 
@@ -1501,6 +1509,8 @@ async def admin_offer_create(request):
         await s.flush()
         offer.url = url
         offer.link_param = "sub1"
+        offer.reward_mode = reward_mode
+        offer.user_share_percent = user_share_percent
         offer.network_status = "approved" if url and category != "bk" else "needs_approval"
         offer.enabled = bool(url) and category != "bk"
         offer.hold = hold
@@ -1508,9 +1518,9 @@ async def admin_offer_create(request):
         if condition:
             offer.condition_text = condition
             offer.action = condition
-        s.add(Tier(offer_id=offer.id, payout=rate, cashback=user_reward, label="Выплата сети / награда пользователю"))
+        s.add(Tier(offer_id=offer.id, payout=rate, cashback=(user_reward if reward_mode == "fixed" else 0), label=("Выплата сети / награда пользователю" if reward_mode == "fixed" else f"{user_share_percent:g}% фактической выплаты сети")))
         s.add(AdminAuditEvent(actor_id=request["uid"], action="offer_created", target_type="offer",
-                              target_id=str(offer.id), details=f"{name} / {code} / {category} / сеть {rate} / пользователь {user_reward} / enabled={offer.enabled}"))
+                              target_id=str(offer.id), details=f"{name} / {code} / {category} / mode={reward_mode} / сеть {rate} / пользователь {user_reward} / доля {user_share_percent}% / enabled={offer.enabled}"))
         await s.commit()
         return ok({"id": offer.id, "code": code}, status=201)
 

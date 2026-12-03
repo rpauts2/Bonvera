@@ -375,3 +375,31 @@ def test_cashback_traffic_uses_the_correct_reduced_cpa_tier():
     assert by_code["regru"]["reward"] == 1600
     assert by_code["yandex360"]["network_payout"] == 200
     assert by_code["yandex360"]["reward"] == 160
+
+
+
+def test_catalog_launch_gate_disables_offers_without_partner_links():
+    from types import SimpleNamespace
+    from bot.seed import enforce_catalog_launch_gate
+
+    offer = SimpleNamespace(url="", enabled=True, network_status="not_checked")
+    assert enforce_catalog_launch_gate(offer, "cards") is False
+    assert offer.enabled is False
+
+
+def test_catalog_launch_gate_requires_bookmaker_approval():
+    from types import SimpleNamespace
+    from bot.seed import enforce_catalog_launch_gate
+
+    pending = SimpleNamespace(url="https://partner.example/track", enabled=True, network_status="needs_approval")
+    approved = SimpleNamespace(url="https://partner.example/track", enabled=True, network_status="approved")
+    assert enforce_catalog_launch_gate(pending, "bk") is False
+    assert enforce_catalog_launch_gate(approved, "bk") is True
+
+
+def test_catalog_launch_gate_does_not_reenable_admin_disabled_offers():
+    from types import SimpleNamespace
+    from bot.seed import enforce_catalog_launch_gate
+
+    offer = SimpleNamespace(url="https://partner.example/track", enabled=False, network_status="not_checked")
+    assert enforce_catalog_launch_gate(offer, "cards") is False

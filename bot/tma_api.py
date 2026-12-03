@@ -1596,6 +1596,8 @@ async def admin_offer_update(request):
         after.update({"name": values.get("name", offer.name), "condition": values.get("condition_text", values.get("action", offer.condition_text or offer.action)), "network_payout": values.get("network_payout", before["network_payout"]), "user_reward": values.get("user_reward", before["user_reward"]), "reward_mode": values.get("reward_mode", before["reward_mode"]), "user_share_percent": values.get("user_share_percent", before["user_share_percent"]), "hold_days": values.get("hold", offer.hold), "age_min": next_age_min, "age_max": next_age_max, "partner_url": next_url, "source_url": values.get("source_url", offer.source_url)})
         if "reward_mode" in values and after["reward_mode"] == "fixed" and int(after["user_reward"] or 0) < 1:
             return err("bad_user_reward", "При переключении на фиксированную модель укажи положительную награду пользователя.")
+        if after["reward_mode"] == "percent" and int(after["user_reward"] or 0) != 0:
+            return err("bad_user_reward", "Для процентной модели фиксированная награда должна быть равна 0.")
         from bot.offer_rules import bk_approval_must_be_reset
         reset_approval = bk_approval_must_be_reset(bank.category if bank else "", before, after)
         for key, value in values.items():

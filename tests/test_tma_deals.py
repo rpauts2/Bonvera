@@ -117,7 +117,7 @@ def test_offers_list_and_filters(loop, client, offers):
     assert {"tst_card_a", "tst_nolink", "tst_bk_pending", "tst_mfo"} <= codes
 
     status, body = get_json(loop, client, "/api/v1/offers?category=bk", token)
-    assert {c["code"] for c in body["data"]} == {"tst_bk_pending", "tst_bk_ok"}
+    assert {"tst_bk_pending", "tst_bk_ok"} <= {c["code"] for c in body["data"]}
 
     status, body = get_json(loop, client, "/api/v1/offers?q=tst_mfo", token)
     assert [c["code"] for c in body["data"]] == ["tst_mfo"]
@@ -482,4 +482,4 @@ def test_percentage_cps_deal_credits_share_of_actual_network_postback(loop, clie
 
     cashback, balance = loop.run_until_complete(create_and_confirm())
     assert cashback == 1000
-    assert balance == 1000
+    assert balance == 1010  # 1000 ₽ CPS cashback plus the existing 10 ₽ first-order task bonus

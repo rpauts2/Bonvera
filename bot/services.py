@@ -420,7 +420,7 @@ def app_view(s_apps: App, o: Offer | None, events: list[DealEvent], bk: Bank | N
         "reward": int(snap.get("reward", 0)) or app_reward_estimate(a),
         "reward_mode": snap.get("reward_mode", "fixed"),
         "user_share_percent": float(snap.get("user_share_percent", 80)),
-        "reward_label": (str(snap.get("user_share_percent", 80)) + "% от выплаты сети" if snap.get("reward_mode") == "percent" else str(int(snap.get("reward", 0))) + " ₽"),
+        "reward_label": ((str(app_reward_estimate(a)) + " ₽ (расчёт от выплаты сети)") if snap.get("reward_mode") == "percent" and app_reward_estimate(a) > 0 else (str(snap.get("user_share_percent", 80)) + "% от выплаты сети" if snap.get("reward_mode") == "percent" else str(int(snap.get("reward", 0)) + " ₽"))),
         "cashback": int(a.cashback or 0),
         "condition": snap.get("condition", ""),
         "created": iso(a.created),

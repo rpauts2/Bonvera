@@ -367,8 +367,19 @@ async def paid(c: CallbackQuery, bot: Bot):
         preview = await s.get(PayoutReq, pid)
         if not preview:
             return await c.answer("Запрос не найден.", show_alert=True)
-        # Keep the same user -> payout lock order as clawback_credit.
-        await s.execute(select(User).where(User.id == preview.user_id).with_for_update())
+        # Lock the friend and referrer in stable ID order before the payout.
+        # The first-payout referral bonus touches both balances in this transaction.
+        friend_preview = await s.get(User, preview.user_id)
+        if friend_preview is None:
+            return await c.answer("Пользователь не найден.", show_alert=True)
+        affected_ids = {preview.user_id}
+        if friend_preview.referrer_id and friend_preview.referrer_id != preview.user_id:
+            affected_ids.add(friend_preview.referrer_id)
+        locked_users = (await s.execute(
+            select(User).where(User.id.in_(affected_ids)).order_by(User.id).with_for_update()
+        )).scalars().all()
+        if not any(row.id == preview.user_id for row in locked_users):
+            return await c.answer("Пользователь не найден.", show_alert=True)
         p = (await s.execute(select(PayoutReq).where(PayoutReq.id == pid).with_for_update())).scalar_one_or_none()
         if not p or p.status not in ("processing", "review_required"):
             return await c.answer("Запрос не находится в обработке или уже закрыт.", show_alert=True)

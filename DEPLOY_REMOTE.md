@@ -19,6 +19,8 @@
 - `WEBAPP_URL`: обязательный публичный HTTPS-адрес Mini App, например `https://bonvera.example.com/app`.
 - `WEB_PORT=8080`.
 
+Production startup дополнительно проверяет, что `REDIS_URL` начинается с `rediss://`, а `HASH_SALT`, `PHONE_ENCRYPTION_KEY` и `POSTBACK_SECRET` — три непустых, разных секрета длиной не менее 32 символов. Локальный `redis://` из `.env.example` подходит только для разработки; для remote-профиля обязательно замени его на TLS/TCP URL Upstash.
+
 Секреты храни в менеджере секретов или в зашифрованной резервной копии. Не коммить `.env` и не отправляй его в чат.
 
 ## Запуск

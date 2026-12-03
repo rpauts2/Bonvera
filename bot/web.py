@@ -88,9 +88,9 @@ def make_web(bot):
             return web.json_response({"ok": False, "err": "auth"}, status=403)
         sid = pick_subid(q)
         st = (q.get("status") or "").lower()
-        try: payout = int(float(q.get("payout", 0) or 0))
-        except (ValueError, TypeError): payout = 0
-        if payout < 0: return web.json_response({"ok": False, "err": "payout"}, status=400)
+        from bot.finance_rules import parse_network_payout
+        try: payout = parse_network_payout(q.get("payout", 0))
+        except ValueError: return web.json_response({"ok": False, "err": "payout"}, status=400)
         aid = parse_subid(sid)
         async with Session() as s:
             # Store only whitelisted operational fields; arbitrary network query params

@@ -357,7 +357,7 @@ export default function OfferPage() {
               </Link>
             ) : offer.available && !ageBlocked ? (
               <>
-                <button className="btn-gold min-h-11 w-full" onClick={openCheckout}>
+                <button className="btn-violet min-h-11 w-full" onClick={openCheckout}>
                   <Icon name="spark" className="h-4 w-4" /> Получить кэшбэк
                 </button>
                 <p className="mt-2 text-center text-[12px] leading-relaxed text-indigo-300/75">
@@ -519,8 +519,8 @@ export default function OfferPage() {
                       <div className="mt-1 text-[15px] font-extrabold leading-snug text-white">{offer.name}</div>
                       <div className="mt-3 flex items-end justify-between gap-3">
                         <div>
-                          <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-gold/75">Награда</div>
-                          <div className="text-2xl font-black tracking-tight text-gold-gradient">
+                          <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-violet-200/75">Награда</div>
+                          <div className="text-2xl font-black tracking-tight text-violet-gradient">
                             {offer.reward.toLocaleString("ru-RU")} ₽
                           </div>
                         </div>
@@ -599,7 +599,7 @@ export default function OfferPage() {
                   {step < CHECKOUT_STEPS.length - 1 ? (
                     <button
                       type="button"
-                      className="btn-gold min-h-11 flex-1"
+                      className="btn-violet min-h-11 flex-1"
                       disabled={!agreed[step]}
                       onClick={() => setStep(step + 1)}
                     >

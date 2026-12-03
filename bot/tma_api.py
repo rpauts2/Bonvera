@@ -1536,6 +1536,7 @@ async def admin_offer_update(request):
     if not isinstance(body, dict):
         return err("bad_json", "Некорректный запрос.")
     allowed = {"name": (160, True), "url": (2000, False), "action": (10000, False), "rules": (10000, False), "condition_text": (3000, False)}
+    values = {}
     if "reward_mode" in body:
         mode = body["reward_mode"]
         if mode not in ("fixed", "percent"):
@@ -1549,7 +1550,6 @@ async def admin_offer_update(request):
         if not 0 < share <= 100:
             return err("bad_user_share", "Доля пользователя должна быть больше 0 и не выше 100%.")
         values["user_share_percent"] = share
-    values = {}
     for key, (limit, required) in allowed.items():
         if key in body:
             value = body[key]

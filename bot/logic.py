@@ -125,7 +125,18 @@ async def confirm(bot, s, a, network_payout=None, actor_id=None, comment=""):
     tier = (await s.execute(select(Tier).where(Tier.offer_id == o.id).order_by(Tier.id))).scalars().first()
     if tier is None or int(tier.cashback or 0) <= 0:
         raise ValueError(f"Offer {o.code} has no positive user reward configured")
-    cashback = int((a.offer_snapshot or {}).get("reward") or tier.cashback)
+    snapshot = a.offer_snapshot or {}
+    override_reward = int(snapshot.get("reward") or 0)
+    if override_reward > 0:
+        cashback = override_reward
+    elif snapshot.get("reward_mode") == "percent":
+        from bot.finance_rules import percentage_user_reward
+        actual_network_payout = int(network_payout if network_payout is not None else (a.payout or 0))
+        cashback = percentage_user_reward(actual_network_payout, snapshot.get("user_share_percent", 80))
+    else:
+        cashback = int(tier.cashback or 0)
+    if cashback <= 0:
+        raise ValueError(f"Offer {o.code} has no positive user reward configured")
     if network_payout is not None:
         a.payout = max(0, int(network_payout))
     a.tier_id, a.cashback, a.status = tier.id, cashback, CONFIRMED

@@ -26,6 +26,8 @@ jobs:
         run: pip install -r requirements.txt
       - name: Run tests
         run: python -m pytest tests/ -q
+      - name: Verify database migrations
+        run: DB_URL=sqlite+aiosqlite:///./migration-smoke.db alembic upgrade head
 
   frontend:
     name: Frontend (typecheck, tests, build)
@@ -54,7 +56,7 @@ jobs:
     name: Docker image build
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/feat/'))
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/feat/')))
     steps:
       - uses: actions/checkout@v4
       - name: Build image (no push)

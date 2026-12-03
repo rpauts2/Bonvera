@@ -1,7 +1,7 @@
 """Pure validation rules for editable partner offers."""
 
 BK_APPROVAL_FIELDS = (
-    "name", "condition", "network_payout", "user_reward", "hold_days",
+    "name", "condition", "network_payout", "user_reward", "reward_mode", "user_share_percent", "hold_days",
     "minimum", "age_min", "age_max", "tracking_param", "partner_url", "source_url",
 )
 

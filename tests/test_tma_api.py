@@ -15,7 +15,7 @@ from aiohttp.test_utils import TestClient, TestServer
 from sqlalchemy import delete, select
 
 from bot.config import cfg
-from bot.db import AdminAuditEvent, App, Bank, BroadcastCampaign, DealEvent, Offer, OfferEvent, PayoutEvent, PayoutReq, Session, Tier, TmaSession, User, WalletEntry, init_db
+from bot.db import AdminAuditEvent, App, Bank, BroadcastCampaign, DealEvent, Offer, OfferEvent, PayoutEvent, PayoutReq, RefAcc, Session, Tier, TmaSession, User, WalletEntry, init_db
 from bot.tma_auth import create_session, session_user_id, token_hash
 from bot.tma_api import api_limiter, auth_limiter, channel_limiter
 from bot.web import make_web

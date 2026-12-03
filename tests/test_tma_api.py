@@ -435,6 +435,12 @@ def test_admin_widget_login_only_allows_configured_admin(loop, client, monkeypat
                 user = User(id=919991, username="admin_test_user", name="Admin test", balance=1000, accepted=True)
                 session.add(user)
                 await session.flush()
+            referrer = await session.get(User, 919992)
+            if referrer is None:
+                referrer = User(id=919992, username="admin_test_referrer", name="Admin test referrer", balance=0, accepted=True)
+                session.add(referrer)
+                await session.flush()
+            user.referrer_id = 919992
             target_user = await session.get(User, 919993)
             if target_user is None:
                 target_user = User(id=919993, username="ban_test_user", name="Ban test", balance=0, accepted=True)
@@ -513,11 +519,16 @@ def test_admin_widget_login_only_allows_configured_admin(loop, client, monkeypat
     assert loop.run_until_complete(resp.json())["data"]["credited"] is True
     assert loop.run_until_complete(resp.json())["data"]["delta"] == 150
     assert loop.run_until_complete(resp.json())["data"]["user_balance"] == balance_before_reward + 150
+    async def referral_balance():
+        async with Session() as session:
+            return (await session.get(User, 919992)).balance
+    assert loop.run_until_complete(referral_balance()) == 17  # 7% от 250 ₽, с учётом первоначальных 7 ₽
 
     resp = loop.run_until_complete(client.put(f"/api/v1/admin/applications/{confirm_app_id}/reward", json={"reward":200,"reason":"Снижение после сверки"}, headers={"Authorization": f"Bearer {result['token']}"}))
     assert resp.status == 200
     assert loop.run_until_complete(resp.json())["data"]["delta"] == -50
     assert loop.run_until_complete(resp.json())["data"]["user_balance"] == balance_before_reward + 100
+    assert loop.run_until_complete(referral_balance()) == 14  # реферальное начисление пересчитано вместе с наградой
 
     resp = loop.run_until_complete(client.post(f"/api/v1/admin/applications/{network_app_id}/action", json={"action":"confirm"}, headers={"Authorization": f"Bearer {result['token']}"}))
     assert resp.status == 200 and loop.run_until_complete(resp.json())["data"]["status"] == "confirmed"
@@ -554,7 +565,9 @@ def test_admin_widget_login_only_allows_configured_admin(loop, client, monkeypat
             await session.execute(delete(Offer).where(Offer.id == draft_offer_id))
             await session.execute(delete(Bank).where(Bank.slug == "admin-test-deposit-draft"))
             await session.execute(delete(AdminAuditEvent).where(AdminAuditEvent.actor_id == 919991))
-            await session.execute(delete(User).where(User.id == 919993))
+            await session.execute(delete(RefAcc).where(RefAcc.app_id.in_([confirm_app_id, network_app_id])))
+            await session.execute(delete(WalletEntry).where(WalletEntry.user_id == 919992))
+            await session.execute(delete(User).where(User.id.in_([919992, 919993])))
             await session.execute(delete(DealEvent).where(DealEvent.app_id.in_([confirm_app_id, hold_app_id, reject_app_id, network_app_id, pending_reward_app_id])))
             await session.execute(delete(WalletEntry).where(WalletEntry.user_id == 919991))
             await session.execute(delete(App).where(App.id.in_([confirm_app_id, hold_app_id, reject_app_id, network_app_id, pending_reward_app_id])))

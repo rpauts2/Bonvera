@@ -608,7 +608,7 @@ export default function OfferPage() {
                   ) : (
                     <button
                       type="button"
-                      className="btn-gold min-h-11 flex-1"
+                      className="btn-violet min-h-11 flex-1"
                       disabled={taking || ageSaving || !agreed[0] || !agreed[1]}
                       onClick={() => void take()}
                     >

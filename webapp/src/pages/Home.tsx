@@ -143,7 +143,7 @@ export default function Home({ initialData }: { initialData?: Dashboard } = {}) 
             {[
               { label: "БК и фрибеты", icon: "trophy" as const, to: "/catalog?category=bk", tone: "violet" },
               { label: "Банковские карты", icon: "wallet" as const, to: "/catalog?category=cards", tone: "blue" },
-              { label: "Займы и МФО", icon: "coin" as const, to: "/catalog?category=loans", tone: "gold" },
+              { label: "Займы и МФО", icon: "coin" as const, to: "/catalog?category=loans", tone: "violet" },
               { label: "CPL-заявки", icon: "doc" as const, to: "/catalog?category=cpl", tone: "blue" },
               { label: "Мои бонусы", icon: "gift" as const, to: "/achievements", tone: "violet" },
               { label: "Кошелёк", icon: "wallet" as const, to: "/wallet", tone: "green" },
@@ -221,7 +221,7 @@ export default function Home({ initialData }: { initialData?: Dashboard } = {}) 
                 </Link>
               ) : (
                 <>
-                  <Link to="/catalog" className="btn-gold mt-4 w-full" onClick={() => haptic("medium")}>
+                  <Link to="/catalog" className="btn-violet mt-4 w-full" onClick={() => haptic("medium")}>
                     <Icon name="catalog" className="h-4 w-4" /> Как заработать
                   </Link>
                   <p className="mt-2 text-center text-[12px] text-indigo-300/70">
@@ -259,7 +259,7 @@ export default function Home({ initialData }: { initialData?: Dashboard } = {}) 
                 </div>
                 <span className="text-lg font-extrabold text-violet-gradient">{data.confirmed_orders}</span>
               </div>
-              <ProgressBar value={data.ten_progress} max={10} gold />
+              <ProgressBar value={data.ten_progress} max={10} />
               {data.confirmed_orders === 0 && (
                 <Link
                   to="/catalog"
@@ -319,13 +319,13 @@ export default function Home({ initialData }: { initialData?: Dashboard } = {}) 
 
           {/* Приглашение друга — главный канал роста */}
           <section className="px-5 pt-4">
-            <div className="card-gold flex flex-col gap-3 p-5">
+            <div className="card-glass flex flex-col gap-3 border border-violet-300/15 p-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gold/15 text-gold">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-400/15 text-violet-200">
                   <Icon name="gift" className="h-6 w-6" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm font-extrabold text-gold-gradient">+100 ₽ за друга</div>
+                  <div className="text-sm font-extrabold text-violet-gradient">+100 ₽ за друга</div>
                   <div className="text-[12px] text-indigo-300/70">
                     Друг получит первую выплату — получишь бонус
                   </div>
@@ -339,7 +339,7 @@ export default function Home({ initialData }: { initialData?: Dashboard } = {}) 
                   <Icon name={copied ? "check" : "copy"} className="h-4 w-4" />
                   {copied ? "Скопировано" : "Копировать"}
                 </button>
-                <Link to="/friends" className="btn-gold flex-1">
+                <Link to="/friends" className="btn-violet flex-1">
                   <Icon name="friends" className="h-4 w-4" /> Друзья
                 </Link>
               </div>
@@ -435,7 +435,7 @@ export default function Home({ initialData }: { initialData?: Dashboard } = {}) 
               to="/rules"
               className="card-glass flex items-start gap-2.5 p-4 text-[12px] leading-relaxed text-indigo-200/70"
             >
-              <Icon name="shield" className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+              <Icon name="shield" className="mt-0.5 h-4 w-4 shrink-0 text-violet-200" />
               <span>
                 Награды начисляются только после проверки выполненных условий. Выплаты — ручной
                 перевод по СБП, займы и ставки не являются способом заработка.

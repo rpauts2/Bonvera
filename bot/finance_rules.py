@@ -18,6 +18,17 @@ def review_required_refund_allowed(status: str, confirm_not_sent: bool = False) 
 from decimal import Decimal, InvalidOperation, ROUND_FLOOR
 
 
+def parse_network_payout(value) -> int:
+    """Parse a partner payout without silently truncating fractions or accepting NaN/Infinity."""
+    try:
+        amount = Decimal(str(value if value not in (None, "") else 0))
+    except (InvalidOperation, TypeError, ValueError):
+        raise ValueError("Invalid network payout")
+    if not amount.is_finite() or amount < 0 or amount != amount.to_integral_value():
+        raise ValueError("Network payout must be a non-negative whole-ruble amount")
+    return int(amount)
+
+
 def percentage_user_reward(network_payout: int, user_share_percent) -> int:
     """Calculate a percentage CPS reward in whole rubles, always rounding down."""
     try:

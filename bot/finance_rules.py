@@ -24,8 +24,8 @@ def parse_network_payout(value) -> int:
         amount = Decimal(str(value if value not in (None, "") else 0))
     except (InvalidOperation, TypeError, ValueError):
         raise ValueError("Invalid network payout")
-    if not amount.is_finite() or amount < 0 or amount != amount.to_integral_value():
-        raise ValueError("Network payout must be a non-negative whole-ruble amount")
+    if not amount.is_finite() or amount < 0 or amount > 100_000_000 or amount != amount.to_integral_value():
+        raise ValueError("Network payout must be a whole-ruble amount between 0 and 100000000")
     return int(amount)
 
 

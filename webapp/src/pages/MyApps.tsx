@@ -76,7 +76,7 @@ function AppCard({ app }: { app: MyApp }) {
           <div className="mt-1.5 text-[11px] text-indigo-200/45">Заявка #{app.id} · {fmtDate(app.created)}</div>
         </div>
         <div className="shrink-0 text-right">
-          <div className="text-[16px] font-black tracking-tight text-violet-gradient">{rub(amount)}</div>
+          <div className="text-[16px] font-black tracking-tight text-violet-gradient">{app.reward_mode === "percent" && !app.cashback ? app.reward_label : rub(amount)}</div>
           <div className="mt-1 text-[9px] font-bold uppercase tracking-wider text-indigo-200/35">награда</div>
           <Icon name="chevron-right" className="ml-auto mt-2 h-4 w-4 text-violet-200/45 transition-transform group-hover:translate-x-0.5" />
         </div>

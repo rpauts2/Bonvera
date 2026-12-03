@@ -1536,6 +1536,19 @@ async def admin_offer_update(request):
     if not isinstance(body, dict):
         return err("bad_json", "Некорректный запрос.")
     allowed = {"name": (160, True), "url": (2000, False), "action": (10000, False), "rules": (10000, False), "condition_text": (3000, False)}
+    if "reward_mode" in body:
+        mode = body["reward_mode"]
+        if mode not in ("fixed", "percent"):
+            return err("bad_reward_mode", "Режим награды должен быть fixed или percent.")
+        values["reward_mode"] = mode
+    if "user_share_percent" in body:
+        try:
+            share = float(body["user_share_percent"])
+        except (TypeError, ValueError):
+            return err("bad_user_share", "Доля пользователя должна быть числом от 0 до 100%.")
+        if not 0 < share <= 100:
+            return err("bad_user_share", "Доля пользователя должна быть больше 0 и не выше 100%.")
+        values["user_share_percent"] = share
     values = {}
     for key, (limit, required) in allowed.items():
         if key in body:
@@ -1568,27 +1581,32 @@ async def admin_offer_update(request):
         if bank and bank.category == "bk" and offer.enabled and (offer.network_status != "approved" or not offer.approval.strip()):
             return err("bookmaker_not_approved", "Сначала зафиксируй согласование партнёра.", 409)
         current_tier = (await s.execute(select(Tier).where(Tier.offer_id == offer.id).order_by(Tier.id))).scalars().first()
+        if "reward_mode" in values:
+            offer.reward_mode = values["reward_mode"]
+        if "user_share_percent" in values:
+            offer.user_share_percent = values["user_share_percent"]
         before = {
             "name": offer.name, "condition": offer.condition_text or offer.action,
+            "reward_mode": offer.reward_mode or "fixed", "user_share_percent": float(offer.user_share_percent or 80),
             "network_payout": current_tier.payout if current_tier else 0, "user_reward": current_tier.cashback if current_tier else 0, "hold_days": offer.hold,
             "minimum": offer.purchase_min, "age_min": offer.age_min, "age_max": offer.age_max,
             "tracking_param": offer.link_param, "partner_url": offer.url, "source_url": offer.source_url,
         }
         after = dict(before)
-        after.update({"name": values.get("name", offer.name), "condition": values.get("condition_text", values.get("action", offer.condition_text or offer.action)), "network_payout": values.get("network_payout", before["network_payout"]), "user_reward": values.get("user_reward", before["user_reward"]), "hold_days": values.get("hold", offer.hold), "age_min": next_age_min, "age_max": next_age_max, "partner_url": next_url, "source_url": values.get("source_url", offer.source_url)})
+        after.update({"name": values.get("name", offer.name), "condition": values.get("condition_text", values.get("action", offer.condition_text or offer.action)), "network_payout": values.get("network_payout", before["network_payout"]), "user_reward": values.get("user_reward", before["user_reward"]), "reward_mode": values.get("reward_mode", before["reward_mode"]), "user_share_percent": values.get("user_share_percent", before["user_share_percent"]), "hold_days": values.get("hold", offer.hold), "age_min": next_age_min, "age_max": next_age_max, "partner_url": next_url, "source_url": values.get("source_url", offer.source_url)})
         from bot.offer_rules import bk_approval_must_be_reset
         reset_approval = bk_approval_must_be_reset(bank.category if bank else "", before, after)
         for key, value in values.items():
             if key in {"network_payout", "user_reward"}:
                 continue
             setattr(offer, key, value)
-        if "network_payout" in values or "user_reward" in values:
+        if any(key in values for key in ("network_payout", "user_reward", "reward_mode")):
             if current_tier is None:
-                current_tier = Tier(offer_id=offer.id, payout=after["network_payout"], cashback=after["user_reward"])
+                current_tier = Tier(offer_id=offer.id, payout=after["network_payout"], cashback=(after["user_reward"] if offer.reward_mode != "percent" else 0))
                 s.add(current_tier)
             else:
                 current_tier.payout = after["network_payout"]
-                current_tier.cashback = after["user_reward"]
+                current_tier.cashback = after["user_reward"] if offer.reward_mode != "percent" else 0
         if reset_approval:
             offer.network_status = "needs_approval"
             offer.approval = "Старое согласование сброшено после изменения существенных условий. Требуется повторное письменное подтверждение."

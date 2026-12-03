@@ -15,6 +15,7 @@
 - `REDIS_URL`: формат `rediss://default:<UPSTASH_PASSWORD>@helpful-labrador-96318.upstash.io:6379`. Пароль смотри в Upstash → Redis → `bonveraredis` → Connect. Не используй REST URL/REST token: aiogram RedisStorage требует Redis TCP.
 - `POSTGRES_PASSWORD`: укажи тот же пароль PostgreSQL, который находится в DB_URL. Текущая проверка конфигурации требует эту переменную отдельно.
 - `HASH_SALT`, `PHONE_ENCRYPTION_KEY`, `POSTBACK_SECRET`: три независимых случайных секрета по 64 hex-символа. Сгенерируй их по отдельности командой `python -c "import secrets; print(secrets.token_hex(32))"`. Не меняй `PHONE_ENCRYPTION_KEY` после начала работы и сделай его резервную копию.
+- `WEBAPP_URL`: обязательный публичный HTTPS-адрес Mini App, например `https://bonvera.example.com/app`. Production-контейнер не запустится с пустым или HTTP-адресом.
 - `WEB_PORT=8080`.
 
 Файл `.env` содержит секреты. Не коммить его и не отправляй в чат.

@@ -11,6 +11,13 @@ CATALOG_VERSION = "expanded-183-offers-cpa-drafts-2026-12-01-v3"
 PROOF_TEMPLATE_VERSION = "evidence-checklist-v2-fio-card-issue-mfo-disbursement-bk-settled-bet"
 
 
+def enforce_catalog_launch_gate(offer, category):
+    """Never expose an offer without a partner link and required bookmaker approval."""
+    if not offer.url or (category == "bk" and offer.network_status != "approved"):
+        offer.enabled = False
+    return offer.enabled
+
+
 async def seed(path="catalog.yaml"):
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     rows = data.get("offers", [])
@@ -72,6 +79,7 @@ async def seed(path="catalog.yaml"):
             o.link_param = o.link_param or "subid"
             if is_new or not o.url:
                 o.url = row.get("url", "")
+            enforce_catalog_launch_gate(o, cat)
             if is_new:
                 o.approval = ""
                 s.add(Tier(offer_id=o.id, payout=int(row.get("network_payout", 0)), cashback=row["reward"], label="Вознаграждение пользователю Bonvera"))

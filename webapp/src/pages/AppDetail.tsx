@@ -101,14 +101,14 @@ function statusBanner(app: MyApp): StatusBanner {
         tone: "emerald",
         icon: "coin",
         title: "Начислено",
-        text: `${rub(app.cashback || app.reward)} зачислено на баланс — сумму можно вывести в кошельке.`,
+        text: `${(app.reward_mode === "percent" && !app.cashback ? app.reward_label : rub(app.cashback || app.reward))} зачислено на баланс — сумму можно вывести в кошельке.`,
       };
     case "paid":
       return {
         tone: "emerald",
         icon: "check",
         title: "Выплачено",
-        text: `${rub(app.cashback || app.reward)} переведено на твои реквизиты.`,
+        text: `${(app.reward_mode === "percent" && !app.cashback ? app.reward_label : rub(app.cashback || app.reward))} переведено на твои реквизиты.`,
       };
     case "rejected":
       return {
@@ -344,8 +344,8 @@ export default function AppDetail() {
                   </div>
                   <div className="truncate text-sm font-bold">{app.offer_name}</div>
                 </div>
-                <div className="shrink-0 text-base font-extrabold text-gold-gradient">
-                  {rub(app.cashback || app.reward)}
+                <div className="shrink-0 text-base font-extrabold text-violet-gradient">
+                  {(app.reward_mode === "percent" && !app.cashback ? app.reward_label : rub(app.cashback || app.reward))}
                 </div>
               </div>
               <div className="mt-4 flex items-center justify-between">

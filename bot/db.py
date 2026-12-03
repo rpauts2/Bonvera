@@ -1,7 +1,7 @@
 from datetime import datetime
 import asyncio
 from pathlib import Path
-from sqlalchemy import BigInteger, String, Integer, Boolean, DateTime, ForeignKey, Text, JSON, func, select, inspect, UniqueConstraint
+from sqlalchemy import BigInteger, String, Integer, Boolean, DateTime, ForeignKey, Text, JSON, Numeric, func, select, inspect, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from bot.config import cfg
@@ -58,6 +58,8 @@ class Offer(Base):
     age_min: Mapped[int] = mapped_column(Integer, default=18)
     age_max: Mapped[int] = mapped_column(Integer, default=120)
     pct: Mapped[int] = mapped_column(Integer, default=35)
+    reward_mode: Mapped[str] = mapped_column(String(16), default="fixed")
+    user_share_percent: Mapped[float] = mapped_column(Numeric(5, 2), default=80)
     kind: Mapped[str] = mapped_column(String(20), default="")      # cpl: заявка | карта
     allowed: Mapped[list] = mapped_column(JSON, default=list)
     forbidden: Mapped[list] = mapped_column(JSON, default=list)

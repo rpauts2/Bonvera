@@ -111,7 +111,6 @@ def make_web(bot):
                 return web.json_response({"ok": False, "err": "app"})
             # Percentage CPS rewards are calculated only from a ruble-denominated
             # network payout. Unknown currencies must never be treated as RUB.
-            offer_for_reward = await s.get(Offer, a.offer_id)
             currency = (q.get("currency") or "RUB").strip().upper()
             if (a.offer_snapshot or {}).get("reward_mode") == "percent" and currency not in {"RUB", "RUR", "643"}:
                 payout = 0

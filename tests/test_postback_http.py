@@ -228,3 +228,13 @@ def test_repeated_postback_is_deterministic_and_keeps_single_deal(loop, client, 
     assert len(apps) == 1  # вторая сделка не создана
     assert apps[0].status == HOLD
     assert events == 1  # повторный постбэк не переобработал сделку
+
+
+
+def test_fractional_ruble_postback_amount_is_rejected(loop, client):
+    resp = _get(
+        loop, client, secret=SECRET, subid=subid(_missing_aid(loop)),
+        status="approved", payout="100.50",
+    )
+    assert resp.status == 400
+    assert _json(loop, resp) == {"ok": False, "err": "payout"}

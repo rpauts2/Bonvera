@@ -91,10 +91,24 @@ async def user_profile(s: Session, u: User) -> dict:
     }
 
 
+def app_reward_estimate(a: App) -> int:
+    """Return a known reward estimate; percentage deals need an actual network payout."""
+    snap = a.offer_snapshot or {}
+    if snap.get("reward_mode") == "percent":
+        if int(a.payout or 0) <= 0:
+            return 0
+        from bot.finance_rules import percentage_user_reward
+        try:
+            return percentage_user_reward(int(a.payout), snap.get("user_share_percent", 80))
+        except ValueError:
+            return 0
+    return int(snap.get("reward", 0) or a.cashback or 0)
+
+
 async def wallet_summary(s: Session, uid: int) -> dict:
     u = await s.get(User, uid)
     apps = (await s.execute(select(App).where(App.user_id == uid))).scalars().all()
-    reward_of = lambda a: int((a.offer_snapshot or {}).get("reward", 0))
+    reward_of = app_reward_estimate
     reserved = (
         await s.execute(
             select(func.coalesce(func.sum(PayoutReq.amount), 0)).where(
@@ -403,7 +417,7 @@ def app_view(s_apps: App, o: Offer | None, events: list[DealEvent], bk: Bank | N
         "image_url": offer_image_url(o, bk) if o and bk else "",
         "status": a.status,
         "status_ru": RU.get(a.status, a.status),
-        "reward": int(snap.get("reward", 0)),
+        "reward": int(snap.get("reward", 0)) or app_reward_estimate(a),
         "reward_mode": snap.get("reward_mode", "fixed"),
         "user_share_percent": float(snap.get("user_share_percent", 80)),
         "reward_label": (str(snap.get("user_share_percent", 80)) + "% от выплаты сети" if snap.get("reward_mode") == "percent" else str(int(snap.get("reward", 0))) + " ₽"),

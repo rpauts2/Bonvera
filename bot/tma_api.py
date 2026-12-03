@@ -1651,6 +1651,15 @@ def _offer_import_row(raw, line: int):
         return None, "url длиннее 2000 символов"
     if len(condition) > 3000:
         return None, "condition длиннее 3000 символов"
+    reward_mode = str(raw.get("reward_mode") or "fixed").strip().lower()
+    if reward_mode not in ("fixed", "percent"):
+        return None, "reward_mode должен быть fixed или percent"
+    try:
+        user_share_percent = float(raw.get("user_share_percent", 80))
+    except (TypeError, ValueError):
+        return None, "user_share_percent должен быть числом"
+    if not 0 < user_share_percent <= 100:
+        return None, "user_share_percent должен быть больше 0 и не выше 100"
     raw_rate = raw.get("rate")
     if isinstance(raw_rate, bool):
         return None, "rate должен быть целым числом"
@@ -1673,15 +1682,17 @@ def _offer_import_row(raw, line: int):
             user_reward = int(str(raw_reward).strip())
         except (TypeError, ValueError):
             return None, "user_reward должен быть целым числом"
-    if not 0 <= user_reward <= 100000000:
-        return None, "user_reward вне диапазона 0..100000000"
+    if reward_mode == "fixed" and not 1 <= user_reward <= 100000000:
+        return None, "user_reward должен быть положительным для fixed"
+    if reward_mode == "percent" and user_reward != 0:
+        return None, "для percent укажи user_reward=0"
     if not code:
         code = "".join(ch if (ch.isalnum() or ch in "-_") else "-" for ch in name.lower()).strip("-")[:40]
     if not code or len(code) > 60 or not code.isascii() or not all(ch.isalnum() or ch in "-_" for ch in code):
         return None, "code: латиница, цифры, дефис и подчёркивание (до 60)"
     if category == "cards" and kind not in ("debit", "credit"):
         kind = "credit" if "кредит" in name.lower() else "debit"
-    return {"line": line, "code": code, "name": name, "bank": bank_name, "category": category, "url": url, "rate": rate, "user_reward": user_reward, "condition": condition, "kind": kind}, ""
+    return {"line": line, "code": code, "name": name, "bank": bank_name, "category": category, "url": url, "rate": rate, "user_reward": user_reward, "reward_mode": reward_mode, "user_share_percent": user_share_percent, "condition": condition, "kind": kind}, ""
 
 
 async def _offer_import_preview(session, rows):
@@ -1753,13 +1764,15 @@ async def admin_offer_import(request):
                     bank.name = data["bank"]
                 offer = offers.get(data["code"])
                 if offer is None:
-                    offer = Offer(code=data["code"], bank_id=bank.id, name=data["name"], url=data["url"], link_param="sub1", network_status="approved" if data["url"] and data["category"] != "bk" else "needs_approval", enabled=bool(data["url"]) and data["category"] != "bk" and data["rate"] > 0 and data["user_reward"] > 0, kind=data["kind"])
+                    offer = Offer(code=data["code"], bank_id=bank.id, name=data["name"], url=data["url"], link_param="sub1", network_status="approved" if data["url"] and data["category"] != "bk" else "needs_approval", enabled=bool(data["url"]) and data["category"] != "bk" and (data["reward_mode"] == "percent" or (data["rate"] > 0 and data["user_reward"] > 0)), kind=data["kind"], reward_mode=data["reward_mode"], user_share_percent=data["user_share_percent"])
                     s.add(offer)
                     await s.flush()
-                    s.add(Tier(offer_id=offer.id, payout=data["rate"], cashback=data["user_reward"], label="Импорт CSV: сеть / пользователь"))
+                    s.add(Tier(offer_id=offer.id, payout=data["rate"], cashback=(data["user_reward"] if data["reward_mode"] == "fixed" else 0), label="Импорт CSV: сеть / пользователь"))
                     created += 1
                 else:
                     offer.name = data["name"]
+                    offer.reward_mode = data["reward_mode"]
+                    offer.user_share_percent = data["user_share_percent"]
                     if data["url"]:
                         offer.url = data["url"]
                     if data["kind"]:
@@ -1769,7 +1782,7 @@ async def admin_offer_import(request):
                         s.add(Tier(offer_id=offer.id, payout=data["rate"], cashback=data["user_reward"], label="Импорт CSV: сеть / пользователь"))
                     else:
                         tier.payout = data["rate"]
-                        tier.cashback = data["user_reward"]
+                        tier.cashback = data["user_reward"] if data["reward_mode"] == "fixed" else 0
                     updated += 1
                 if data["condition"] and offer.condition_text != data["condition"]:
                     offer.condition_text = data["condition"]

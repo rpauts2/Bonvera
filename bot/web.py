@@ -109,6 +109,14 @@ def make_web(bot):
             if not a:
                 await _alert_unattributed(bot, "заявка не найдена", sid, st, payout, safe_q)
                 return web.json_response({"ok": False, "err": "app"})
+            # Percentage CPS rewards are calculated only from a ruble-denominated
+            # network payout. Unknown currencies must never be treated as RUB.
+            offer_for_reward = await s.get(Offer, a.offer_id)
+            currency = (q.get("currency") or "RUB").strip().upper()
+            if offer_for_reward and offer_for_reward.reward_mode == "percent" and currency not in {"RUB", "RUR", "643"}:
+                payout = 0
+                for admin_id in cfg.admins:
+                    await notify(bot, admin_id, f"⚠️ CPS postback по заявке #{a.id}: валюта {currency!r} не распознана как RUB. Автоматический расчёт награды отключён; требуется ручная сверка.")
             if st in OK and a.status in (CONFIRMED, PAID) and payout > 0 and a.payout <= 0:
                 a.payout = payout
                 s.add(DealEvent(app_id=a.id, actor_id=None, event="network_payout_received", from_status=a.status, to_status=a.status,

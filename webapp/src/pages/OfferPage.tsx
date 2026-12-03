@@ -521,7 +521,7 @@ export default function OfferPage() {
                         <div>
                           <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-violet-200/75">Награда</div>
                           <div className="text-2xl font-black tracking-tight text-violet-gradient">
-                            {offer.reward.toLocaleString("ru-RU")} ₽
+                            {offer.reward_mode === "percent" ? offer.reward_label : `${offer.reward.toLocaleString("ru-RU")} ₽`}
                           </div>
                         </div>
                         <div className="text-right text-[11px] leading-relaxed text-indigo-300/75">

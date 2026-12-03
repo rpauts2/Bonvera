@@ -522,13 +522,13 @@ def test_admin_widget_login_only_allows_configured_admin(loop, client, monkeypat
     async def referral_balance():
         async with Session() as session:
             return (await session.get(User, 919992)).balance
-    assert loop.run_until_complete(referral_balance()) == 17  # 7% от 250 ₽, с учётом первоначальных 7 ₽
+    assert loop.run_until_complete(referral_balance()) == 117  # 100 ₽ за первую выплату друга + 7 ₽ исходной комиссии + 10 ₽ корректировки
 
     resp = loop.run_until_complete(client.put(f"/api/v1/admin/applications/{confirm_app_id}/reward", json={"reward":200,"reason":"Снижение после сверки"}, headers={"Authorization": f"Bearer {result['token']}"}))
     assert resp.status == 200
     assert loop.run_until_complete(resp.json())["data"]["delta"] == -50
     assert loop.run_until_complete(resp.json())["data"]["user_balance"] == balance_before_reward + 100
-    assert loop.run_until_complete(referral_balance()) == 14  # реферальное начисление пересчитано вместе с наградой
+    assert loop.run_until_complete(referral_balance()) == 114  # комиссия пересчитана; бонус за первую выплату сохранён
 
     resp = loop.run_until_complete(client.post(f"/api/v1/admin/applications/{network_app_id}/action", json={"action":"confirm"}, headers={"Authorization": f"Bearer {result['token']}"}))
     assert resp.status == 200 and loop.run_until_complete(resp.json())["data"]["status"] == "confirmed"

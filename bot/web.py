@@ -149,15 +149,28 @@ def make_web(bot):
                     await notify(bot, a.user_id, f"✅ Партнёрская сеть подтвердила сделку #{a.id}.\n⏳ Вознаграждение: {reward_text}, в холде до {a.hold_until:%d.%m.%Y}. После окончания холда администратор завершит проверку и начислит вознаграждение. Если сеть уже подтвердила конверсию, отдельные скриншоты не обязательны.")
             elif st in NO and a.status not in (REJECTED, EXPIRED):
                 # Clawback: reverse prior cashback and referral reward if the network revokes a confirmed lead.
-                u = await s.get(User, a.user_id)
                 clawback_notices = []
                 if a.status in (CONFIRMED, PAID) and a.cashback:
+                    # A deal owner and their referrer can be two different users.
+                    # Lock both rows in stable ID order before either clawback mutates
+                    # balances/payout reservations; otherwise reciprocal referrals
+                    # revoked concurrently can deadlock (A→B while B→A).
+                    refrow = (await s.execute(
+                        select(RefAcc).where(RefAcc.app_id == a.id).with_for_update()
+                    )).scalar_one_or_none()
+                    affected_ids = {a.user_id}
+                    if refrow and refrow.amount > 0:
+                        affected_ids.add(refrow.referrer_id)
+                    locked_users = (await s.execute(
+                        select(User).where(User.id.in_(affected_ids)).order_by(User.id).with_for_update()
+                    )).scalars().all()
+                    users_by_id = {row.id: row for row in locked_users}
+                    u = users_by_id.get(a.user_id)
                     u, user_notices = await clawback_credit(
                         s, a.user_id, a.cashback, f"clawback:app:{a.id}", "clawback",
                         f"Отзыв подтверждённого лида сетью по сделке #{a.id}"
                     )
                     clawback_notices.extend(user_notices)
-                    refrow = (await s.execute(select(RefAcc).where(RefAcc.app_id == a.id))).scalar_one_or_none()
                     if refrow and refrow.amount > 0:
                         _, ref_notices = await clawback_credit(
                             s, refrow.referrer_id, refrow.amount, f"clawback:ref:{a.id}", "referral_clawback",

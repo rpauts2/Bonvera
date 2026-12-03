@@ -70,7 +70,7 @@ export function OfferCard({ offer, compact }: { offer: OfferCardType; compact?: 
     <Link
       to={`/offer/${offer.id}`}
       onClick={() => haptic("light")}
-      aria-label={`${offer.brand}: ${offer.name}, вознаграждение ${formatReward(offer.reward)} рублей`}
+      aria-label={`${offer.brand}: ${offer.name}, вознаграждение ${offer.reward_mode === "percent" ? offer.reward_label : `${formatReward(offer.reward)} рублей`}`}
       className={`group offer-showcase-card ${category} block overflow-hidden transition-all duration-300 active:scale-[0.99]`}
     >
       <div className="offer-showcase-art relative isolate aspect-[16/7] w-full overflow-hidden">
@@ -113,7 +113,7 @@ export function OfferCard({ offer, compact }: { offer: OfferCardType; compact?: 
               <span className="truncate text-[11px] font-black uppercase tracking-[.12em] text-white/90 sm:text-xs">{offer.brand}</span>
             </div>
             <div className="max-w-[230px] text-[19px] font-black leading-none tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,.7)] sm:text-[25px]">
-              {offer.reward > 0 ? `${formatReward(offer.reward)} ₽` : "Условия скоро"}
+              {offer.reward_mode === "percent" ? offer.reward_label : offer.reward > 0 ? `${formatReward(offer.reward)} ₽` : "Условия скоро"}
             </div>
             <div className="mt-1 text-[8px] font-extrabold uppercase tracking-[.2em] text-white/75 sm:text-[9px]">
               Вознаграждение Bonvera

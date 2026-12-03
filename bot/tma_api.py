@@ -881,7 +881,7 @@ async def admin_section(request):
             tier_by_offer = {}
             for tier in tier_rows:
                 tier_by_offer.setdefault(tier.offer_id, tier)
-            data = [{"id": o.id, "name": o.name, "code": o.code, "bank": b.name, "category": b.category, "enabled": o.enabled, "network_status": o.network_status, "url": o.url, "approval": o.approval, "hold": o.hold, "age_min": o.age_min, "age_max": o.age_max, "network_payout": tier_by_offer[o.id].payout if o.id in tier_by_offer else 0, "user_reward": tier_by_offer[o.id].cashback if o.id in tier_by_offer else 0} for o, b in rows]
+            data = [{"id": o.id, "name": o.name, "code": o.code, "bank": b.name, "category": b.category, "enabled": o.enabled, "network_status": o.network_status, "url": o.url, "approval": o.approval, "hold": o.hold, "age_min": o.age_min, "age_max": o.age_max, "reward_mode": o.reward_mode or "fixed", "user_share_percent": float(o.user_share_percent or 80), "network_payout": tier_by_offer[o.id].payout if o.id in tier_by_offer else 0, "user_reward": tier_by_offer[o.id].cashback if tier_by_offer else 0} for o, b in rows]
         elif section == "applications":
             rows = (await s.execute(select(App).order_by(App.created.desc()).limit(200))).scalars().all()
             data = [{"id": a.id, "user_id": a.user_id, "offer": (a.offer_snapshot or {}).get("name", f"Оффер #{a.offer_id}"), "status": a.status, "payout": a.payout, "reward": int((a.offer_snapshot or {}).get("reward") or a.cashback or 0), "cashback": a.cashback, "network_approved": bool((a.verification or {}).get("network_approved")), "created": a.created.isoformat() if a.created else None, "reason": a.reason, "proof_files": [{"index": i, "name": str(item.get("name") or item.get("label") or f"Доказательство {i+1}"), "label": str(item.get("label") or ""), "uploaded_at": item.get("uploaded_at")} for i, item in enumerate(a.proof_files or []) if isinstance(item, dict)]} for a in rows]
@@ -1558,12 +1558,16 @@ async def admin_offer_update(request):
             values[key] = value.strip()
     if "url" in values and values["url"] and not values["url"].startswith(("https://", "http://")):
         return err("bad_url", "Партнёрская ссылка должна начинаться с http:// или https://.")
-    for key, low, high in (("hold", 0, 365), ("age_min", 18, 120), ("age_max", 18, 120), ("network_payout", 0, 100000000), ("user_reward", 1, 100000000)):
+    for key, low, high in (("hold", 0, 365), ("age_min", 18, 120), ("age_max", 18, 120), ("network_payout", 0, 100000000), ("user_reward", 0, 100000000)):
         if key in body:
             value = body[key]
             if not isinstance(value, int) or isinstance(value, bool) or not low <= value <= high:
                 return err("bad_field", f"Поле {key}: значение вне допустимого диапазона.")
             values[key] = value
+    if values.get("reward_mode") == "percent" and values.get("user_reward", 0) != 0:
+        return err("bad_user_reward", "Для процентной модели фиксированная награда должна быть равна 0.")
+    if values.get("reward_mode", "fixed") == "fixed" and "user_reward" in values and values["user_reward"] < 1:
+        return err("bad_user_reward", "Для фиксированной модели награда должна быть положительной.")
     if not values:
         return err("empty_update", "Нет полей для изменения.")
     async with Session() as s:

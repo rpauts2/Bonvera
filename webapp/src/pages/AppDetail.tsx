@@ -592,7 +592,7 @@ export default function AppDetail() {
 
           {app.can_submit && !app.submitted && (
             <section className="px-5 pt-4">
-              <button className="btn-gold w-full" disabled={submitting} onClick={() => void submit()}>
+              <button className="btn-violet w-full" disabled={submitting} onClick={() => void submit()}>
                 <Icon name="check" className="h-4 w-4" />
                 {submitting ? "Отправляю…" : "Отправить на проверку"}
               </button>

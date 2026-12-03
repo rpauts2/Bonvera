@@ -1581,10 +1581,6 @@ async def admin_offer_update(request):
         if bank and bank.category == "bk" and offer.enabled and (offer.network_status != "approved" or not offer.approval.strip()):
             return err("bookmaker_not_approved", "Сначала зафиксируй согласование партнёра.", 409)
         current_tier = (await s.execute(select(Tier).where(Tier.offer_id == offer.id).order_by(Tier.id))).scalars().first()
-        if "reward_mode" in values:
-            offer.reward_mode = values["reward_mode"]
-        if "user_share_percent" in values:
-            offer.user_share_percent = values["user_share_percent"]
         before = {
             "name": offer.name, "condition": offer.condition_text or offer.action,
             "reward_mode": offer.reward_mode or "fixed", "user_share_percent": float(offer.user_share_percent or 80),

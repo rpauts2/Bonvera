@@ -37,6 +37,6 @@ def test_network_payout_parser_accepts_only_nonnegative_whole_rubles():
 
 def test_network_payout_parser_rejects_fractional_nonfinite_and_negative_values():
     import pytest
-    for value in ("1250.50", "-1", "NaN", "Infinity", "not-a-number"):
+    for value in ("1250.50", "-1", "NaN", "Infinity", "not-a-number", "100000001"):
         with pytest.raises(ValueError):
             parse_network_payout(value)

@@ -14,7 +14,7 @@ from sqlalchemy import select
 from bot import logic
 from bot.proofs import awaiting_admin_review
 from bot.services import entry_view
-from bot.db import App, Bank, Offer, Session, Tier
+from bot.db import App, Bank, Offer, Session, Tier, User
 from test_tma_api import (  # noqa: F401  (fixtures reused per-module)
     BotStub, _reset_limiters, client, db, get_json, login, loop, post_json, put_json,
 )
@@ -453,9 +453,7 @@ def test_percentage_cps_deal_credits_share_of_actual_network_postback(loop, clie
     token = accepted_user(loop, client, 920099)
     async def create_and_confirm():
         async with Session() as s:
-            user = (await s.execute(select(__import__("bot.db", fromlist=["User"]).User).where(
-                __import__("bot.db", fromlist=["User"]).User.id == 920099
-            ))).scalar_one()
+            user = (await s.execute(select(User).where(User.id == 920099))).scalar_one()
             bank = Bank(slug="tstpercent", name="CPS Partner", category="other")
             s.add(bank)
             await s.flush()

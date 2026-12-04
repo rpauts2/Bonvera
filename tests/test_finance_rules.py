@@ -1,15 +1,15 @@
 from bot.finance_rules import review_required_refund_allowed, parse_network_payout
 
 
-def test_review_required_payout_cannot_be_refunded_without_explicit_bank_check():
-    assert not review_required_refund_allowed("review_required")
-    assert not review_required_refund_allowed("review_required", False)
-    assert review_required_refund_allowed("review_required", True)
+def test_processing_and_review_required_payouts_need_explicit_bank_check_before_refund():
+    for status in ("processing", "review_required"):
+        assert not review_required_refund_allowed(status)
+        assert not review_required_refund_allowed(status, False)
+        assert review_required_refund_allowed(status, True)
 
 
-def test_other_active_payouts_keep_existing_rejection_flow():
+def test_pending_payout_can_still_be_rejected_without_bank_reconciliation():
     assert review_required_refund_allowed("pending")
-    assert review_required_refund_allowed("processing")
 
 
 from bot.finance_rules import percentage_user_reward

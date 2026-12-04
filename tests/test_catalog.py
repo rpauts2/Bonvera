@@ -194,6 +194,20 @@ def test_legacy_single_proof_does_not_bypass_multi_step_review():
     assert len(labels) == 2
 
 
+def test_percentage_reward_snapshot_freezes_mode_and_share():
+    from types import SimpleNamespace
+    from bot.services import offer_reward_snapshot
+
+    offer = SimpleNamespace(reward_mode="percent", user_share_percent=72.5)
+    tier = SimpleNamespace(cashback=0)
+    snapshot = offer_reward_snapshot(offer, tier)
+    assert snapshot == {"reward": 0, "reward_mode": "percent", "user_share_percent": 72.5}
+
+    fixed = SimpleNamespace(reward_mode="fixed", user_share_percent=80)
+    fixed_snapshot = offer_reward_snapshot(fixed, SimpleNamespace(cashback=650))
+    assert fixed_snapshot == {"reward": 650, "reward_mode": "fixed", "user_share_percent": 80.0}
+
+
 def test_evidence_checklists_exist_for_all_183_offers():
     from bot.evidence import required_proofs, verification
     for offer in DATA:

@@ -134,6 +134,16 @@ class RefAcc(Base):
     app_id: Mapped[int] = mapped_column(Integer)
     amount: Mapped[int] = mapped_column(Integer)
 
+class OfferClick(Base):
+    __tablename__ = "offer_clicks"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    click_id: Mapped[str] = mapped_column(String(32), unique=True, index=True)
+    app_id: Mapped[int] = mapped_column(ForeignKey("apps.id"), index=True)
+    user_id: Mapped[int] = mapped_column(BigInteger, index=True)
+    offer_id: Mapped[int] = mapped_column(ForeignKey("offers.id"), index=True)
+    created: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
 class PbLog(Base):
     __tablename__ = "postbacks"
     id: Mapped[int] = mapped_column(primary_key=True)

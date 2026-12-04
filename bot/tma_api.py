@@ -1000,6 +1000,60 @@ async def admin_section(request):
             parsed = {p.id: parse_subid(p.subid or "") for p in rows}
             live = {row[0] for row in (await s.execute(select(App.id).where(App.id.in_([aid for aid in parsed.values() if aid] or [0])))).all()}
             data = [{"id": p.id, "subid": p.subid, "status": p.status, "payout": p.payout, "raw": p.raw, "can_bind": not (p.subid or "").strip() and (p.status or "").strip().lower() in PB_OK, "bound_app_id": parsed[p.id] if parsed[p.id] in live else None} for p in rows]
+        elif section == "clicks":
+            # Count raw outbound clicks and distinct applications separately.
+            click_rows = (await s.execute(
+                select(
+                    OfferClick.offer_id,
+                    func.count(OfferClick.id),
+                    func.count(func.distinct(OfferClick.app_id)),
+                ).group_by(OfferClick.offer_id)
+            )).all()
+            click_stats = {
+                int(offer_id): {"clicks": int(clicks), "applications": int(applications)}
+                for offer_id, clicks, applications in click_rows
+            }
+            # A network conversion is counted once per application even when the
+            # network retries callbacks or sends later status corrections.
+            converted_apps = (
+                select(App.offer_id.label("offer_id"), App.id.label("app_id"))
+                .join(PbLog, PbLog.subid == App.subid)
+                .where(
+                    PbLog.status.in_(PB_OK),
+                    App.status.in_(("hold", "confirmed", "paid")),
+                )
+                .distinct()
+                .subquery()
+            )
+            conversion_rows = (await s.execute(
+                select(converted_apps.c.offer_id, func.count())
+                .group_by(converted_apps.c.offer_id)
+            )).all()
+            conversions = {int(offer_id): int(count) for offer_id, count in conversion_rows}
+            offer_stmt = (
+                select(Offer, Bank)
+                .join(Bank, Bank.id == Offer.bank_id)
+                .where(Offer.id.in_(list(click_stats)))
+                .order_by(Offer.name)
+            )
+            if query:
+                pattern = f"%{query}%"
+                offer_stmt = offer_stmt.where(or_(Offer.name.ilike(pattern), Bank.name.ilike(pattern)))
+            offer_rows = (await s.execute(offer_stmt)).all()
+            data = []
+            for offer, bank in offer_rows:
+                stats = click_stats.get(offer.id, {"clicks": 0, "applications": 0})
+                converted = conversions.get(offer.id, 0)
+                applications = stats["applications"]
+                data.append({
+                    "offer_id": offer.id,
+                    "offer": offer.name,
+                    "partner": bank.name,
+                    "clicks": stats["clicks"],
+                    "applications_with_click": applications,
+                    "network_conversions": converted,
+                    "conversion_pct": round(converted * 100 / applications, 1) if applications else 0,
+                })
         elif section == "finance":
             credits = int((await s.execute(select(func.coalesce(func.sum(WalletEntry.amount), 0)).where(WalletEntry.amount > 0))).scalar() or 0)
             debits = int((await s.execute(select(func.coalesce(func.sum(-WalletEntry.amount), 0)).where(WalletEntry.amount < 0))).scalar() or 0)

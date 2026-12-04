@@ -400,6 +400,7 @@ export default function AppDetail() {
                 </div>
               )}
               {app.personal_link && (app.status === "new" || app.status === "proof") && (
+                <>
                 <button
                   className="btn-primary mt-4 w-full"
                   disabled={openingPartner}
@@ -421,6 +422,7 @@ export default function AppDetail() {
                   <Icon name="share" className="h-4 w-4" /> {openingPartner ? "Открываем…" : "Перейти к оформлению"}
                 </button>
                 {partnerError && <p role="alert" className="mt-2 text-xs text-rose-alert">{partnerError}</p>}
+                </>
               )}
             </div>
           </section>

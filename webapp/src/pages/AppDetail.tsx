@@ -157,7 +157,9 @@ export default function AppDetail() {
   const [submitting, setSubmitting] = useState(false);
   const [reportText, setReportText] = useState("");
   const [reporting, setReporting] = useState(false);
-  const [reportError, setReportError] = useState<string | null>(null);\n  const [openingPartner, setOpeningPartner] = useState(false);\n  const [partnerError, setPartnerError] = useState<string | null>(null);
+  const [reportError, setReportError] = useState<string | null>(null);
+  const [openingPartner, setOpeningPartner] = useState(false);
+  const [partnerError, setPartnerError] = useState<string | null>(null);
   const [messages, setMessages] = useState<DealMessage[]>([]);
   const [messageText, setMessageText] = useState("");
   const [sendingMessage, setSendingMessage] = useState(false);

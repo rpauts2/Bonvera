@@ -157,7 +157,7 @@ export default function AppDetail() {
   const [submitting, setSubmitting] = useState(false);
   const [reportText, setReportText] = useState("");
   const [reporting, setReporting] = useState(false);
-  const [reportError, setReportError] = useState<string | null>(null);
+  const [reportError, setReportError] = useState<string | null>(null);\n  const [openingPartner, setOpeningPartner] = useState(false);\n  const [partnerError, setPartnerError] = useState<string | null>(null);
   const [messages, setMessages] = useState<DealMessage[]>([]);
   const [messageText, setMessageText] = useState("");
   const [sendingMessage, setSendingMessage] = useState(false);
@@ -400,13 +400,25 @@ export default function AppDetail() {
               {app.personal_link && (app.status === "new" || app.status === "proof") && (
                 <button
                   className="btn-primary mt-4 w-full"
-                  onClick={() => {
+                  disabled={openingPartner}
+                  onClick={async () => {
+                    if (openingPartner) return;
+                    setOpeningPartner(true);
+                    setPartnerError(null);
                     haptic("light");
-                    openExternal(app.personal_link!);
+                    try {
+                      const tracked = await api.post<{ click_id: string; url: string }>(`/apps/${app.id}/click`);
+                      openExternal(tracked.url);
+                    } catch (e) {
+                      setPartnerError(e instanceof Error ? e.message : "Не удалось открыть предложение. Попробуй ещё раз.");
+                    } finally {
+                      setOpeningPartner(false);
+                    }
                   }}
                 >
-                  <Icon name="share" className="h-4 w-4" /> Перейти к оформлению
+                  <Icon name="share" className="h-4 w-4" /> {openingPartner ? "Открываем…" : "Перейти к оформлению"}
                 </button>
+                {partnerError && <p role="alert" className="mt-2 text-xs text-rose-alert">{partnerError}</p>}
               )}
             </div>
           </section>

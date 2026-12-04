@@ -440,10 +440,12 @@ async def deal_detail(c: CallbackQuery):
         events = (await s.execute(select(DealEvent).where(DealEvent.app_id==aid).order_by(DealEvent.created))).scalars().all()
         ev = "\n".join(f"{e.created:%d.%m %H:%M} · {EVENT_RU.get(e.event, 'Изменение')}: {e.comment}" for e in events) or "Событий пока нет"
         hold_until_text = a.hold_until.strftime("%d.%m.%Y %H:%M") if a.hold_until else "не установлен"
+        reward_text = (f"{snap.get('user_share_percent', 80)}% от выплаты сети"
+                       if snap.get("reward_mode") == "percent" else f"{snap.get('reward', a.cashback)} ₽")
         txt = (f"🧾 <b>Сделка #{aid}</b>\nПользователь: {u.name or '—'} (@{u.username or '—'}) · <code>{u.id}</code>\n"
                f"Оффер: {snap.get('brand','')} · {snap.get('name','—')} ({snap.get('code','—')})\nУсловие на момент создания: {snap.get('condition','—')}\n"
                f"Особые условия акции на момент создания: {snap.get('promo_notes') or '—'}\nИсточник правил: {snap.get('source_url') or '—'}\n"
-               f"Награда: {(f'{snap.get('user_share_percent', 80)}% от выплаты сети' if snap.get('reward_mode') == 'percent' else f'{snap.get('reward',a.cashback)} ₽')} · Холд: {snap.get('hold_days','—')} дн.\nСтатус: <b>{RU.get(a.status,a.status)}</b>\n"
+               f"Награда: {reward_text} · Холд: {snap.get('hold_days','—')} дн.\nСтатус: <b>{RU.get(a.status,a.status)}</b>\n"
                f"Выплата от партнёрской сети: {a.payout} ₽ · Начислено пользователю: {a.cashback} ₽\nХолд до: {hold_until_text} · сеть подтвердила: {'да' if (a.verification or {}).get('network_approved') else 'нет'}\nПричина отказа: {a.reason or '—'}\n"
                f"Файлов подтверждения: {len(a.proof_files or [])}\n\n<b>История:</b>\n{ev}")
         requirements = proof_requirements(a, await s.get(Offer, a.offer_id))

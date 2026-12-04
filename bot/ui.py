@@ -76,7 +76,10 @@ def card(o, tiers, bank):
     reward_lines = []
     for x in tiers:
         reward_lines.append(f"• <b>{x.cashback} ₽</b>")
-    reward_text = "\n".join(reward_lines) or "Уточняется у администратора"
+    if (o.reward_mode or "fixed") == "percent":
+        reward_text = f"• <b>{float(o.user_share_percent or 80):g}% от выплаты партнёрской сети</b>"
+    else:
+        reward_text = "\n".join(reward_lines) or "Уточняется у администратора"
     age_text = f"{o.age_min}+" if o.age_max >= 120 else f"{o.age_min}–{o.age_max} лет"
     s = (f"{bank.emoji} <b>{bank.name} · {o.name}</b>\n{'—'*22}\n"
          f"💵 <b>Твоё вознаграждение:</b>\n{reward_text}\n\n🎯 <b>Целевое действие:</b> {o.condition_text or o.action}\n"

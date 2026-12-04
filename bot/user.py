@@ -191,7 +191,8 @@ async def take(c: CallbackQuery, state: FSMContext, answer=True):
         snapshot = {"code": o.code, "name": o.name, "brand": bk.name, "emoji": bk.emoji, "category": bk.category,
                     "condition": o.condition_text or o.action, "promo_notes": o.notes or "", "source_url": o.source_url or "",
                     "verification_steps": list(o.verification_steps or []), "proofs": list(o.required_proofs or []),
-                    "reward": reward, "hold_days": o.hold, "age_min": o.age_min, "age_max": o.age_max,
+                    **services.offer_reward_snapshot(o, tier),
+                    "hold_days": o.hold, "age_min": o.age_min, "age_max": o.age_max,
                     "url": o.url, "link_param": o.link_param, "created_terms_at": datetime.utcnow().isoformat()}
         # subid is unique in DB; do not insert multiple rows with the same empty string.
         a = App(user_id=u.id, offer_id=oid, subid="pending-" + uuid.uuid4().hex,

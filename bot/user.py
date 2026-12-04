@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+import html
 from aiogram import Router, F, Bot
 from aiogram.filters import CommandStart, CommandObject, Command
 from aiogram.fsm.context import FSMContext
@@ -20,7 +21,7 @@ from bot.logic import *
 
 r = Router()
 class St(StatesGroup):
-    proof = State(); wd_amt = State(); wd_phone = State(); sup = State(); age = State(); sbp_bank = State(); sbp_phone = State()
+    proof = State(); report = State(); wd_amt = State(); wd_phone = State(); sup = State(); age = State(); sbp_bank = State(); sbp_phone = State()
 
 async def uget(s, m):
     u = await s.get(User, m.from_user.id)
@@ -75,7 +76,7 @@ async def banks_view(m: Message, cat):
             b.button(text=f"{bk.emoji} {bk.name} · до {mx} ₽", callback_data=f"bank:{bk.id}")
         b.adjust(1)
     if not b.buttons: return await m.answer("Пока нет доступных предложений в этом разделе 🙏")
-    head = {"cards": "💳 <b>Карты</b> — один банк, одна заявка", "bk": "⚽ <b>Ставки</b> · 18+/21+\nДепозит только своими деньгами",
+    head = {"cards": "💳 <b>Карты</b> — лимиты указаны в каждом предложении", "bk": "⚽ <b>Ставки</b> · 18+/21+\nДепозит только своими деньгами",
             "mfo": "🏦 <b>Займы</b>", "cpl": "📝 <b>Заявки</b>"}[cat]
     await m.answer(head, reply_markup=b.as_markup())
 
@@ -178,8 +179,10 @@ async def take(c: CallbackQuery, state: FSMContext, answer=True):
             return await c.answer("Букмекерский оффер ждёт письменного согласования кэшбэк-формата. Администратор должен отметить его как согласованный.", show_alert=True)
         if not o.url: return await c.answer("Партнёрская ссылка ещё не добавлена. Напиши в поддержку или выбери другой оффер.", show_alert=True)
         
-        if await bank_taken(s, u.id, o.bank_id, u.phone_hash):
-            return await c.answer("Ты уже брал предложение этого банка 🙌", show_alert=True)
+        used_count = await services.offer_usage_count(s, u.id, o.id, u.phone_hash)
+        limit = max(0, int(getattr(o, "max_per_user", 1) or 0))
+        if limit and used_count >= limit:
+            return await c.answer(f"Достигнут лимит оформления этого предложения: {limit} раз(а).", show_alert=True)
         n = (await s.execute(select(func.count(App.id)).where(App.user_id == u.id,
              App.status.in_([NEW, PROOF, HOLD])))).scalar()
         if n >= cfg.max_active: return await c.answer(f"Максимум {cfg.max_active} активные заявки", show_alert=True)
@@ -193,7 +196,7 @@ async def take(c: CallbackQuery, state: FSMContext, answer=True):
                     "verification_steps": list(o.verification_steps or []), "proofs": list(o.required_proofs or []),
                     **services.offer_reward_snapshot(o, tier),
                     "hold_days": o.hold, "age_min": o.age_min, "age_max": o.age_max,
-                    "url": o.url, "link_param": o.link_param, "created_terms_at": datetime.utcnow().isoformat()}
+                    "url": o.url, "link_param": o.link_param, "max_per_user": limit, "created_terms_at": datetime.utcnow().isoformat()}
         # subid is unique in DB; do not insert multiple rows with the same empty string.
         a = App(user_id=u.id, offer_id=oid, subid="pending-" + uuid.uuid4().hex,
                 phone_hash=u.phone_hash, offer_snapshot=snapshot, cashback=0, payout=0)
@@ -208,10 +211,67 @@ async def take(c: CallbackQuery, state: FSMContext, answer=True):
     await c.message.answer(
         f"🚀 <b>Заявка #{a.id} открыта</b>\n\n🔗 Твоя ссылка:\n{url or '⚠️ ссылка не задана — напиши в поддержку'}\n\n"
         f"🎯 {o.action}\n🔞 " + (f"{o.age_min}–{o.age_max} лет" if o.age_max < 120 else f"{o.age_min}+ лет") + f"\n💵 Вознаграждение: {reward_label} после проверки" + f"\n⏳ Холд: до {o.hold} дней после подтверждения сети\n⏳ Бронь до {dl:%d.%m %H:%M} UTC\n\n"
-        f"❗️ Оформляй <b>только по этой ссылке</b>, не через приложение банка.\nВыполнил — жми «📤 Загрузить скрин».",
-        reply_markup=ik([("📤 Загрузить скрин", f"proof:{a.id}")], [("📋 Мои заявки", "myapps")]),
+        f"❗️ Оформляй <b>только по этой ссылке</b>, не через приложение банка.\nВыполнил — загрузи подтверждение или отправь текстовый отчёт без файлов.",
+        reply_markup=ik([("📤 Загрузить скрин", f"proof:{a.id}"), ("📝 Отправить отчёт без файлов", f"report:{a.id}")], [("📋 Мои заявки", "myapps")]),
         disable_web_page_preview=True)
     if answer: await c.answer()
+
+@r.callback_query(F.data.startswith("report:"))
+async def report_start(c: CallbackQuery, state: FSMContext):
+    try:
+        aid = int(c.data.split(":", 1)[1])
+    except ValueError:
+        return await c.answer("Заявка не найдена.", show_alert=True)
+    async with Session() as s:
+        app = await s.get(App, aid)
+        if not app or app.user_id != c.from_user.id or app.status not in (NEW, PROOF, HOLD):
+            return await c.answer("Эта заявка уже закрыта или недоступна.", show_alert=True)
+        if (app.verification or {}).get("proof_submitted_at"):
+            return await c.answer("Заявка уже отправлена на проверку.", show_alert=True)
+    await state.set_state(St.report)
+    await state.update_data(report_app_id=aid)
+    await c.message.answer("📝 <b>Текстовый отчёт без документов</b>\n\nОпиши, что выполнил, когда и какой результат получил. От 10 до 2000 символов. Отчёт проверит администратор вручную; автоматического начисления не будет.\n\nДля отмены отправь /cancel.")
+    await c.answer()
+
+
+@r.message(St.report)
+async def report_receive(m: Message, state: FSMContext, bot: Bot):
+    report = (m.text or "").strip()
+    if report == "/cancel":
+        await state.clear()
+        return await m.answer("Отправка отчёта отменена.")
+    if not 10 <= len(report) <= 2000:
+        return await m.answer("Отчёт должен содержать от 10 до 2000 символов. Отправь текст ещё раз или /cancel.")
+    data = await state.get_data()
+    aid = int(data.get("report_app_id") or 0)
+    async with Session() as s:
+        app = (await s.execute(select(App).where(App.id == aid).with_for_update())).scalar_one_or_none()
+        if not app or app.user_id != m.from_user.id or app.status not in (NEW, PROOF, HOLD):
+            await state.clear()
+            return await m.answer("Заявка уже закрыта или не найдена.")
+        ver = dict(app.verification or {})
+        if ver.get("proof_submitted_at"):
+            await state.clear()
+            return await m.answer("Заявка уже отправлена на проверку. Напиши поддержке, если нужно дополнить её.")
+        old = app.status
+        now = datetime.utcnow().isoformat()
+        ver.update({"manual_report": True, "manual_report_text": report, "manual_report_at": now, "proof_submitted_at": now})
+        ver.pop("more_info_requested_at", None)
+        ver.pop("more_info_text", None)
+        app.verification = ver
+        if app.status == NEW:
+            app.status = PROOF
+        offer = await s.get(Offer, app.offer_id)
+        offer_name = (app.offer_snapshot or {}).get("name") or (offer.name if offer else "Оффер")
+        s.add(DealEvent(app_id=app.id, actor_id=m.from_user.id, event="manual_report_submitted", from_status=old,
+                        to_status=app.status, comment="Текстовый отчёт без файлов: " + report))
+        await s.commit()
+    await state.clear()
+    for admin_id in cfg.admins:
+        await notify(bot, admin_id, f"📝 <b>Текстовый отчёт без документов</b>\nЗаявка #{aid} · {html.escape(offer_name)}\nПользователь: <code>{m.from_user.id}</code>\n\n{html.escape(report)}")
+    await m.answer("Отчёт отправлен администратору на ручную проверку. Документы не прикладывались; награда не начисляется автоматически.",
+                    reply_markup=ik([("📋 Мои заявки", "myapps")]))
+
 
 @r.message(F.text == "📋 Мои заявки")
 async def apps_m(m: Message): await apps_view(m)

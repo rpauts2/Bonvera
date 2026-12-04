@@ -67,6 +67,7 @@ class Offer(Base):
     enabled: Mapped[bool] = mapped_column(Boolean, default=False)
     approval: Mapped[str] = mapped_column(String(200), default="")
     slots: Mapped[int] = mapped_column(Integer, default=50)
+    max_per_user: Mapped[int] = mapped_column(Integer, default=1)  # 0 = unlimited; per offer, not per bank
     sort: Mapped[int] = mapped_column(Integer, default=100)
     image_path: Mapped[str] = mapped_column(String(255), default="")
     condition_type: Mapped[str] = mapped_column(String(30), default="custom")

@@ -25,6 +25,20 @@ def proofs_complete(app, offer=None, require_submission=True):
     required, received, missing = proof_progress(app, offer)
     verification = app.verification or {}
     submitted = bool(verification.get("proof_submitted_at"))
+    if verification.get("manual_report") and str(verification.get("manual_report_text") or "").strip():
+        requested_at = verification.get("more_info_requested_at")
+        if requested_at:
+            items = [x for x in (app.proof_files or []) if isinstance(x, dict)]
+            try:
+                request_dt = datetime.fromisoformat(requested_at)
+                extra = [x for x in items if x.get("uploaded_at") and datetime.fromisoformat(x["uploaded_at"]) >= request_dt]
+            except (TypeError, ValueError):
+                extra = []
+            if not extra:
+                return False, ["Дополнительное подтверждение по запросу администратора"]
+        if require_submission and not submitted:
+            return False, ["Отправь текстовый отчёт на проверку"]
+        return True, []
     items = [x for x in (app.proof_files or []) if isinstance(x, dict)]
     legacy = bool(app.proof or items) and not any(x.get("proof_index") is not None for x in items)
     if legacy and len(required) == 1:

@@ -266,6 +266,13 @@ export default function OfferPage() {
             </section>
           )}
 
+          <section className="px-5 pt-3">
+            <div className="rounded-2xl border border-white/[0.07] bg-white/[0.035] p-3 text-xs text-indigo-200/70">
+              <span className="font-bold text-indigo-100">Повторное оформление: </span>
+              {offer.max_per_user === 0 ? "без внутреннего лимита BONVERA; действуют правила партнёра." : `до ${offer.max_per_user} раз(а) на один аккаунт/подтверждённый номер; действуют также правила партнёра.`}
+            </div>
+          </section>
+
           <SectionTitle>Что нужно сделать</SectionTitle>
           <section className="px-5">
             <div className="card-glass space-y-3 p-5 text-sm leading-relaxed text-indigo-200/80">

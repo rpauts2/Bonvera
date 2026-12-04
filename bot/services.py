@@ -14,7 +14,7 @@ from bot.db import (
     App, Bank, DealEvent, Offer, ProofFingerprint, PayoutEvent, PayoutReq, RefAcc, Session, Tier,
     User, WalletEntry, NEW, PROOF, HOLD, CONFIRMED, PAID, REJECTED, EXPIRED, RU,
 )
-from bot.logic import bank_taken, link, phone_decrypt
+from bot.logic import link, phone_decrypt
 from bot.proofs import proof_progress, proofs_complete
 
 KIND_RU = {
@@ -197,13 +197,26 @@ def offer_image_url(o: Offer, bk: Bank) -> str:
     return ""
 
 
-async def taken_bank_ids(s: Session, uid: int, phone_hash: str | None) -> set[int]:
-    rows = (
-        await s.execute(
-            select(App, Offer.bank_id).join(Offer, Offer.id == App.offer_id).where(App.status.notin_([REJECTED, EXPIRED]))
-        )
-    ).all()
-    return {bank_id for a, bank_id in rows if a.user_id == uid or (phone_hash and a.phone_hash == phone_hash)}
+async def offer_usage_counts(s: Session, uid: int, phone_hash: str | None, offer_ids: list[int]) -> dict[int, int]:
+    """Count live/successful uses of each exact offer by this account or verified phone.
+
+    Different offers from the same bank are independent. Rejected/expired deals do
+    not consume a repeat slot, and a shared referral URL never limits invitees.
+    """
+    if not offer_ids:
+        return {}
+    rows = (await s.execute(
+        select(App).where(App.offer_id.in_(offer_ids), App.status.notin_([REJECTED, EXPIRED]))
+    )).scalars().all()
+    counts: dict[int, int] = {}
+    for app in rows:
+        if app.user_id == uid or (phone_hash and app.phone_hash == phone_hash):
+            counts[app.offer_id] = counts.get(app.offer_id, 0) + 1
+    return counts
+
+
+async def offer_usage_count(s: Session, uid: int, offer_id: int, phone_hash: str | None) -> int:
+    return (await offer_usage_counts(s, uid, phone_hash, [offer_id])).get(offer_id, 0)
 
 
 async def slots_left_today(s: Session, offer_ids: list[int]) -> dict[int, int]:
@@ -218,10 +231,11 @@ async def slots_left_today(s: Session, offer_ids: list[int]) -> dict[int, int]:
     return {oid: cnt for oid, cnt in rows}
 
 
-def offer_availability(o: Offer, bk: Bank, taken: set[int], active_count: int, slots_left: int, uid: int) -> tuple[bool, str | None, bool]:
-    already_taken = o.bank_id in taken
+def offer_availability(o: Offer, bk: Bank, used_count: int, active_count: int, slots_left: int, uid: int) -> tuple[bool, str | None, bool]:
+    limit = max(0, int(getattr(o, "max_per_user", 1) or 0))
+    already_taken = limit > 0 and used_count >= limit
     if already_taken:
-        return False, "Ты уже оформлял предложение этого банка.", True
+        return False, f"Достигнут лимит оформления этого предложения: {limit} раз(а).", True
     if not o.enabled:
         return False, "Предложение временно отключено администратором.", False
     gate = {"bk": cfg.bk, "mfo": cfg.mfo, "cpl": cfg.cpl}.get(bk.category, True)
@@ -238,10 +252,10 @@ def offer_availability(o: Offer, bk: Bank, taken: set[int], active_count: int, s
     return True, None, False
 
 
-async def offer_card(s: Session, o: Offer, bk: Bank, uid: int, taken: set[int], active_count: int, slots: dict[int, int]) -> dict:
+async def offer_card(s: Session, o: Offer, bk: Bank, uid: int, used_count: int, active_count: int, slots: dict[int, int]) -> dict:
     reward = (await s.execute(select(func.max(Tier.cashback)).where(Tier.offer_id == o.id))).scalar() or 0
     slots_left = max(0, o.slots - slots.get(o.id, 0))
-    available, reason, already_taken = offer_availability(o, bk, taken, active_count, slots_left, uid)
+    available, reason, already_taken = offer_availability(o, bk, used_count, active_count, slots_left, uid)
     return {
         "id": o.id,
         "code": o.code,
@@ -265,6 +279,7 @@ async def offer_card(s: Session, o: Offer, bk: Bank, uid: int, taken: set[int], 
         "has_partner_link": bool(o.url),
         "network_status": o.network_status,
         "available": available,
+        "max_per_user": max(0, int(getattr(o, "max_per_user", 1) or 0)),
         "unavailable_reason": reason,
         "already_taken": already_taken,
     }
@@ -285,12 +300,12 @@ async def list_offers(s: Session, uid: int, q: str = "", category: str = "", sor
         like = f"%{q.lower()}%"
         stmt = stmt.where(func.lower(Offer.name).like(like) | func.lower(Bank.name).like(like))
     rows = (await s.execute(stmt)).all()
-    taken = await taken_bank_ids(s, uid, u.phone_hash if u else None)
+    usage = await offer_usage_counts(s, uid, u.phone_hash if u else None, [o.id for o, _ in rows])
     active_count = (
         await s.execute(select(func.count(App.id)).where(App.user_id == uid, App.status.in_([NEW, PROOF, HOLD])))
     ).scalar() or 0
     slots = await slots_left_today(s, [o.id for o, _ in rows])
-    cards = [await offer_card(s, o, bk, uid, taken, active_count, slots) for o, bk in rows]
+    cards = [await offer_card(s, o, bk, uid, usage.get(o.id, 0), active_count, slots) for o, bk in rows]
     if available_only:
         cards = [c for c in cards if c["available"]]
     if sort == "hold":
@@ -307,12 +322,12 @@ async def offer_detail(s: Session, o: Offer, uid: int) -> dict | None:
     if not bk:
         return None
     u = await s.get(User, uid)
-    taken = await taken_bank_ids(s, uid, u.phone_hash if u else None)
+    used_count = await offer_usage_count(s, uid, o.id, u.phone_hash if u else None)
     active_count = (
         await s.execute(select(func.count(App.id)).where(App.user_id == uid, App.status.in_([NEW, PROOF, HOLD])))
     ).scalar() or 0
     slots = await slots_left_today(s, [o.id])
-    card = await offer_card(s, o, bk, uid, taken, active_count, slots)
+    card = await offer_card(s, o, bk, uid, used_count, active_count, slots)
     card.update({
         "action": o.action or "",
         "rules": o.rules or "",
@@ -355,8 +370,10 @@ async def create_deal(s: Session, uid: int, oid: int) -> tuple[App | None, str |
         return None, "bk_not_approved", "Букмекерский оффер ждёт согласования партнёрской сети."
     if not o.url:
         return None, "no_link", "Партнёрская ссылка ещё не добавлена. Выбери другое предложение."
-    if await bank_taken(s, u.id, o.bank_id, u.phone_hash):
-        return None, "bank_taken", "Ты уже брал предложение этого банка."
+    used_count = await offer_usage_count(s, u.id, o.id, u.phone_hash)
+    limit = max(0, int(getattr(o, "max_per_user", 1) or 0))
+    if limit and used_count >= limit:
+        return None, "offer_limit", f"Достигнут лимит оформления этого предложения: {limit} раз(а)."
     active = (
         await s.execute(select(func.count(App.id)).where(App.user_id == u.id, App.status.in_([NEW, PROOF, HOLD])))
     ).scalar() or 0
@@ -376,6 +393,7 @@ async def create_deal(s: Session, uid: int, oid: int) -> tuple[App | None, str |
         "verification_steps": list(o.verification_steps or []), "proofs": list(o.required_proofs or []),
         **offer_reward_snapshot(o, tier),
         "hold_days": o.hold, "age_min": o.age_min, "age_max": o.age_max,
+        "max_per_user": limit,
         "url": o.url, "link_param": o.link_param, "created_terms_at": datetime.utcnow().isoformat(),
     }
     a = App(user_id=u.id, offer_id=oid, subid="pending-" + uuid.uuid4().hex,
@@ -446,6 +464,8 @@ def app_view(s_apps: App, o: Offer | None, events: list[DealEvent], bk: Bank | N
         ],
         "can_upload": can_upload,
         "can_submit": a.status in (PROOF, HOLD) and complete and not already_submitted,
+        "can_report": a.status in (NEW, PROOF, HOLD) and not already_submitted,
+        "report_text": str(ver.get("manual_report_text") or ""),
         "submitted": bool(submitted_at),
         "more_info_text": ver.get("more_info_text") if ver.get("more_info_requested_at") else None,
     }

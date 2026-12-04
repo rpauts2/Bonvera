@@ -155,6 +155,9 @@ export default function AppDetail() {
   const [progress, setProgress] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [reportText, setReportText] = useState("");
+  const [reporting, setReporting] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
   const [messages, setMessages] = useState<DealMessage[]>([]);
   const [messageText, setMessageText] = useState("");
   const [sendingMessage, setSendingMessage] = useState(false);
@@ -315,6 +318,27 @@ export default function AppDetail() {
       void reload();
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function sendTextReport() {
+    if (!app || reportText.trim().length < 10 || reporting) return;
+    const confirmed = await showConfirm("Отправить текстовый отчёт без документов? Он поступит администратору на ручную проверку. Это не означает автоматическое подтверждение или начисление.");
+    if (!confirmed) return;
+    setReporting(true);
+    setReportError(null);
+    haptic("medium");
+    try {
+      const updated = await api.post<MyApp>(`/apps/${app.id}/report`, { report: reportText.trim() });
+      setData(updated);
+      setReportText("");
+      hapticNotify("success");
+      showAlert("Текстовый отчёт отправлен. Администратор проверит его вручную; награда не начисляется автоматически.");
+    } catch (e) {
+      hapticNotify("error");
+      setReportError(e instanceof Error ? e.message : "Не удалось отправить отчёт.");
+    } finally {
+      setReporting(false);
     }
   }
 
@@ -588,6 +612,32 @@ export default function AppDetail() {
                 </div>
               </section>
             </>
+          )}
+
+          {app.report_text && (
+            <section className="px-5 pt-4">
+              <div className="card-glass space-y-2 p-4">
+                <div className="text-xs font-extrabold text-electric">Твой текстовый отчёт</div>
+                <p className="whitespace-pre-wrap break-words text-xs leading-relaxed text-indigo-100/80">{app.report_text}</p>
+              </div>
+            </section>
+          )}
+
+          {app.can_report && (
+            <section className="px-5 pt-4">
+              <div className="card-glass space-y-3 p-5">
+                <div className="flex items-center gap-2 text-sm font-extrabold text-white">
+                  <Icon name="support" className="h-4 w-4 text-electric" /> Нет документов? Отправь отчёт текстом
+                </div>
+                <p className="text-xs leading-relaxed text-indigo-200/65">Опиши, что именно выполнил, когда и какой результат получил. Документы не обязательны для отправки отчёта, но администратор может запросить дополнительные сведения. Проверка ручная — автоматического начисления нет.</p>
+                <textarea value={reportText} onChange={(e) => setReportText(e.target.value)} rows={4} maxLength={2000} placeholder="Например: зарегистрировался по персональной ссылке, выполнил условие оффера …" className="w-full resize-y rounded-xl border border-royal/25 bg-navy-950/70 p-3 text-sm text-white placeholder:text-indigo-300/35 focus:border-electric focus:outline-none" />
+                <div className="flex items-center justify-between text-[10px] text-indigo-300/40"><span>От 10 до 2000 символов</span><span>{reportText.trim().length}/2000</span></div>
+                {reportError && <p role="alert" className="rounded-xl border border-rose-alert/30 bg-rose-alert/10 p-3 text-xs text-rose-alert">{reportError}</p>}
+                <button className="btn-primary w-full" disabled={reporting || reportText.trim().length < 10} onClick={() => void sendTextReport()}>
+                  <Icon name="arrow-up" className="h-4 w-4" /> {reporting ? "Отправляю…" : "Отправить отчёт без документов"}
+                </button>
+              </div>
+            </section>
           )}
 
           {app.can_submit && !app.submitted && (

@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 import asyncio
 import csv
 import io
+import html
 from aiogram import Router, F, Bot
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
@@ -147,6 +148,15 @@ async def q(c: CallbackQuery, bot: Bot):
             latest = files[-1] if files else {"file_id": a.proof, "kind": "photo"}
             if isinstance(latest, str): latest = {"file_id": latest, "kind": "photo"}
             network_approved = bool((a.verification or {}).get("network_approved"))
+            manual_report = (a.verification or {}).get("manual_report_text")
+            if manual_report and not files:
+                report_keyboard = ik([("🔎 Детали сделки", f"adm:deal:{a.id}")],
+                                     [("✅ Начислить сейчас", f"adm:confirm:{a.id}"), ("⏳ В холд", f"adm:hold:{a.id}")],
+                                     [("❌ Отказ с причиной", f"adm:no:{a.id}")])
+                await bot.send_message(c.from_user.id,
+                    f"📝 <b>Текстовый отчёт без документов</b>\n#{a.id} · {html.escape(o.name if o else 'Оффер')} · user {a.user_id}\n\n{html.escape(str(manual_report))}",
+                    reply_markup=report_keyboard)
+                continue
             if not files and not a.proof and network_approved:
                 keyboard = ik([("🔎 Детали сделки", f"adm:deal:{a.id}")],
                               [("✅ Начислить сейчас", f"adm:confirm:{a.id}")],

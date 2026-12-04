@@ -201,12 +201,34 @@ def test_take_age_gate(loop, client, offers):
     assert status == 400 and body["err"]["code"] == "age_mismatch"
 
 
-def test_take_bank_taken(loop, client, offers):
+def test_same_bank_different_offer_is_allowed_but_same_offer_respects_cap(loop, client, offers):
     token = accepted_user(loop, client, 920009)
     status, _ = take(loop, client, token, oid(loop, "tst_card_a"))
     assert status == 201
     status, body = take(loop, client, token, oid(loop, "tst_card_b"))
-    assert status == 409 and body["err"]["code"] == "bank_taken"
+    assert status == 201  # no global bank-level lock
+    status, body = take(loop, client, token, oid(loop, "tst_card_a"))
+    assert status == 409 and body["err"]["code"] == "offer_limit"
+
+
+def test_offer_repeat_limit_can_be_configured(loop, client, offers):
+    async def set_limit():
+        async with Session() as s:
+            offer = (await s.execute(select(Offer).where(Offer.code == "tst_card_a"))).scalar_one()
+            offer.max_per_user = 2
+            await s.commit()
+    loop.run_until_complete(set_limit())
+    token = accepted_user(loop, client, 920091)
+    assert take(loop, client, token, oid(loop, "tst_card_a"))[0] == 201
+    assert take(loop, client, token, oid(loop, "tst_card_a"))[0] == 201
+    status, body = take(loop, client, token, oid(loop, "tst_card_a"))
+    assert status == 409 and body["err"]["code"] == "offer_limit"
+    async def restore_limit():
+        async with Session() as s:
+            offer = (await s.execute(select(Offer).where(Offer.code == "tst_card_a"))).scalar_one()
+            offer.max_per_user = 1
+            await s.commit()
+    loop.run_until_complete(restore_limit())
 
 
 def test_take_max_active(loop, client, offers):
@@ -317,6 +339,41 @@ def test_proof_submit_and_repeat(loop, client, offers):
     status, body = post_json(loop, client, f"/api/v1/apps/{aid}/submit", token)
     # Idempotent contract: repeating the submit returns success, not an error.
     assert status == 200 and body["data"]["submitted"] is True
+
+
+def test_one_referral_link_supports_multiple_distinct_invitees(loop, client, offers):
+    inviter_id = 920093
+    token = accepted_user(loop, client, inviter_id)
+    async def add_invitees():
+        async with Session() as s:
+            for uid in (920094, 920095, 920096):
+                if await s.get(User, uid) is None:
+                    s.add(User(id=uid, username=f"friend{uid}", name="Friend", referrer_id=inviter_id))
+            await s.commit()
+    loop.run_until_complete(add_invitees())
+    status, body = get_json(loop, client, "/api/v1/friends", token)
+    assert status == 200
+    assert body["data"]["invited"] == 3
+    assert body["data"]["ref_link"].endswith(f"start=ref_{inviter_id}")
+
+
+def test_text_only_report_without_documents(loop, client, offers):
+    token = accepted_user(loop, client, 920092)
+    status, body = take(loop, client, token, oid(loop, "tst_card_a"))
+    assert status == 201
+    aid = body["data"]["app_id"]
+    status, body = post_json(loop, client, f"/api/v1/apps/{aid}/report", token, {
+        "report": "Зарегистрировался по персональной ссылке и выполнил условие оффера вчера."
+    })
+    assert status == 200
+    assert body["data"]["submitted"] is True
+    assert body["data"]["report_text"].startswith("Зарегистрировался")
+    assert body["data"]["status"] == "proof"
+    assert body["data"]["proofs"] == []
+    status, body = post_json(loop, client, f"/api/v1/apps/{aid}/report", token, {
+        "report": "Зарегистрировался по персональной ссылке и выполнил условие оффера вчера."
+    })
+    assert status == 200  # idempotent retry
 
 
 def test_submit_incomplete_checklist(loop, client, offers):

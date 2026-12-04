@@ -64,6 +64,7 @@ export interface OfferDetail extends OfferCard {
   allowed: string[];
   slots_left_today: number | null;
   already_taken: boolean;
+  max_per_user: number; // 0 = unlimited
 }
 
 export type AppStatus = "new" | "proof" | "hold" | "confirmed" | "paid" | "rejected" | "expired";
@@ -113,6 +114,8 @@ export interface MyApp {
   events: DealEvent[];
   can_upload: boolean;
   can_submit: boolean;
+  can_report: boolean;
+  report_text: string;
   submitted: boolean;
   more_info_text: string | null;
 }

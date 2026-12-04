@@ -1871,10 +1871,10 @@ async def admin_payout_action(request):
                 return err("bad_reason", "Для отказа укажи причину длиной до 1500 символов.")
             from bot.finance_rules import review_required_refund_allowed
             if not review_required_refund_allowed(old, body.get("confirm_not_sent") is True):
-                return err("manual_transfer_check_required", "Запрос заморожен после отзыва лида. Перед возвратом проверь банковскую выписку и явно подтверди, что перевод не выполнялся.", 409)
+                return err("manual_transfer_check_required", "Запрос уже находится в обработке или заморожен после отзыва лида. Перед возвратом проверь банковскую выписку и явно подтверди, что перевод не выполнялся.", 409)
             if old not in ("pending", "processing", "review_required"):
                 return err("invalid_status", "Этот запрос уже закрыт; повторный возврат запрещён.", 409)
-            if old == "review_required":
+            if old in ("processing", "review_required"):
                 reason = "Проверено администратором: банковский перевод не выполнялся. " + reason
             payout.status, payout.admin_note, payout.updated_at, payout.processed_by = "rejected", reason, datetime.utcnow(), request["uid"]
             refund_ref = f"withdraw-refund:{payout.id}"

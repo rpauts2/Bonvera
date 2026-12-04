@@ -2,6 +2,8 @@ from aiohttp import web
 from datetime import datetime, timedelta
 import hmac
 import logging
+import hashlib
+from sqlalchemy.exc import IntegrityError
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from sqlalchemy import select
 from bot.config import cfg
@@ -101,7 +103,27 @@ def make_web(bot):
                 val = q.get(key)
                 if val:
                     safe_q[key] = str(val)[:64]
-            s.add(PbLog(subid=sid, status=st, payout=payout, raw=str(safe_q))); await s.commit()
+            network_ref = str(q.get("lead_id") or q.get("order_id") or q.get("click_id") or "")[:64]
+            currency_key = (q.get("currency") or "RUB").strip().upper()[:8]
+            # A single app subid is one conversion identity. Include the provider
+            # lead/order ID when supplied and the status/payout so a later rejection
+            # or payout correction remains a distinct event. No subid and no provider
+            # ID means there is no safe stable key: keep the callback for manual review.
+            event_key = None
+            duplicate_event = False
+            if sid or network_ref:
+                fingerprint = "|".join((sid, network_ref, st, str(payout), currency_key))
+                event_key = hashlib.sha256(fingerprint.encode("utf-8")).hexdigest()
+                duplicate_event = (await s.execute(select(PbLog.id).where(PbLog.event_key == event_key))).scalar_one_or_none() is not None
+            if not duplicate_event:
+                s.add(PbLog(subid=sid, event_key=event_key, status=st, payout=payout, raw=str(safe_q)))
+                try:
+                    await s.commit()
+                except IntegrityError:
+                    # Two identical callbacks can race between the lookup and insert.
+                    # The unique index is the final idempotency guard.
+                    await s.rollback()
+                    duplicate_event = True
             if not aid:
                 await _alert_unattributed(bot, "нет subid", sid, st, payout, safe_q)
                 return web.json_response({"ok": False, "err": "subid"})
@@ -109,6 +131,8 @@ def make_web(bot):
             if not a:
                 await _alert_unattributed(bot, "заявка не найдена", sid, st, payout, safe_q)
                 return web.json_response({"ok": False, "err": "app"})
+            if duplicate_event:
+                return web.json_response({"ok": True, "app": aid})
             # Percentage CPS rewards are calculated only from a ruble-denominated
             # network payout. Unknown currencies must never be treated as RUB.
             currency = (q.get("currency") or "RUB").strip().upper()

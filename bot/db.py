@@ -138,6 +138,7 @@ class PbLog(Base):
     __tablename__ = "postbacks"
     id: Mapped[int] = mapped_column(primary_key=True)
     subid: Mapped[str] = mapped_column(String(40), index=True)
+    event_key: Mapped[str | None] = mapped_column(String(64), unique=True, index=True, nullable=True)
     status: Mapped[str] = mapped_column(String(20))
     payout: Mapped[int] = mapped_column(Integer, default=0)
     raw: Mapped[str] = mapped_column(Text, default="")

@@ -222,12 +222,16 @@ def test_repeated_postback_is_deterministic_and_keeps_single_deal(loop, client, 
             events = (await s.execute(
                 select(func.count()).select_from(DealEvent).where(DealEvent.app_id == deal["aid"])
             )).scalar()
-            return apps, events
+            logs = (await s.execute(
+                select(func.count()).select_from(PbLog).where(PbLog.subid == deal["sid"])
+            )).scalar()
+            return apps, events, logs
 
-    apps, events = loop.run_until_complete(state())
+    apps, events, logs = loop.run_until_complete(state())
     assert len(apps) == 1  # вторая сделка не создана
     assert apps[0].status == HOLD
     assert events == 1  # повторный постбэк не переобработал сделку
+    assert logs == 1  # одинаковый сетевой callback записан ровно один раз
 
 
 

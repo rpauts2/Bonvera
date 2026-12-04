@@ -19,3 +19,10 @@ Different offers from the same bank are independent. Rejected and expired applic
 ## Text-only completion report
 
 Users can submit a 10–2,000 character report without attaching files, in Mini App or Telegram. The report goes to the manual-review queue and is not an automatic conversion or payment. An administrator may request additional evidence; users can then attach it to the same application. Network postbacks remain the authoritative automated conversion signal.
+
+
+## Outbound offer click tracking
+
+The Mini App records an authenticated click each time an owner of an active application presses **Перейти к оформлению**. Each record stores an internal click ID, application, user, offer and timestamp. The destination still receives the application's existing `subid`, so network postbacks can be reconciled to the application without changing partner URL parameters.
+
+This produces reliable application-level click and conversion counts. It does not claim exact click-to-conversion attribution: that requires the partner/network to accept a dedicated click macro and return the same identifier in its postback. Do not append arbitrary tracking parameters to partner URLs unless the network's integration documentation confirms the supported parameter.

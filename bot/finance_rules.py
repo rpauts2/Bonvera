@@ -11,8 +11,8 @@ def clawback_withdrawal_action(status: str) -> str:
 
 
 def review_required_refund_allowed(status: str, confirm_not_sent: bool = False) -> bool:
-    """A clawback-frozen payout can be refunded only after an explicit bank check."""
-    return status != "review_required" or confirm_not_sent is True
+    """A payout that may already have reached the bank needs explicit reconciliation before refund."""
+    return status not in {"processing", "review_required"} or confirm_not_sent is True
 
 
 from decimal import Decimal, InvalidOperation, ROUND_FLOOR

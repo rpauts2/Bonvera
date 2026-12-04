@@ -328,8 +328,9 @@ def test_alembic_chain_has_one_latest_head():
     from alembic.script import ScriptDirectory
     cfg = Config(str(ROOT / "alembic.ini"))
     scripts = ScriptDirectory.from_config(cfg)
-    assert scripts.get_heads() == ["0010_percentage_rewards"]
+    assert scripts.get_heads() == ["0011_offer_repeat_policy"]
     revisions = {rev.revision: rev.down_revision for rev in scripts.walk_revisions()}
+    assert revisions["0011_offer_repeat_policy"] == "0010_percentage_rewards"
     assert revisions["0010_percentage_rewards"] == "0009_admin_audit_events"
     assert revisions["0009_admin_audit_events"] == "0008_broadcast_campaigns"
     assert revisions["0007_proof_fingerprints"] == "0006_deal_messages"
@@ -417,3 +418,4 @@ def test_catalog_launch_gate_does_not_reenable_admin_disabled_offers():
 
     offer = SimpleNamespace(url="https://partner.example/track", enabled=False, network_status="not_checked")
     assert enforce_catalog_launch_gate(offer, "cards") is False
+

@@ -33,9 +33,12 @@ export interface OfferCard {
   brand: string;
   brand_slug: string;
   emoji: string;
-  category: "cards" | "bk" | "mfo" | "cpl";
+  category: string;
   kind: string;
   reward: number;
+  reward_mode: "fixed" | "percent";
+  user_share_percent: number;
+  reward_label: string;
   condition: string;
   hold_days: number;
   purchase_min: number;
@@ -61,6 +64,7 @@ export interface OfferDetail extends OfferCard {
   allowed: string[];
   slots_left_today: number | null;
   already_taken: boolean;
+  max_per_user: number; // 0 = unlimited
 }
 
 export type AppStatus = "new" | "proof" | "hold" | "confirmed" | "paid" | "rejected" | "expired";
@@ -95,6 +99,9 @@ export interface MyApp {
   status_ru: string;
   reward: number;
   cashback: number;
+  reward_mode: "fixed" | "percent";
+  user_share_percent: number;
+  reward_label: string;
   condition: string;
   created: string;
   hold_until: string | null;
@@ -107,6 +114,8 @@ export interface MyApp {
   events: DealEvent[];
   can_upload: boolean;
   can_submit: boolean;
+  can_report: boolean;
+  report_text: string;
   submitted: boolean;
   more_info_text: string | null;
 }

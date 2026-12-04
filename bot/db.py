@@ -1,7 +1,7 @@
 from datetime import datetime
 import asyncio
 from pathlib import Path
-from sqlalchemy import BigInteger, String, Integer, Boolean, DateTime, ForeignKey, Text, JSON, func, select, inspect, UniqueConstraint
+from sqlalchemy import BigInteger, String, Integer, Boolean, DateTime, ForeignKey, Text, JSON, Numeric, func, select, inspect, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from bot.config import cfg
@@ -14,7 +14,7 @@ class Base(DeclarativeBase): pass
 NEW, PROOF, HOLD, CONFIRMED, PAID, REJECTED, EXPIRED = "new","proof","hold","confirmed","paid","rejected","expired"
 RU = {NEW:"🕐 Оформляешь", PROOF:"📤 На проверке", HOLD:"⏳ Холд", CONFIRMED:"✅ Подтверждено",
       PAID:"💸 Выплачено", REJECTED:"❌ Отклонено", EXPIRED:"⌛️ Истекло"}
-CAT_RU = {"cards":"💳 Карты", "bk":"⚽ Ставки", "mfo":"🏦 Займы", "cpl":"📝 Заявки"}
+CAT_RU = {"cards":"💳 Карты", "bk":"⚽ Ставки", "mfo":"🏦 Займы", "cpl":"📝 Заявки", "deposits":"💰 Вклады", "invest":"📈 Инвестиции", "mortgage":"🏠 Ипотека", "loans":"🏦 Кредиты", "other":"🧩 Прочее", "games":"🎮 Игры", "telecom":"📱 Связь", "rko":"🏢 РКО"}
 
 class User(Base):
     __tablename__ = "users"
@@ -58,6 +58,8 @@ class Offer(Base):
     age_min: Mapped[int] = mapped_column(Integer, default=18)
     age_max: Mapped[int] = mapped_column(Integer, default=120)
     pct: Mapped[int] = mapped_column(Integer, default=35)
+    reward_mode: Mapped[str] = mapped_column(String(16), default="fixed")
+    user_share_percent: Mapped[float] = mapped_column(Numeric(5, 2), default=80)
     kind: Mapped[str] = mapped_column(String(20), default="")      # cpl: заявка | карта
     allowed: Mapped[list] = mapped_column(JSON, default=list)
     forbidden: Mapped[list] = mapped_column(JSON, default=list)
@@ -65,6 +67,7 @@ class Offer(Base):
     enabled: Mapped[bool] = mapped_column(Boolean, default=False)
     approval: Mapped[str] = mapped_column(String(200), default="")
     slots: Mapped[int] = mapped_column(Integer, default=50)
+    max_per_user: Mapped[int] = mapped_column(Integer, default=1)  # 0 = unlimited; per offer, not per bank
     sort: Mapped[int] = mapped_column(Integer, default=100)
     image_path: Mapped[str] = mapped_column(String(255), default="")
     condition_type: Mapped[str] = mapped_column(String(30), default="custom")
@@ -131,10 +134,21 @@ class RefAcc(Base):
     app_id: Mapped[int] = mapped_column(Integer)
     amount: Mapped[int] = mapped_column(Integer)
 
+class OfferClick(Base):
+    __tablename__ = "offer_clicks"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    click_id: Mapped[str] = mapped_column(String(32), unique=True, index=True)
+    app_id: Mapped[int] = mapped_column(ForeignKey("apps.id"), index=True)
+    user_id: Mapped[int] = mapped_column(BigInteger, index=True)
+    offer_id: Mapped[int] = mapped_column(ForeignKey("offers.id"), index=True)
+    created: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
 class PbLog(Base):
     __tablename__ = "postbacks"
     id: Mapped[int] = mapped_column(primary_key=True)
     subid: Mapped[str] = mapped_column(String(40), index=True)
+    event_key: Mapped[str | None] = mapped_column(String(64), unique=True, index=True, nullable=True)
     status: Mapped[str] = mapped_column(String(20))
     payout: Mapped[int] = mapped_column(Integer, default=0)
     raw: Mapped[str] = mapped_column(Text, default="")

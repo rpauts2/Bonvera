@@ -21,6 +21,16 @@ async function renderHome(dashboard) {
   });
 }
 
+test("home category shortcuts open the matching catalog filters", async () => {
+  const html = await renderHome(dashboardStub());
+
+  assert.ok(html.includes('href="/catalog?category=bk"'), "bookmaker shortcut opens bookmaker offers");
+  assert.ok(html.includes('href="/catalog?category=cards"'), "card shortcut opens bank cards");
+  assert.ok(html.includes('href="/catalog?category=loans"'), "loan shortcut opens loans and MFO");
+  assert.ok(html.includes('href="/catalog?category=cpl"'), "CPL shortcut opens CPL offers");
+  assert.ok(html.includes('href="/achievements"'), "bonus shortcut opens achievements");
+});
+
 test("the home screen invites to earn when the balance is below the minimum", async () => {
   const html = await renderHome(dashboardStub());
 
@@ -65,7 +75,7 @@ test("the home screen shows popular offers with an honest badge", async () => {
   assert.ok(html.includes("Популярные предложения"));
   assert.ok(html.includes("Карта Тест"), "доступный оффер показан");
   assert.ok(html.includes("Карта без ссылки"), "оффер без ссылки тоже показан");
-  assert.ok(html.includes("Нет ссылки"), "у оффера без ссылки честный бейдж");
+  assert.ok(html.includes("Ссылка не добавлена"), "у оффера без ссылки честный бейдж");
 });
 
 test("the home screen explains an empty popular list instead of showing a blank block", async () => {

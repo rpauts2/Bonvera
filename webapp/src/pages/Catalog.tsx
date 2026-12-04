@@ -1,18 +1,33 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLoad } from "../lib/useLoad";
+import { useSearchParams } from "react-router-dom";
 import type { OfferCard as OfferCardType } from "../lib/types";
 import { OfferCard } from "../components/OfferCard";
+import { UpcomingBookmakers } from "../components/UpcomingBookmakers";
 import { Icon } from "../components/Icon";
 import { EmptyState, ErrorState, ListSkeleton, PageHeader } from "../components/ui";
 import { haptic } from "../lib/telegram";
 
+const FINANCE_CATEGORIES = [
+  { key: "finance", label: "Все финансы" },
+  { key: "cards", label: "Карты" },
+  { key: "deposits", label: "Вклады" },
+  { key: "invest", label: "Инвестиции" },
+  { key: "mortgage", label: "Ипотека" },
+  { key: "rko", label: "РКО" },
+] as const;
+
+const FINANCE_KEYS = FINANCE_CATEGORIES.map((item) => item.key);
+
 const CATEGORIES = [
   { key: "all", label: "Все" },
-  { key: "cards", label: "Карты" },
+  { key: "finance", label: "Банки и финансы" },
   { key: "bk", label: "Букмекеры" },
-  { key: "mfo", label: "Займы МФО" },
+  { key: "loans", label: "Кредиты и МФО" },
+  { key: "games", label: "Игры" },
+  { key: "telecom", label: "Связь" },
+  { key: "other", label: "Прочее" },
   { key: "cpl", label: "CPL-заявки" },
-  { key: "rko", label: "РКО" },
 ] as const;
 
 const SORTS = [
@@ -22,9 +37,12 @@ const SORTS = [
 ] as const;
 
 export default function Catalog() {
+  const [searchParams] = useSearchParams();
+  const requestedCategory = searchParams.get("category") ?? "all";
+  const initialCategory = [...CATEGORIES, ...FINANCE_CATEGORIES].some((item) => item.key === requestedCategory) ? requestedCategory : "all";
   const [q, setQ] = useState("");
   const [debouncedQ, setDebouncedQ] = useState("");
-  const [category, setCategory] = useState<string>("all");
+  const [category, setCategory] = useState<string>(initialCategory);
   const [sort, setSort] = useState<string>("reward");
   const [availableOnly, setAvailableOnly] = useState(false);
   const [cardType, setCardType] = useState<string>("all");
@@ -33,6 +51,8 @@ export default function Catalog() {
     const t = setTimeout(() => setDebouncedQ(q.trim()), 300);
     return () => clearTimeout(t);
   }, [q]);
+
+  const isFinance = FINANCE_KEYS.includes(category as (typeof FINANCE_KEYS)[number]);
 
   const path = useMemo(() => {
     if (category === "rko") return null;
@@ -52,7 +72,7 @@ export default function Catalog() {
       <PageHeader title="Каталог" subtitle="Выбирай предложение и получай вознаграждение" back="/" />
 
       <section className="px-5 pb-4 pt-1">
-        <div className="relative overflow-hidden rounded-3xl border border-electric/15 bg-gradient-to-br from-[#142544] via-[#101a36] to-[#0a1124] p-4 shadow-card">
+        <div className="relative overflow-hidden catalog-hero rounded-[26px] border p-4 shadow-card">
           <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-electric/10 blur-3xl" />
           <div className="relative flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-electric/20 bg-electric/10 text-electric">
@@ -109,7 +129,7 @@ export default function Catalog() {
                 setCardType("all");
               }}
               className={`shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition-colors ${
-                category === c.key
+                (category === c.key || (c.key === "finance" && isFinance))
                   ? "border-electric/50 bg-electric/15 text-electric shadow-glow-electric"
                   : "border-royal/25 bg-navy-900/70 text-indigo-300/70"
               }`}
@@ -118,6 +138,30 @@ export default function Catalog() {
             </button>
           ))}
         </div>
+
+        {isFinance && (
+          <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1" role="tablist" aria-label="Банковские продукты">
+            {FINANCE_CATEGORIES.map((item) => (
+              <button
+                key={item.key}
+                role="tab"
+                aria-selected={category === item.key}
+                onClick={() => {
+                  haptic("light");
+                  setCategory(item.key);
+                  setCardType("all");
+                }}
+                className={`shrink-0 rounded-xl border px-3.5 py-2 text-[11px] font-bold transition-colors ${
+                  category === item.key
+                    ? "border-electric/45 bg-electric/15 text-electric"
+                    : "border-royal/20 bg-navy-900/50 text-indigo-300/65"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {category === "cards" && (
           <div className="flex gap-2 rounded-2xl border border-royal/20 bg-navy-900/60 p-1" role="tablist" aria-label="Тип карты">
@@ -177,16 +221,16 @@ export default function Catalog() {
 
       {category === "rko" ? (
         <section className="px-5 pt-2" aria-labelledby="rko-title">
-          <div className="relative overflow-hidden rounded-3xl border border-gold/25 bg-gradient-to-br from-[#17172f] via-[#11172d] to-[#101c2c] p-5 shadow-card">
-            <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-gold/10 blur-3xl" />
+          <div className="relative overflow-hidden catalog-rko-hero rounded-[26px] border p-5 shadow-card">
+            <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-violet-400/10 blur-3xl" />
             <div className="relative flex items-start justify-between gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-gold/25 bg-gold/10 text-gold shadow-glow-gold">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-violet-300/20 bg-violet-300/[0.08] text-violet-200">
                 <Icon name="wallet" className="h-6 w-6" />
               </div>
-              <span className="rounded-full border border-gold/25 bg-gold/10 px-3 py-1 text-[11px] font-bold text-gold">Скоро</span>
+              <span className="rounded-full border border-violet-300/20 bg-violet-300/[0.08] px-3 py-1 text-[11px] font-bold text-violet-200">Скоро</span>
             </div>
             <div className="relative mt-5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold/80">Для бизнеса</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-violet-200/80">Для бизнеса</p>
               <h2 id="rko-title" className="mt-2 text-2xl font-extrabold tracking-tight text-white">Расчётный счёт и РКО</h2>
               <p className="mt-2 max-w-sm text-sm leading-relaxed text-indigo-200/75">Подбор предложений для открытия расчётного счёта, регистрации бизнеса и обслуживания ИП и ООО.</p>
             </div>
@@ -208,7 +252,7 @@ export default function Catalog() {
         {data && data.length > 0 && (
           <div className="flex items-center justify-between px-5 pb-3 text-[11px]">
             <span className="text-indigo-300/65">
-              {category === "all" ? "Все предложения" : CATEGORIES.find((item) => item.key === category)?.label}
+              {category === "all" ? "Все предложения" : CATEGORIES.find((item) => item.key === category)?.label ?? FINANCE_CATEGORIES.find((item) => item.key === category)?.label}
             </span>
             <span className="font-semibold text-indigo-100">{data.length} шт.</span>
           </div>
@@ -224,7 +268,7 @@ export default function Catalog() {
         )}
         {data && data.length > 0 && (
           <>
-            <div className="grid grid-cols-2 gap-3 px-5 sm:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3.5 px-5 sm:grid-cols-2">
               {data.map((o) => (
                 <OfferCard key={o.id} offer={o} />
               ))}
@@ -237,6 +281,7 @@ export default function Catalog() {
         )}
       </div>
       )}
+      {(category === "all" || category === "bk") && <UpcomingBookmakers existingSlugs={data?.map((offer) => offer.brand_slug) ?? []} />}
     </div>
   );
 }

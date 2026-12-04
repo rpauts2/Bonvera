@@ -6,10 +6,16 @@ import sys
 sys.path.insert(0, str(ROOT))
 DATA = yaml.safe_load((ROOT / "catalog.yaml").read_text(encoding="utf-8"))["offers"]
 
-def test_exact_user_catalog_counts():
-    assert len(DATA) == 93
-    counts = {cat: sum(x["category"] == cat for x in DATA) for cat in ("cards", "bk", "mfo", "cpl")}
-    assert counts == {"cards": 16, "bk": 6, "mfo": 52, "cpl": 19}
+def test_expanded_catalog_counts_and_categories():
+    assert len(DATA) == 183
+    counts = {cat: sum(x["category"] == cat for x in DATA) for cat in (
+        "cards", "bk", "mfo", "cpl", "deposits", "invest", "mortgage", "loans", "other", "games", "telecom"
+    )}
+    assert counts == {
+        "cards": 16, "bk": 6, "mfo": 52, "cpl": 19,
+        "deposits": 18, "invest": 12, "mortgage": 1, "loans": 1,
+        "other": 22, "games": 26, "telecom": 10,
+    }
 
 def test_offer_codes_are_unique():
     codes = [x["code"] for x in DATA]
@@ -18,6 +24,8 @@ def test_offer_codes_are_unique():
 def test_each_offer_has_unique_asset():
     paths = []
     for offer in DATA:
+        if offer.get("enabled") is False:
+            continue
         base = ROOT / "assets" / "offers" / offer["category"] / offer["code"]
         active = next((base.with_suffix(ext) for ext in (".svg", ".jpg", ".jpeg", ".webp", ".png") if base.with_suffix(ext).is_file()), None)
         assert active is not None, offer["code"]
@@ -32,6 +40,8 @@ def test_all_catalog_offer_images_resolve_to_existing_assets():
     from bot.services import offer_image_url
 
     for item in DATA:
+        if item.get("enabled") is False:
+            continue
         offer = SimpleNamespace(
             image_path=f"assets/offers/{item['category']}/{item['code']}.jpg",
             code=item["code"],
@@ -70,7 +80,7 @@ def test_offer_image_url_prefers_reviewed_svg_and_falls_back_to_jpg(tmp_path, mo
     assert offer_image_url(offer, bank) == "/assets/offers/cards/custom.jpg"
 
 def test_user_reward_and_hold_are_exact_and_nonzero():
-    assert all(x["reward"] > 0 for x in DATA)
+    assert all(x["reward"] > 0 or x.get("enabled") is False for x in DATA)
     assert all(x["hold"] in (14, 30, 45, 60) for x in DATA)
 
 def test_age_ranges_are_exact():
@@ -82,7 +92,7 @@ def test_age_ranges_are_exact():
     assert by_code["davaka"] == (18, 75)
     for code in ("baltbet", "melbet", "mts_dengi", "alfa_bank_apelsinovaya"):
         assert by_code[code] == (18, 120)
-    assert sum(1 for x in DATA if (x["age_min"],x["age_max"]) == (18,120)) == 88
+    assert sum(1 for x in DATA if (x["age_min"],x["age_max"]) == (18,120)) == 178
 
 def test_bk_rewards_separate_from_network_commission_and_promos():
     bks = [x for x in DATA if x["category"] == "bk"]
@@ -184,7 +194,21 @@ def test_legacy_single_proof_does_not_bypass_multi_step_review():
     assert len(labels) == 2
 
 
-def test_evidence_checklists_exist_for_all_93_offers():
+def test_percentage_reward_snapshot_freezes_mode_and_share():
+    from types import SimpleNamespace
+    from bot.services import offer_reward_snapshot
+
+    offer = SimpleNamespace(reward_mode="percent", user_share_percent=72.5)
+    tier = SimpleNamespace(cashback=0)
+    snapshot = offer_reward_snapshot(offer, tier)
+    assert snapshot == {"reward": 0, "reward_mode": "percent", "user_share_percent": 72.5}
+
+    fixed = SimpleNamespace(reward_mode="fixed", user_share_percent=80)
+    fixed_snapshot = offer_reward_snapshot(fixed, SimpleNamespace(cashback=650))
+    assert fixed_snapshot == {"reward": 650, "reward_mode": "fixed", "user_share_percent": 80.0}
+
+
+def test_evidence_checklists_exist_for_all_183_offers():
     from bot.evidence import required_proofs, verification
     for offer in DATA:
         proofs = required_proofs(offer["category"], offer["condition"], offer.get("kind", ""))
@@ -304,10 +328,95 @@ def test_alembic_chain_has_one_latest_head():
     from alembic.script import ScriptDirectory
     cfg = Config(str(ROOT / "alembic.ini"))
     scripts = ScriptDirectory.from_config(cfg)
-    assert scripts.get_heads() == ["0009_admin_audit_events"]
+    assert scripts.get_heads() == ["0013_offer_click_tracking"]
     revisions = {rev.revision: rev.down_revision for rev in scripts.walk_revisions()}
+    assert revisions["0013_offer_click_tracking"] == "0012_postback_event_dedupe"
+    assert revisions["0012_postback_event_dedupe"] == "0011_offer_repeat_policy"
+    assert revisions["0011_offer_repeat_policy"] == "0010_percentage_rewards"
+    assert revisions["0010_percentage_rewards"] == "0009_admin_audit_events"
     assert revisions["0009_admin_audit_events"] == "0008_broadcast_campaigns"
     assert revisions["0007_proof_fingerprints"] == "0006_deal_messages"
     assert revisions["0006_deal_messages"] == "0005_tma_sessions"
     assert revisions["0005_tma_sessions"] == "0004_offer_audit"
     assert revisions["0004_offer_audit"] == "0003_age_withdrawal_audit"
+
+
+def test_new_cpa_drafts_are_disabled_and_keep_the_20_percent_margin():
+    drafts = [item for item in DATA if item.get("enabled") is False]
+    assert len(drafts) == 90
+    assert all(not item["url"] for item in drafts)
+    for item in drafts:
+        payout = int(item.get("network_payout", 0))
+        expected = (int(payout * 0.8) // 10) * 10
+        assert item["reward"] == expected, item["code"]
+
+
+def test_new_offer_categories_have_no_accidental_live_links():
+    categories = {"deposits", "invest", "mortgage", "loans", "other", "games", "telecom"}
+    drafts = [item for item in DATA if item["category"] in categories]
+    assert len(drafts) == 90
+    assert all(item.get("enabled") is False and item.get("url", "") == "" for item in drafts)
+
+
+def test_new_catalog_categories_have_branded_default_artwork():
+    from types import SimpleNamespace
+    from bot.services import offer_image_url
+
+    for category in ("deposits", "invest", "mortgage", "rko", "loans", "other", "games", "telecom"):
+        offer = SimpleNamespace(image_path=f"assets/offers/{category}/missing.jpg", code="missing")
+        bank = SimpleNamespace(category=category, slug="missing")
+        expected = f"/assets/offers/{category}/default.svg"
+        assert offer_image_url(offer, bank) == expected
+        assert (ROOT / expected.lstrip("/")).is_file()
+
+
+def test_percentage_cpa_offers_remain_disabled_until_percentage_rewards_are_supported():
+    percentage_codes = {
+        "loko_savings_plus", "finuslugi_deposit_selection", "npf_soglasie_pds",
+        "vtb_npf_pds", "kaspersky", "movavika", "unisim", "ggsel",
+        "kuva", "gruzovichkof", "rostelecom_games", "esim_world",
+    }
+    by_code = {item["code"]: item for item in DATA}
+    assert percentage_codes.issubset(by_code)
+    for code in percentage_codes:
+        offer = by_code[code]
+        assert offer["reward"] == 0
+        assert offer.get("enabled") is False
+        assert not offer["url"]
+        assert "процентная модель" in offer["note"].lower()
+
+
+def test_cashback_traffic_uses_the_correct_reduced_cpa_tier():
+    by_code = {item["code"]: item for item in DATA}
+    assert by_code["regru"]["network_payout"] == 2000
+    assert by_code["regru"]["reward"] == 1600
+    assert by_code["yandex360"]["network_payout"] == 200
+    assert by_code["yandex360"]["reward"] == 160
+
+
+
+def test_catalog_launch_gate_disables_offers_without_partner_links():
+    from types import SimpleNamespace
+    from bot.seed import enforce_catalog_launch_gate
+
+    offer = SimpleNamespace(url="", enabled=True, network_status="not_checked")
+    assert enforce_catalog_launch_gate(offer, "cards") is False
+    assert offer.enabled is False
+
+
+def test_catalog_launch_gate_requires_bookmaker_approval():
+    from types import SimpleNamespace
+    from bot.seed import enforce_catalog_launch_gate
+
+    pending = SimpleNamespace(url="https://partner.example/track", enabled=True, network_status="needs_approval")
+    approved = SimpleNamespace(url="https://partner.example/track", enabled=True, network_status="approved")
+    assert enforce_catalog_launch_gate(pending, "bk") is False
+    assert enforce_catalog_launch_gate(approved, "bk") is True
+
+
+def test_catalog_launch_gate_does_not_reenable_admin_disabled_offers():
+    from types import SimpleNamespace
+    from bot.seed import enforce_catalog_launch_gate
+
+    offer = SimpleNamespace(url="https://partner.example/track", enabled=False, network_status="not_checked")
+    assert enforce_catalog_launch_gate(offer, "cards") is False

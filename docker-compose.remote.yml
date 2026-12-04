@@ -4,6 +4,8 @@ services:
     env_file:
       - .env
     environment:
+      APP_ENV: production
+      WEBAPP_URL: ${WEBAPP_URL:?Set public HTTPS WEBAPP_URL in .env}
       BOT_TOKEN: ${BOT_TOKEN:?Set BOT_TOKEN in .env}
       ADMINS: ${ADMINS:?Set ADMINS in .env}
       DB_URL: ${DB_URL:?Set DB_URL in .env}

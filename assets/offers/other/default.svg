@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="490" viewBox="0 0 1120 490">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17102a"/><stop offset=".62" stop-color="#6d28d9"/><stop offset="1" stop-color="#050611"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#e9d5ff" stop-opacity=".48"/><stop offset="1" stop-color="#e9d5ff" stop-opacity="0"/></radialGradient>
+ <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#fff" stroke-opacity=".06"/></pattern>
+ <filter id="blur"><feGaussianBlur stdDeviation="30"/></filter>
+</defs>
+<rect width="1120" height="490" fill="url(#bg)"/>
+<rect width="1120" height="490" fill="url(#grid)"/>
+<ellipse cx="850" cy="250" rx="340" ry="260" fill="url(#glow)" filter="url(#blur)"/>
+<path d="M0 355 Q250 275 520 350 T1120 330V490H0Z" fill="#030611" opacity=".48"/>
+<path d="M0 400 Q260 320 520 395 T1120 375" fill="none" stroke="#e9d5ff" stroke-opacity=".28" stroke-width="2"/>
+<g transform="translate(845 245)" fill="none" stroke="#e9d5ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".78">
+ <circle r="150" stroke-opacity=".16" stroke-width="2"/>
+ <circle r="118" stroke-opacity=".3" stroke-width="2"/>
+ <path d="M-70 55L-15 -15L25 20L88 -62" stroke-width="11"/>
+ <path d="M53 -62H88V-27" stroke-width="11"/>
+ <path d="M-118 0H118M0 -118V118" stroke-opacity=".12" stroke-width="2"/>
+</g>
+<text x="74" y="215" font-family="Arial, Helvetica, sans-serif" font-size="66" font-weight="900" letter-spacing="2" fill="#fff">СЕРВИСЫ</text>
+<rect x="76" y="245" width="220" height="5" rx="2.5" fill="#e9d5ff"/>
+<text x="76" y="292" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="5" fill="#fff" opacity=".68">BONVERA • ПРЕДЛОЖЕНИЯ</text>
+<text x="850" y="285" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="118" font-weight="900" fill="#e9d5ff" opacity=".28">✦</text>
+<text x="76" y="430" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="3" fill="#fff" opacity=".42">КАТАЛОГ BONVERA</text>
+</svg>

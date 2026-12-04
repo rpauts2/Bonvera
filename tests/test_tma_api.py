@@ -15,7 +15,7 @@ from aiohttp.test_utils import TestClient, TestServer
 from sqlalchemy import delete, select
 
 from bot.config import cfg
-from bot.db import AdminAuditEvent, App, Bank, BroadcastCampaign, DealEvent, Offer, OfferEvent, PayoutEvent, PayoutReq, Session, Tier, TmaSession, User, WalletEntry, init_db
+from bot.db import AdminAuditEvent, App, Bank, BroadcastCampaign, DealEvent, Offer, OfferEvent, PayoutEvent, PayoutReq, RefAcc, Session, Tier, TmaSession, User, WalletEntry, init_db
 from bot.tma_auth import create_session, session_user_id, token_hash
 from bot.tma_api import api_limiter, auth_limiter, channel_limiter
 from bot.web import make_web
@@ -384,6 +384,18 @@ def test_admin_widget_login_only_allows_configured_admin(loop, client, monkeypat
     assert resp.status == 200, loop.run_until_complete(resp.text())
     result = loop.run_until_complete(resp.json())["data"]
     assert result["token"]
+    draft_offer = loop.run_until_complete(client.post("/api/v1/admin/offers", json={
+        "name":"Тестовый вклад без ссылки", "bank":"Тестовый банк", "code":"admin-test-deposit-draft",
+        "category":"deposits", "url":"", "rate":1000, "user_reward":800, "hold":30,
+        "condition":"Тестовое действие",
+    }, headers={"Authorization": f"Bearer {result['token']}"}))
+    assert draft_offer.status == 201
+    draft_offer_id = loop.run_until_complete(draft_offer.json())["data"]["id"]
+    status, created_offers = get_json(loop, client, "/api/v1/admin/section/offers", result["token"])
+    draft_row = next(row for row in created_offers["data"]["items"] if row["code"] == "admin-test-deposit-draft")
+    assert draft_row["category"] == "deposits"
+    assert draft_row["network_payout"] == 1000 and draft_row["user_reward"] == 800
+    assert draft_row["enabled"] is False
     monkeypatch.setattr(app_cfg, "webapp_url", "https://bonvera.example/app")
     preview = loop.run_until_complete(client.post("/api/v1/admin/broadcasts/preview", json={"text":"Тестовая новость","audience":"accepted"}, headers={"Authorization": f"Bearer {result['token']}"}))
     assert preview.status == 200 and isinstance(loop.run_until_complete(preview.json())["data"]["recipient_count"], int)
@@ -405,7 +417,7 @@ def test_admin_widget_login_only_allows_configured_admin(loop, client, monkeypat
     assert any(row["id"] == 919991 for row in users["data"]["items"])
     status, finance = get_json(loop, client, "/api/v1/admin/section/finance", result["token"])
     assert status == 200 and "wallet_credits" in finance["data"]["items"]
-    for section in ("offers", "applications", "payouts", "broadcasts", "audit"):
+    for section in ("offers", "applications", "payouts", "broadcasts", "audit", "clicks"):
         section_status, section_body = get_json(loop, client, f"/api/v1/admin/section/{section}", result["token"])
         assert section_status == 200 and section_body["data"]["section"] == section
     status, denied = get_json(loop, client, "/api/v1/admin/section/users")
@@ -423,6 +435,12 @@ def test_admin_widget_login_only_allows_configured_admin(loop, client, monkeypat
                 user = User(id=919991, username="admin_test_user", name="Admin test", balance=1000, accepted=True)
                 session.add(user)
                 await session.flush()
+            referrer = await session.get(User, 919992)
+            if referrer is None:
+                referrer = User(id=919992, username="admin_test_referrer", name="Admin test referrer", balance=0, accepted=True)
+                session.add(referrer)
+                await session.flush()
+            user.referrer_id = 919992
             target_user = await session.get(User, 919993)
             if target_user is None:
                 target_user = User(id=919993, username="ban_test_user", name="Ban test", balance=0, accepted=True)
@@ -430,19 +448,27 @@ def test_admin_widget_login_only_allows_configured_admin(loop, client, monkeypat
                 await session.flush()
             payout = PayoutReq(user_id=919991, amount=500, phone="", bank="Test", status="pending")
             payout_reject = PayoutReq(user_id=919991, amount=300, phone="", bank="Test", status="pending")
-            session.add_all([offer, bk_offer, payout, payout_reject]); await session.flush()
+            payout_review = PayoutReq(user_id=919991, amount=200, phone="", bank="Test", status="review_required")
+            payout_processing = PayoutReq(user_id=919991, amount=150, phone="", bank="Test", status="processing")
+            session.add_all([offer, bk_offer, payout, payout_reject, payout_review, payout_processing]); await session.flush()
             tier = Tier(offer_id=offer.id, payout=500, cashback=100)
             now = datetime.utcnow().isoformat()
             confirm_app = App(user_id=919991, offer_id=offer.id, subid="web-admin-confirm", status="proof", verification={"proof_submitted_at":now}, offer_snapshot={"reward":100})
             hold_app = App(user_id=919991, offer_id=offer.id, subid="web-admin-hold", status="proof")
             reject_app = App(user_id=919991, offer_id=offer.id, subid="web-admin-reject", status="proof")
-            session.add_all([tier, confirm_app, hold_app, reject_app]); await session.flush()
+            network_app = App(user_id=919991, offer_id=offer.id, subid="web-admin-network", status="hold",
+                              verification={"network_approved": True},
+                              offer_snapshot={"reward": 100, "hold_days": 14},
+                              hold_until=datetime.utcnow() - timedelta(days=1))
+            pending_reward_app = App(user_id=919991, offer_id=offer.id, subid="web-admin-pending-reward", status="proof",
+                                     offer_snapshot={"reward": 100})
+            session.add_all([tier, confirm_app, hold_app, reject_app, network_app, pending_reward_app]); await session.flush()
             from bot.tma_files import store_proof
             storage, _ctype = store_proof(confirm_app.id, "evidence.png", b"test-evidence-bytes")
             confirm_app.proof_files = [{"proof_index":0,"storage":storage,"name":"evidence.png","label":"Скриншот выполнения","uploaded_at":now}]
             await session.commit()
-            return offer.id, bk_offer.id, payout.id, payout_reject.id, bank.id, bookmaker.id, confirm_app.id, hold_app.id, reject_app.id
-    offer_id, bk_offer_id, payout_id, payout_reject_id, bank_id, bookmaker_id, confirm_app_id, hold_app_id, reject_app_id = loop.run_until_complete(seed_admin_controls())
+            return offer.id, bk_offer.id, payout.id, payout_reject.id, payout_review.id, payout_processing.id, bank.id, bookmaker.id, confirm_app.id, hold_app.id, reject_app.id, network_app.id, pending_reward_app.id
+    offer_id, bk_offer_id, payout_id, payout_reject_id, payout_review_id, payout_processing_id, bank_id, bookmaker_id, confirm_app_id, hold_app_id, reject_app_id, network_app_id, pending_reward_app_id = loop.run_until_complete(seed_admin_controls())
     status, apps_list = get_json(loop, client, "/api/v1/admin/section/applications", result["token"])
     app_row = next(row for row in apps_list["data"]["items"] if row["id"] == confirm_app_id)
     assert app_row["proof_files"][0]["name"] == "evidence.png"
@@ -471,9 +497,56 @@ def test_admin_widget_login_only_allows_configured_admin(loop, client, monkeypat
     assert resp.status == 200 and loop.run_until_complete(resp.json())["data"]["refunded"] == 300
     resp = loop.run_until_complete(client.post(f"/api/v1/admin/payouts/{payout_reject_id}/action", json={"action":"reject","reason":"Повтор"}, headers={"Authorization": f"Bearer {result['token']}"}))
     assert resp.status == 409
+    resp = loop.run_until_complete(client.post(f"/api/v1/admin/payouts/{payout_review_id}/action", json={"action":"reject","reason":"Перевод не проверен"}, headers={"Authorization": f"Bearer {result['token']}"}))
+    assert resp.status == 409 and loop.run_until_complete(resp.json())["err"]["code"] == "manual_transfer_check_required"
+    resp = loop.run_until_complete(client.post(f"/api/v1/admin/payouts/{payout_review_id}/action", json={"action":"reject","reason":"Проверена выписка, перевода не было","confirm_not_sent":True}, headers={"Authorization": f"Bearer {result['token']}"}))
+    assert resp.status == 200 and loop.run_until_complete(resp.json())["data"]["refunded"] == 200
+    resp = loop.run_until_complete(client.post(f"/api/v1/admin/payouts/{payout_processing_id}/action", json={"action":"reject","reason":"Перевод не проверен"}, headers={"Authorization": f"Bearer {result['token']}"}))
+    assert resp.status == 409 and loop.run_until_complete(resp.json())["err"]["code"] == "manual_transfer_check_required"
+    resp = loop.run_until_complete(client.post(f"/api/v1/admin/payouts/{payout_processing_id}/action", json={"action":"reject","reason":"Проверена выписка, перевода не было","confirm_not_sent":True}, headers={"Authorization": f"Bearer {result['token']}"}))
+    assert resp.status == 200 and loop.run_until_complete(resp.json())["data"]["refunded"] == 150
+
+    resp = loop.run_until_complete(client.post(f"/api/v1/admin/applications/{pending_reward_app_id}/action", json={"action":"confirm"}, headers={"Authorization": f"Bearer {result['token']}"}))
+    assert resp.status == 409 and loop.run_until_complete(resp.json())["err"]["code"] == "proofs_incomplete"
+
+    resp = loop.run_until_complete(client.put(f"/api/v1/admin/applications/{pending_reward_app_id}/reward", json={"reward":250,"reason":"Исправлена ставка до начисления"}, headers={"Authorization": f"Bearer {result['token']}"}))
+    assert resp.status == 200
+    assert loop.run_until_complete(resp.json())["data"]["credited"] is False
+    assert loop.run_until_complete(resp.json())["data"]["reward"] == 250
 
     resp = loop.run_until_complete(client.post(f"/api/v1/admin/applications/{confirm_app_id}/action", json={"action":"confirm"}, headers={"Authorization": f"Bearer {result['token']}"}))
     assert resp.status == 200 and loop.run_until_complete(resp.json())["data"]["status"] == "confirmed"
+    status, users_before_reward = get_json(loop, client, "/api/v1/admin/section/users", result["token"])
+    balance_before_reward = next(row for row in users_before_reward["data"]["items"] if row["id"] == 919991)["balance"]
+
+    resp = loop.run_until_complete(client.put(f"/api/v1/admin/applications/{confirm_app_id}/reward", json={"reward":250,"reason":"Корректировка начисленной награды"}, headers={"Authorization": f"Bearer {result['token']}"}))
+    assert resp.status == 200
+    assert loop.run_until_complete(resp.json())["data"]["credited"] is True
+    assert loop.run_until_complete(resp.json())["data"]["delta"] == 150
+    assert loop.run_until_complete(resp.json())["data"]["user_balance"] == balance_before_reward + 150
+    async def referral_balance():
+        async with Session() as session:
+            return (await session.get(User, 919992)).balance
+    assert loop.run_until_complete(referral_balance()) == 117  # 100 ₽ за первую выплату друга + 7 ₽ исходной комиссии + 10 ₽ корректировки
+
+    resp = loop.run_until_complete(client.put(f"/api/v1/admin/applications/{confirm_app_id}/reward", json={"reward":200,"reason":"Снижение после сверки"}, headers={"Authorization": f"Bearer {result['token']}"}))
+    assert resp.status == 200
+    assert loop.run_until_complete(resp.json())["data"]["delta"] == -50
+    assert loop.run_until_complete(resp.json())["data"]["user_balance"] == balance_before_reward + 100
+    assert loop.run_until_complete(referral_balance()) == 114  # комиссия пересчитана; бонус за первую выплату сохранён
+
+    resp = loop.run_until_complete(client.post(f"/api/v1/admin/applications/{network_app_id}/action", json={"action":"confirm"}, headers={"Authorization": f"Bearer {result['token']}"}))
+    assert resp.status == 200 and loop.run_until_complete(resp.json())["data"]["status"] == "confirmed"
+
+    resp = loop.run_until_complete(client.put("/api/v1/admin/users/919991/balance", json={"balance":2222,"reason":"Ручная сверка общего баланса"}, headers={"Authorization": f"Bearer {result['token']}"}))
+    assert resp.status == 200
+    assert loop.run_until_complete(resp.json())["data"]["old_balance"] == balance_before_reward + 200
+    assert loop.run_until_complete(resp.json())["data"]["balance"] == 2222
+    resp = loop.run_until_complete(client.put("/api/v1/admin/users/919991/balance", json={"balance":-10,"reason":"Некорректная сумма"}, headers={"Authorization": f"Bearer {result['token']}"}))
+    assert resp.status == 400 and loop.run_until_complete(resp.json())["err"]["code"] == "bad_balance"
+    status, users_after_adjust = get_json(loop, client, "/api/v1/admin/section/users", result["token"])
+    user_after_adjust = next(row for row in users_after_adjust["data"]["items"] if row["id"] == 919991)
+    assert user_after_adjust["balance"] == 2222
     resp = loop.run_until_complete(client.post(f"/api/v1/admin/applications/{hold_app_id}/action", json={"action":"hold"}, headers={"Authorization": f"Bearer {result['token']}"}))
     assert resp.status == 200 and loop.run_until_complete(resp.json())["data"]["status"] == "hold"
     resp = loop.run_until_complete(client.post(f"/api/v1/admin/applications/{reject_app_id}/action", json={"action":"reject","reason":"Недостаточно подтверждений"}, headers={"Authorization": f"Bearer {result['token']}"}))
@@ -493,15 +566,20 @@ def test_admin_widget_login_only_allows_configured_admin(loop, client, monkeypat
     async def cleanup_admin_controls():
         async with Session() as session:
             await session.execute(delete(BroadcastCampaign).where(BroadcastCampaign.id == campaign_id))
+            await session.execute(delete(Tier).where(Tier.offer_id == draft_offer_id))
+            await session.execute(delete(Offer).where(Offer.id == draft_offer_id))
+            await session.execute(delete(Bank).where(Bank.slug == "admin-test-deposit-draft"))
             await session.execute(delete(AdminAuditEvent).where(AdminAuditEvent.actor_id == 919991))
-            await session.execute(delete(User).where(User.id == 919993))
-            await session.execute(delete(DealEvent).where(DealEvent.app_id.in_([confirm_app_id, hold_app_id, reject_app_id])))
-            await session.execute(delete(WalletEntry).where(WalletEntry.ref == f"app:{confirm_app_id}"))
-            await session.execute(delete(App).where(App.id.in_([confirm_app_id, hold_app_id, reject_app_id])))
+            await session.execute(delete(RefAcc).where(RefAcc.app_id.in_([confirm_app_id, network_app_id])))
+            await session.execute(delete(WalletEntry).where(WalletEntry.user_id == 919992))
+            await session.execute(delete(User).where(User.id.in_([919992, 919993])))
+            await session.execute(delete(DealEvent).where(DealEvent.app_id.in_([confirm_app_id, hold_app_id, reject_app_id, network_app_id, pending_reward_app_id])))
+            await session.execute(delete(WalletEntry).where(WalletEntry.user_id == 919991))
+            await session.execute(delete(App).where(App.id.in_([confirm_app_id, hold_app_id, reject_app_id, network_app_id, pending_reward_app_id])))
             await session.execute(delete(Tier).where(Tier.offer_id == offer_id))
-            await session.execute(delete(PayoutEvent).where(PayoutEvent.payout_id.in_([payout_id, payout_reject_id])))
-            await session.execute(delete(WalletEntry).where(WalletEntry.ref == f"withdraw-refund:{payout_reject_id}"))
-            await session.execute(delete(PayoutReq).where(PayoutReq.id.in_([payout_id, payout_reject_id])))
+            await session.execute(delete(PayoutEvent).where(PayoutEvent.payout_id.in_([payout_id, payout_reject_id, payout_review_id, payout_processing_id])))
+            await session.execute(delete(WalletEntry).where(WalletEntry.ref.in_([f"withdraw-refund:{payout_reject_id}", f"withdraw-refund:{payout_review_id}", f"withdraw-refund:{payout_processing_id}"])))
+            await session.execute(delete(PayoutReq).where(PayoutReq.id.in_([payout_id, payout_reject_id, payout_review_id, payout_processing_id])))
             await session.execute(delete(OfferEvent).where(OfferEvent.offer_id.in_([offer_id, bk_offer_id])))
             await session.execute(delete(Offer).where(Offer.id.in_([offer_id, bk_offer_id])))
             await session.execute(delete(Bank).where(Bank.id.in_([bank_id, bookmaker_id])))
@@ -509,3 +587,25 @@ def test_admin_widget_login_only_allows_configured_admin(loop, client, monkeypat
             await session.execute(delete(User).where(User.id == 919991))
             await session.commit()
     loop.run_until_complete(cleanup_admin_controls())
+
+
+
+def test_admin_offer_import_supports_new_categories_and_uses_80_percent_user_reward():
+    from bot.tma_api import _offer_import_row
+
+    categories = ("deposits", "invest", "mortgage", "rko", "loans", "other", "games", "telecom")
+    for category in categories:
+        data, error = _offer_import_row({
+            "code": f"test_{category}", "name": f"Тест {category}", "bank": "Тест",
+            "category": category, "url": "", "rate": "1500",
+        }, 1)
+        assert error == ""
+        assert data["category"] == category
+        assert data["user_reward"] == 1200
+
+    data, error = _offer_import_row({
+        "code": "test_custom_reward", "name": "Тест с ручной наградой", "bank": "Тест",
+        "category": "deposits", "url": "", "rate": "1500", "user_reward": "1110",
+    }, 1)
+    assert error == ""
+    assert data["user_reward"] == 1110

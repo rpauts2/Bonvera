@@ -44,9 +44,9 @@ export default function Support() {
       {error && <ErrorState message={error} onRetry={() => void reload()} />}
       {!meta && !error && <ListSkeleton rows={2} />}
 
-      <section className="space-y-2 px-5">
+      <section className="space-y-2 px-5 pb-2">
         {FAQ.map((f, i) => (
-          <div key={i} className="card-glass overflow-hidden">
+          <div key={i} className={`support-faq-card overflow-hidden ${open === i ? "support-faq-card-open" : ""}`}>
             <button
               className="flex w-full items-center justify-between gap-3 p-4 text-left"
               onClick={() => {
@@ -55,14 +55,14 @@ export default function Support() {
               }}
               aria-expanded={open === i}
             >
-              <span className="text-sm font-bold">{f.q}</span>
+              <span className="flex min-w-0 flex-1 items-center gap-3 text-sm font-bold"><span className="support-faq-index">{String(i + 1).padStart(2, "0")}</span><span>{f.q}</span></span>
               <Icon
                 name="chevron-right"
                 className={`h-4 w-4 shrink-0 text-indigo-300/70 transition-transform ${open === i ? "rotate-90" : ""}`}
               />
             </button>
             {open === i && (
-              <p className="px-4 pb-4 text-xs leading-relaxed text-indigo-200/65">{f.a}</p>
+              <p className="support-faq-answer px-4 pb-4 pl-[58px] text-xs leading-relaxed text-indigo-200/70">{f.a}</p>
             )}
           </div>
         ))}
@@ -73,7 +73,7 @@ export default function Support() {
           <SectionTitle>Связаться с нами</SectionTitle>
           <section className="px-5 pb-8">
             {contactUrl ? (
-              <button className="btn-primary w-full" onClick={() => openExternal(contactUrl)}>
+              <button className="support-contact-button w-full" onClick={() => openExternal(contactUrl)}>
                 <Icon name="support" className="h-4 w-4" /> Написать в поддержку
               </button>
             ) : (

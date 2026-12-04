@@ -1643,3 +1643,1623 @@ offers:
   url: ''
   note: Займ оформлять не требуется. Перед отправкой пользователь должен понимать
     передачу данных партнёрам и возможные звонки/SMS.
+- category: deposits
+  slug: roketbank_deposit
+  name: "Рокетбанк — вклад"
+  title: "Рокетбанк — вклад"
+  code: roketbank_deposit
+  emoji: 🏦
+  reward: 1360
+  network_payout: 1700
+  hold: 30
+  condition: "Открыть вклад и выполнить расходные операции по карте минимум на 500 ₽ в течение 30 дней."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #697. Партнёрское предложение CPA. Для паблишера Dzen: https://dzen.ru/vechnovpoiske. Фактическая ссылка ещё не добавлена. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: deposits
+  slug: renessans_life_deposit
+  name: "Ренессанс Жизнь — Процент плюс"
+  title: "Ренессанс Жизнь — Процент плюс"
+  code: renessans_life_deposit
+  emoji: 🏦
+  reward: 1300
+  network_payout: 1630
+  hold: 30
+  condition: "Полностью заполнить заявку на договор долгосрочных сбережений."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #465. До подтверждения сети заявка не считается выполненной. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: deposits
+  slug: kamkom_deposit
+  name: "Камком — вклад"
+  title: "Камком — вклад"
+  code: kamkom_deposit
+  emoji: 🏦
+  reward: 1270
+  network_payout: 1590
+  hold: 30
+  condition: "Открыть вклад по условиям партнёрской программы."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #475. Партнёрское предложение CPA. Для паблишера Dzen: https://dzen.ru/vechnovpoiske. Фактическая ссылка ещё не добавлена. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: deposits
+  slug: domrf_nadezhny_start
+  name: "Банк ДОМ.РФ — Надёжный старт"
+  title: "Банк ДОМ.РФ — Надёжный старт"
+  code: domrf_nadezhny_start
+  emoji: 🏦
+  reward: 320
+  network_payout: 400
+  hold: 30
+  condition: "Открыть и пополнить вклад: 10 000–49 999 ₽; повышенный уровень выплаты сети — при сумме 50 000–100 000 ₽."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2498. Вознаграждение Bonvera рассчитано по минимальному уровню; для верхнего уровня нужна отдельная настройка выбора ступени. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: deposits
+  slug: loko_finuslugi_promo
+  name: "Локо-Банк — Финуслуги Промо"
+  title: "Локо-Банк — Финуслуги Промо"
+  code: loko_finuslugi_promo
+  emoji: 🏦
+  reward: 320
+  network_payout: 400
+  hold: 30
+  condition: "Открыть и пополнить вклад на сумму от 10 000 ₽; точные ступени сверить перед активацией."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2482. В каталоге сети указан максимум 1 500 ₽; вознаграждение Bonvera рассчитано по нижней ступени. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: deposits
+  slug: bspb_vygodny_start
+  name: "БСПБ — Выгодный старт"
+  title: "БСПБ — Выгодный старт"
+  code: bspb_vygodny_start
+  emoji: 🏦
+  reward: 1120
+  network_payout: 1400
+  hold: 30
+  condition: "Открыть вклад."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1594. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: deposits
+  slug: ozon_deposit
+  name: "Ozon Банк — вклад"
+  title: "Ozon Банк — вклад"
+  code: ozon_deposit
+  emoji: 🏦
+  reward: 1040
+  network_payout: 1300
+  hold: 30
+  condition: "Открыть вклад новым клиентом. Есть географические исключения."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1590. Нельзя использовать тизеры, push и видео. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: deposits
+  slug: strong_rate_deposit
+  name: "Сильная ставка — вклад + сертификат"
+  title: "Сильная ставка — вклад + сертификат"
+  code: strong_rate_deposit
+  emoji: 🏦
+  reward: 800
+  network_payout: 1000
+  hold: 30
+  condition: "Новый клиент открывает вклад с суммой от 300 000 ₽."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1887. Дубликат #1884 не добавляется. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: deposits
+  slug: mts_savings_account
+  name: "МТС Банк — накопительный счёт"
+  title: "МТС Банк — накопительный счёт"
+  code: mts_savings_account
+  emoji: 🏦
+  reward: 200
+  network_payout: 250
+  hold: 30
+  condition: "Открыть накопительный счёт и пополнить минимум на 500 ₽."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1570. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: deposits
+  slug: gazprom_savings
+  name: "Газпромбанк — ГПБ-счёт"
+  title: "Газпромбанк — ГПБ-счёт"
+  code: gazprom_savings
+  emoji: 🏦
+  reward: 2390
+  network_payout: 2990
+  hold: 30
+  condition: "Новый клиент без продуктов Газпромбанка за последние 180 дней открывает накопительный счёт/вклад и одним пополнением вносит от 50 000 ₽."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #473. Из дополнительного файла; более высокий порог выплаты, чем у обычных накопительных счетов. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: deposits
+  slug: mts_deposit
+  name: "МТС — вклад"
+  title: "МТС — вклад"
+  code: mts_deposit
+  emoji: 🏦
+  reward: 1640
+  network_payout: 2050
+  hold: 30
+  condition: "Открыть вклад."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #472. Партнёрское предложение CPA. Для паблишера Dzen: https://dzen.ru/vechnovpoiske. Фактическая ссылка ещё не добавлена. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: deposits
+  slug: yandex_bank_savings
+  name: "Яндекс Банк — вклады и сейвы"
+  title: "Яндекс Банк — вклады и сейвы"
+  code: yandex_bank_savings
+  emoji: 🏦
+  reward: 1520
+  network_payout: 1900
+  hold: 30
+  condition: "Открыть вклад или накопительный счёт и пополнить минимум на 1 000 ₽."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2734. Нельзя использовать баннеры. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: deposits
+  slug: bspb_savings
+  name: "БСПБ — накопительный счёт"
+  title: "БСПБ — накопительный счёт"
+  code: bspb_savings
+  emoji: 🏦
+  reward: 1360
+  network_payout: 1700
+  hold: 30
+  condition: "Открыть накопительный счёт."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1593. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: deposits
+  slug: finuslugi_finpodushka
+  name: "Финуслуги — Финподушка"
+  title: "Финуслуги — Финподушка"
+  code: finuslugi_finpodushka
+  emoji: 🏦
+  reward: 1360
+  network_payout: 1700
+  hold: 30
+  condition: "Новый пользователь открывает Финподушку с промокодом FINPOD2026, пополняет минимум на 10 000 ₽ и не выводит деньги до конца следующего месяца."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #796. Условие удержания средств обязательно. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: deposits
+  slug: roketbank_savings
+  name: "Рокетбанк — накопительный счёт"
+  title: "Рокетбанк — накопительный счёт"
+  code: roketbank_savings
+  emoji: 🏦
+  reward: 1360
+  network_payout: 1700
+  hold: 30
+  condition: "Открыть и пополнить накопительный счёт, выполнить транзакции по карте."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #698. Точный минимум операций уточнить у менеджера. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: deposits
+  slug: vtb_deposit
+  name: "ВТБ — вклад в рублях"
+  title: "ВТБ — вклад в рублях"
+  code: vtb_deposit
+  emoji: 🏦
+  reward: 2560
+  network_payout: 3200
+  hold: 30
+  condition: "Открытие и пополнение вклада. Точная сумма пополнения в доступном описании не указана."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #765. Обработка до 90 дней; требуется уточнить минимальную сумму до публикации. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: invest
+  slug: bks_invest
+  name: "БКС — инвестиции"
+  title: "БКС — инвестиции"
+  code: bks_invest
+  emoji: 🏦
+  reward: 4560
+  network_payout: 5700
+  hold: 30
+  condition: "Новый клиент открывает брокерский счёт и пополняет его минимум на 1 000 ₽. Уровень выплаты зависит от активов: от 500 000 ₽ — следующий тариф, от 1 млн ₽ — максимальный."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1705. Вознаграждение Bonvera указано по нижней ступени; верхняя выплата сети — 11 400 ₽ и требует отдельного tier-selection. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: invest
+  slug: invoicecafe_invest
+  name: "INVOICECAFE — инвестиции в бизнес-займы"
+  title: "INVOICECAFE — инвестиции в бизнес-займы"
+  code: invoicecafe_invest
+  emoji: 🏦
+  reward: 5760
+  network_payout: 7200
+  hold: 30
+  condition: "Пополнить кошелёк и инвестировать в бизнес-займ минимум на 100 000 ₽."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #926. Повышенный уровень выплаты при инвестиции от 300 000 ₽. Инвестиции связаны с риском потери средств. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: invest
+  slug: alfa_invest
+  name: "Альфа-Банк — Альфа-Инвестиции"
+  title: "Альфа-Банк — Альфа-Инвестиции"
+  code: alfa_invest
+  emoji: 🏦
+  reward: 1680
+  network_payout: 2100
+  hold: 30
+  condition: "Открыть первый брокерский счёт и совершить покупки минимум на 1 000 ₽ в течение 30 дней. РФ, 18+."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2583. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: invest
+  slug: creditclub_savings
+  name: "Credit.Club — сбережения"
+  title: "Credit.Club — сбережения"
+  code: creditclub_savings
+  emoji: 🏦
+  reward: 1600
+  network_payout: 2000
+  hold: 30
+  condition: "Разместить сбережения в сервисе."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1692. Перед запуском уточнить срок размещения и условия досрочного вывода. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: invest
+  slug: tbank_invest
+  name: "Т-Банк — Т-Инвестиции"
+  title: "Т-Банк — Т-Инвестиции"
+  code: tbank_invest
+  emoji: 🏦
+  reward: 1520
+  network_payout: 1900
+  hold: 30
+  condition: "Утилизация от 10 000 ₽; точное значение целевого действия требует уточнения."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2429. Не активировать до письменного уточнения механики у менеджера. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: invest
+  slug: renessans_invest
+  name: "Ренессанс Жизнь — инвестиции"
+  title: "Ренессанс Жизнь — инвестиции"
+  code: renessans_invest
+  emoji: 🏦
+  reward: 1440
+  network_payout: 1800
+  hold: 30
+  condition: "Оставить заявку на программу инвестиционного страхования жизни."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #445. Это страховой продукт, а не банковский вклад; раскрывать условия и риски. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: invest
+  slug: finuslugi_pif
+  name: "Финуслуги — ПИФ"
+  title: "Финуслуги — ПИФ"
+  code: finuslugi_pif
+  emoji: 🏦
+  reward: 1280
+  network_payout: 1600
+  hold: 30
+  condition: "Оформить покупку ПИФ; минимальная сумма операции — 501 000 ₽."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2519. Высокий порог входа. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: invest
+  slug: sovcom_bonds
+  name: "Совкомбанк — облигации"
+  title: "Совкомбанк — облигации"
+  code: sovcom_bonds
+  emoji: 🏦
+  reward: 320
+  network_payout: 400
+  hold: 30
+  condition: "Купить облигации на сумму от 10 000 ₽; повышенный уровень выплаты при сумме от 30 000 ₽."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2503. Выбрано вместо дубля Финуслуги #2493. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: invest
+  slug: sbernpf_pds
+  name: "СберНПФ — ПДС + сертификат"
+  title: "СберНПФ — ПДС + сертификат"
+  code: sbernpf_pds
+  emoji: 🏦
+  reward: 520
+  network_payout: 650
+  hold: 30
+  condition: "Открыть договор ПДС и внести первый платёж на счёт."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1870. Условия сертификата уточнить перед размещением. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: invest
+  slug: finuslugi_finpodushka_invest
+  name: "Финуслуги — Финподушка (пополнение)"
+  title: "Финуслуги — Финподушка (пополнение)"
+  code: finuslugi_finpodushka_invest
+  emoji: 🏦
+  reward: 320
+  network_payout: 400
+  hold: 30
+  condition: "Пополнить счёт минимум на 10 000 ₽."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2526. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: mortgage
+  slug: alfa_mortgage
+  name: "Альфа-Банк — ипотека"
+  title: "Альфа-Банк — ипотека"
+  code: alfa_mortgage
+  emoji: 🏦
+  reward: 10960
+  network_payout: 13700
+  hold: 30
+  condition: "Получить ипотечный кредит от 600 000 ₽. Вознаграждение сети растёт с суммой кредита."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #568. Вознаграждение Bonvera рассчитано по минимальной ступени; максимальная выплата сети — 31 140 ₽. Повторные выдачи исключены. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: loans
+  slug: sovcom_auto_loan
+  name: "Совкомбанк — кредит под залог авто"
+  title: "Совкомбанк — кредит под залог авто"
+  code: sovcom_auto_loan
+  emoji: 🏦
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Оформление кредита, в том числе под залог автомобиля."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1709. В исходной подборке указан в ипотеке, но описание относится к кредиту. Выплата не указана — ждёт уточнения. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: other
+  slug: migron_legal
+  name: "Migron — юридические услуги"
+  title: "Migron — юридические услуги"
+  code: migron_legal
+  emoji: 🏦
+  reward: 7680
+  network_payout: 9600
+  hold: 30
+  condition: "Оплатить заказ юридических услуг для нерезидента."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2174. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: other
+  slug: mts_convergent
+  name: "МТС — конвергентные тарифы"
+  title: "МТС — конвергентные тарифы"
+  code: mts_convergent
+  emoji: 🏦
+  reward: 1920
+  network_payout: 2400
+  hold: 30
+  condition: "Новый абонент подключает конвергентный тариф."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1923. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: other
+  slug: regru
+  name: "REG.RU — сервисы"
+  title: "REG.RU — сервисы"
+  code: regru
+  emoji: 🏦
+  reward: 1600
+  network_payout: 2000
+  hold: 30
+  condition: "Оплатить продукт «Сайт PRO»."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2705. Альтернативное действие — аренда сервера от 3 000 ₽ с выплатой сети 1 250 ₽. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: other
+  slug: priem_food
+  name: "ПриЕм — готовая еда"
+  title: "ПриЕм — готовая еда"
+  code: priem_food
+  emoji: 🏦
+  reward: 200
+  network_payout: 250
+  hold: 30
+  condition: "Оплатить заказ. Для нового клиента ставка выше, для повторного — ниже."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2681. Вознаграждение Bonvera рассчитано по повторному заказу; новый клиент — до 800 ₽. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: other
+  slug: letbefit
+  name: "Letbefit — программа питания"
+  title: "Letbefit — программа питания"
+  code: letbefit
+  emoji: 🏦
+  reward: 320
+  network_payout: 400
+  hold: 30
+  condition: "Оплатить программу питания."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2665. Повторный клиент; новый клиент — до 800 ₽. Нельзя SMS/email. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: other
+  slug: expobank_currency
+  name: "Экспобанк — обмен валюты"
+  title: "Экспобанк — обмен валюты"
+  code: expobank_currency
+  emoji: 🏦
+  reward: 600
+  network_payout: 760
+  hold: 30
+  condition: "Подать принятую заявку на обмен валюты."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #564. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: other
+  slug: citydrive
+  name: "Ситидрайв"
+  title: "Ситидрайв"
+  code: citydrive
+  emoji: 🏦
+  reward: 360
+  network_payout: 450
+  hold: 30
+  condition: "Новый клиент оформляет и оплачивает заказ."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2081. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: other
+  slug: twinby
+  name: "Twinby — подписка"
+  title: "Twinby — подписка"
+  code: twinby
+  emoji: 🏦
+  reward: 360
+  network_payout: 450
+  hold: 30
+  condition: "Новый пользователь оформляет подписку."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2079. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: other
+  slug: yandex360
+  name: "Яндекс 360 — годовая подписка"
+  title: "Яндекс 360 — годовая подписка"
+  code: yandex360
+  emoji: 🏦
+  reward: 160
+  network_payout: 200
+  hold: 30
+  condition: "Новый пользователь оплачивает годовую подписку; для cashback/скидочного трафика применяется пониженная ставка."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2694. Для Bonvera используется сниженная выплата сети 200 ₽. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: other
+  slug: kinopoisk
+  name: "Кинопоиск — пробный период"
+  title: "Кинопоиск — пробный период"
+  code: kinopoisk
+  emoji: 🏦
+  reward: 320
+  network_payout: 400
+  hold: 30
+  condition: "Новый подписчик активирует бесплатный пробный период."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1996. Для повторного пользователя выплата сети ниже. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: other
+  slug: alter
+  name: "Alter — диагностика"
+  title: "Alter — диагностика"
+  code: alter
+  emoji: 🏦
+  reward: 160
+  network_payout: 200
+  hold: 30
+  condition: "Пройти диагностическую сессию."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2656. Отдельная программа курса имеет другую ставку. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: other
+  slug: profi_ru
+  name: "Профи.ру"
+  title: "Профи.ру"
+  code: profi_ru
+  emoji: 🏦
+  reward: 160
+  network_payout: 200
+  hold: 30
+  condition: "Завершить подтверждённый заказ."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2604. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: other
+  slug: fivepost
+  name: "5Post"
+  title: "5Post"
+  code: fivepost
+  emoji: 🏦
+  reward: 120
+  network_payout: 150
+  hold: 30
+  condition: "Оформить заказ с доставкой через 5Post."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2833. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: other
+  slug: paket
+  name: "Пакет — подписка"
+  title: "Пакет — подписка"
+  code: paket
+  emoji: 🏦
+  reward: 120
+  network_payout: 150
+  hold: 30
+  condition: "Оформить подписку с промокодом."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2829. Нельзя SMS/email. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: other
+  slug: autoteka
+  name: "Автотека — отчёт"
+  title: "Автотека — отчёт"
+  code: autoteka
+  emoji: 🏦
+  reward: 40
+  network_payout: 50
+  hold: 30
+  condition: "Купить отчёт на 5 или 10 проверок."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2341. Нельзя Директ/SMS/email. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: other
+  slug: sf_education
+  name: "СФ Образование"
+  title: "СФ Образование"
+  code: sf_education
+  emoji: 🏦
+  reward: 30
+  network_payout: 40
+  hold: 30
+  condition: "Подтвердить заявку или регистрацию на вебинар."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2054. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: malinovka
+  name: "Малиновка"
+  title: "Малиновка"
+  code: malinovka
+  emoji: 🏦
+  reward: 640
+  network_payout: 800
+  hold: 30
+  condition: "Стать активным игроком."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2742. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: mir_korabley
+  name: "Мир Кораблей"
+  title: "Мир Кораблей"
+  code: mir_korabley
+  emoji: 🏦
+  reward: 160
+  network_payout: 200
+  hold: 30
+  condition: "Регистрация с последующей активацией игрока."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2778. Максимум сети 350 ₽; требуется доступ/согласование рекламодателя. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: lineage2_essence
+  name: "Lineage 2 Essence"
+  title: "Lineage 2 Essence"
+  code: lineage2_essence
+  emoji: 🏦
+  reward: 280
+  network_payout: 350
+  hold: 30
+  condition: "Выполнить эффективную регистрацию."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2743. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: war_thunder
+  name: "War Thunder"
+  title: "War Thunder"
+  code: war_thunder
+  emoji: 🏦
+  reward: 80
+  network_payout: 100
+  hold: 30
+  condition: "Регистрация; повышенная ставка за активного игрока."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2781. Требуется доступ рекламодателя; максимум сети 250 ₽. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: berserk_heroes
+  name: "Берсерк: Герои Онлайн"
+  title: "Берсерк: Герои Онлайн"
+  code: berserk_heroes
+  emoji: 🏦
+  reward: 200
+  network_payout: 250
+  hold: 30
+  condition: "Войти в игру после регистрации."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2746. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: blade_soul_neo
+  name: "Blade and Soul NEO"
+  title: "Blade and Soul NEO"
+  code: blade_soul_neo
+  emoji: 🏦
+  reward: 200
+  network_payout: 250
+  hold: 30
+  condition: "Войти в игру после регистрации."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2745. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: aion_classic
+  name: "Aion Classic"
+  title: "Aion Classic"
+  code: aion_classic
+  emoji: 🏦
+  reward: 200
+  network_payout: 250
+  hold: 30
+  condition: "Выполнить эффективную регистрацию."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2744. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: crossout
+  name: "Crossout"
+  title: "Crossout"
+  code: crossout
+  emoji: 🏦
+  reward: 30
+  network_payout: 40
+  hold: 30
+  condition: "Регистрация; повышенная ставка за активного игрока."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2782. Требуется доступ рекламодателя; максимум сети 200 ₽. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: allods_online
+  name: "Аллоды Онлайн"
+  title: "Аллоды Онлайн"
+  code: allods_online
+  emoji: 🏦
+  reward: 30
+  network_payout: 44
+  hold: 30
+  condition: "Выполнить вход; активный игрок оплачивается выше."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2769. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: world_of_tanks
+  name: "Мир Танков"
+  title: "Мир Танков"
+  code: world_of_tanks
+  emoji: 🏦
+  reward: 80
+  network_payout: 100
+  hold: 30
+  condition: "Стать активным игроком."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2779. Требуется доступ рекламодателя; максимальная ставка сети — 150 ₽. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: stalzone
+  name: "STALZONE"
+  title: "STALZONE"
+  code: stalzone
+  emoji: 🏦
+  reward: 80
+  network_payout: 100
+  hold: 30
+  condition: "Стать активным игроком из RU; для BY/KZ ставка ниже."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2775. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: ligmar
+  name: "Ligmar Online"
+  title: "Ligmar Online"
+  code: ligmar
+  emoji: 🏦
+  reward: 120
+  network_payout: 150
+  hold: 30
+  condition: "Стать активным игроком в CIS/RU."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2750. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: lineage2
+  name: "Lineage 2"
+  title: "Lineage 2"
+  code: lineage2
+  emoji: 🏦
+  reward: 120
+  network_payout: 150
+  hold: 30
+  condition: "Выполнить эффективную регистрацию."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2748. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: archeage
+  name: "ArcheAge"
+  title: "ArcheAge"
+  code: archeage
+  emoji: 🏦
+  reward: 20
+  network_payout: 32
+  hold: 30
+  condition: "Выполнить первый вход; активный игрок оплачивается выше."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2777. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: lostark
+  name: "Lost Ark"
+  title: "Lost Ark"
+  code: lostark
+  emoji: 🏦
+  reward: 30
+  network_payout: 38
+  hold: 30
+  condition: "Выполнить первый вход; активный игрок оплачивается выше."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2774. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: perfect_world
+  name: "Perfect World"
+  title: "Perfect World"
+  code: perfect_world
+  emoji: 🏦
+  reward: 20
+  network_payout: 32
+  hold: 30
+  condition: "Выполнить первый вход; активный игрок оплачивается выше."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2773. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: throne_liberty
+  name: "Throne and Liberty"
+  title: "Throne and Liberty"
+  code: throne_liberty
+  emoji: 🏦
+  reward: 40
+  network_payout: 50
+  hold: 30
+  condition: "Выполнить первый вход; активный игрок оплачивается выше."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2762. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: ragnarok_prime
+  name: "Ragnarok Online Prime"
+  title: "Ragnarok Online Prime"
+  code: ragnarok_prime
+  emoji: 🏦
+  reward: 80
+  network_payout: 100
+  hold: 30
+  condition: "Выполнить эффективную регистрацию."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2752. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: point_blank
+  name: "Point Blank"
+  title: "Point Blank"
+  code: point_blank
+  emoji: 🏦
+  reward: 80
+  network_payout: 100
+  hold: 30
+  condition: "Выполнить эффективную регистрацию."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2751. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: evolve_rp
+  name: "Evolve RP"
+  title: "Evolve RP"
+  code: evolve_rp
+  emoji: 🏦
+  reward: 80
+  network_payout: 100
+  hold: 30
+  condition: "Войти в игру после регистрации."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2749. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: nextrp
+  name: "NEXTRP"
+  title: "NEXTRP"
+  code: nextrp
+  emoji: 🏦
+  reward: 80
+  network_payout: 100
+  hold: 30
+  condition: "Выполнить эффективную регистрацию."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2741. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: enlisted
+  name: "Enlisted"
+  title: "Enlisted"
+  code: enlisted
+  emoji: 🏦
+  reward: 40
+  network_payout: 50
+  hold: 30
+  condition: "Выполнить эффективную регистрацию."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2783. Требуется соглашение на доступ. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: dark_source_2
+  name: "Тёмный Исток 2"
+  title: "Тёмный Исток 2"
+  code: dark_source_2
+  emoji: 🏦
+  reward: 30
+  network_payout: 38
+  hold: 30
+  condition: "Выполнить эффективную регистрацию в RU/CIS."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2772. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: demon_seal
+  name: "Печать Демонов"
+  title: "Печать Демонов"
+  code: demon_seal
+  emoji: 🏦
+  reward: 30
+  network_payout: 38
+  hold: 30
+  condition: "Выполнить эффективную регистрацию в RU/CIS."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2771. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: games
+  slug: goddess_gacha
+  name: "Гача Богинь"
+  title: "Гача Богинь"
+  code: goddess_gacha
+  emoji: 🏦
+  reward: 30
+  network_payout: 40
+  hold: 30
+  condition: "Установить игру; ставка зависит от географии."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2770. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: telecom
+  slug: beeline_business
+  name: "Билайн Бизнес"
+  title: "Билайн Бизнес"
+  code: beeline_business
+  emoji: 🏦
+  reward: 480
+  network_payout: 600
+  hold: 30
+  condition: "Подключить корпоративного клиента, не пользовавшегося услугами 12+ месяцев; для самозанятых ставка ниже."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2128. Максимум сети 3 200 ₽; расчёт по нижней ставке 600 ₽. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: telecom
+  slug: alfa_mobile_sim_card
+  name: "Альфа-Мобайл — SIM + карта"
+  title: "Альфа-Мобайл — SIM + карта"
+  code: alfa_mobile_sim_card
+  emoji: 🏦
+  reward: 960
+  network_payout: 1200
+  hold: 30
+  condition: "Активировать SIM-карту и дебетовую карту; карта без SIM оплачивается по сниженной ставке."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2568. Максимум сети 1 500 ₽; расчёт по нижней ступени. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: telecom
+  slug: embedded_esim
+  name: "Встроенная SIM — перенос номера"
+  title: "Встроенная SIM — перенос номера"
+  code: embedded_esim
+  emoji: 🏦
+  reward: 480
+  network_payout: 600
+  hold: 30
+  condition: "Перенести номер МТС с сохранением номера или активировать платный номер."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1905. Максимум сети 1 500 ₽; расчёт по нижней ступени. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: telecom
+  slug: alfa_mobile
+  name: "Альфа-Мобайл"
+  title: "Альфа-Мобайл"
+  code: alfa_mobile
+  emoji: 🏦
+  reward: 760
+  network_payout: 950
+  hold: 30
+  condition: "Активировать SIM и дебетовую карту; карта без SIM оплачивается по сниженной ставке."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1865. Максимум сети 1 200 ₽; расчёт по нижней ступени. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: telecom
+  slug: t_mobile_port
+  name: "Т-Мобайл — перенос номера"
+  title: "Т-Мобайл — перенос номера"
+  code: t_mobile_port
+  emoji: 🏦
+  reward: 880
+  network_payout: 1100
+  hold: 30
+  condition: "Перенести номер к оператору."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2578. Выбрано вместо дубля #2189. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: telecom
+  slug: t_mobile_first_payment
+  name: "Т-Мобайл — первый платёж"
+  title: "Т-Мобайл — первый платёж"
+  code: t_mobile_first_payment
+  emoji: 🏦
+  reward: 160
+  network_payout: 200
+  hold: 30
+  condition: "Первое списание от 300 ₽; повторное списание во втором месяце оплачивается отдельно."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2579. Максимум сети 450 ₽; расчёт по нижней ступени. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: telecom
+  slug: sbermobile
+  name: "СберМобайл"
+  title: "СберМобайл"
+  code: sbermobile
+  emoji: 🏦
+  reward: 200
+  network_payout: 250
+  hold: 30
+  condition: "Подключить SIM и пополнить счёт минимум на 1 ₽."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1938. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: telecom
+  slug: t2_sim
+  name: "T2 — SIM-карта"
+  title: "T2 — SIM-карта"
+  code: t2_sim
+  emoji: 🏦
+  reward: 200
+  network_payout: 250
+  hold: 30
+  condition: "Оформить SIM-карту и выполнить целевое действие."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1231. EPC 1,39 ₽; CR 3,4%; approval 54%. Нельзя баннеры, cashback, SMS/email. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: telecom
+  slug: yandex_alice_app
+  name: "Яндекс — приложение с Алисой AI"
+  title: "Яндекс — приложение с Алисой AI"
+  code: yandex_alice_app
+  emoji: 🏦
+  reward: 80
+  network_payout: 100
+  hold: 30
+  condition: "Установить приложение на телефон/планшет и пользоваться в течение первой недели."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1292. Дневной лимит 100; разрешено видео. Ссылка CPA не добавлена; оффер отключён до проверки."
+- category: deposits
+  slug: loko_savings_plus
+  name: "Локо-Банк — Локо-Счёт Плюс"
+  title: "Локо-Банк — Локо-Счёт Плюс"
+  code: loko_savings_plus
+  emoji: 💰
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Открыть накопительный счёт «Локо-Счёт Плюс». Требуется подтверждение менеджера."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1664. Ставка сети 0,22% от суммы; модель процентного начисления в Bonvera ещё не реализована. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: deposits
+  slug: finuslugi_deposit_selection
+  name: "Финуслуги — подбор вклада"
+  title: "Финуслуги — подбор вклада"
+  code: finuslugi_deposit_selection
+  emoji: 💰
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Оформить индивидуально подобранный вклад; требуется подтверждение менеджера."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2553. Ставка сети до 0,14%; требуется процентная модель начисления и подтверждение менеджера. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: invest
+  slug: npf_soglasie_pds
+  name: "НПФ Согласие — ПДС"
+  title: "НПФ Согласие — ПДС"
+  code: npf_soglasie_pds
+  emoji: 📈
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Заключить договор ПДС и внести первый платёж от 2 000 ₽."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1428. Ставка сети 5,31% от взносов за первый год; требуется процентная модель начисления. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: invest
+  slug: vtb_npf_pds
+  name: "НПФ ВТБ — ПДС"
+  title: "НПФ ВТБ — ПДС"
+  code: vtb_npf_pds
+  emoji: 📈
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Заключить онлайн-договор ПДС и выполнить первый взнос."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #922. Ставка сети 2,76%; требуется процентная модель начисления. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: other
+  slug: kaspersky
+  name: "Kaspersky"
+  title: "Kaspersky"
+  code: kaspersky
+  emoji: 🧩
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Оплатить заказ продукта Kaspersky (B2B или B2C)."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2008. 16% CPS от оплаченного B2B/B2C заказа; процентная модель начисления ещё не реализована. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: other
+  slug: movavika
+  name: "Movavika"
+  title: "Movavika"
+  code: movavika
+  emoji: 🧩
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Оплатить программу/услугу Movavika. Для купонного и скидочного трафика действует сниженная ставка."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1910. 12,32% CPS; для купонного/скидочного трафика 9,86%. Нужна процентная модель начисления. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: other
+  slug: unisim
+  name: "Юнисим — eSIM"
+  title: "Юнисим — eSIM"
+  code: unisim
+  emoji: 🧩
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Совершить первую покупку eSIM."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1926. 8% CPS от первой покупки eSIM; нужна процентная модель начисления. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: other
+  slug: ggsel
+  name: "Ggsel"
+  title: "Ggsel"
+  code: ggsel
+  emoji: 🧩
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Оплатить покупку на Ggsel."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1908. 7,6% CPS; нужна процентная модель начисления. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: other
+  slug: kuva
+  name: "Кува — сертификат отеля"
+  title: "Кува — сертификат отеля"
+  code: kuva
+  emoji: 🧩
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Оплатить сертификат отеля."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2012. 6,02% CPS от оплаченного заказа; нужна процентная модель начисления. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: other
+  slug: gruzovichkof
+  name: "Грузовичкоф"
+  title: "Грузовичкоф"
+  code: gruzovichkof
+  emoji: 🧩
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Оформить и подтвердить заказ перевозки."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2700. 4,8% CPS от подтверждённого заказа; нужна процентная модель начисления. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: games
+  slug: rostelecom_games
+  name: "Ростелеком — игры и валюта"
+  title: "Ростелеком — игры и валюта"
+  code: rostelecom_games
+  emoji: 🎮
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Оплатить покупку игры или игровой валюты Ростелеком."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #2053. 6,15% CPS от покупки игры/игровой валюты; нужна процентная модель начисления. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."
+- category: telecom
+  slug: esim_world
+  name: "eSIM.World"
+  title: "eSIM.World"
+  code: esim_world
+  emoji: 📱
+  reward: 0
+  network_payout: 0
+  hold: 30
+  condition: "Совершать покупки eSIM.World; учёт покупок действует в течение 90 дней."
+  age_min: 18
+  age_max: 120
+  minimum: 0
+  kind: ''
+  source_url: ''
+  url: ''
+  enabled: false
+  note: "CPA ID #1572. 11,43% CPS на покупки в течение 90 дней; нужна процентная модель начисления. Партнёрская ссылка не добавлена. Оффер отключён: процентная модель начисления ещё не поддерживается."

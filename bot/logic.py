@@ -123,14 +123,38 @@ async def confirm(bot, s, a, network_payout=None, actor_id=None, comment=""):
     old_status = a.status
     o = await s.get(Offer, a.offer_id)
     tier = (await s.execute(select(Tier).where(Tier.offer_id == o.id).order_by(Tier.id))).scalars().first()
-    if tier is None or int(tier.cashback or 0) <= 0:
+    if tier is None:
+        raise ValueError(f"Offer {o.code} has no reward tier configured")
+    snapshot = a.offer_snapshot or {}
+    override_reward = int(snapshot.get("reward") or 0)
+    if override_reward > 0:
+        cashback = override_reward
+    elif snapshot.get("reward_mode") == "percent":
+        from bot.finance_rules import percentage_user_reward
+        actual_network_payout = int(network_payout if network_payout is not None else (a.payout or 0))
+        cashback = percentage_user_reward(actual_network_payout, snapshot.get("user_share_percent", 80))
+    else:
+        cashback = int(tier.cashback or 0)
+    if cashback <= 0:
         raise ValueError(f"Offer {o.code} has no positive user reward configured")
-    cashback = int((a.offer_snapshot or {}).get("reward") or tier.cashback)
     if network_payout is not None:
         a.payout = max(0, int(network_payout))
     a.tier_id, a.cashback, a.status = tier.id, cashback, CONFIRMED
     a.reviewed_by, a.reviewed_at = actor_id, datetime.utcnow()
-    u = (await s.execute(select(User).where(User.id == a.user_id).with_for_update())).scalar_one()
+    # Lock the deal owner and potential referrer in stable ID order. Two
+    # reciprocal referrals can be confirmed concurrently; locking owner first
+    # and referrer second would otherwise create a user↔user deadlock.
+    owner_preview = await s.get(User, a.user_id)
+    if owner_preview is None:
+        raise ValueError(f"Application {a.id} has no user")
+    affected_user_ids = {a.user_id}
+    if owner_preview.referrer_id and owner_preview.referrer_id != a.user_id:
+        affected_user_ids.add(owner_preview.referrer_id)
+    locked_users = (await s.execute(
+        select(User).where(User.id.in_(affected_user_ids)).order_by(User.id).with_for_update()
+    )).scalars().all()
+    users_by_id = {row.id: row for row in locked_users}
+    u = users_by_id.get(a.user_id)
     exists = (await s.execute(select(WalletEntry).where(WalletEntry.ref == f"app:{a.id}"))).scalar_one_or_none()
     if exists:
         # A concurrent confirmation already credited this deal: the status read
@@ -143,7 +167,7 @@ async def confirm(bot, s, a, network_payout=None, actor_id=None, comment=""):
     referral_notice = None
 
     if u.referrer_id and u.referrer_id != u.id:
-        ref = (await s.execute(select(User).where(User.id == u.referrer_id).with_for_update())).scalar_one_or_none()
+        ref = users_by_id.get(u.referrer_id)
         if ref and not ref.banned:
             ref_entry = (await s.execute(select(WalletEntry).where(WalletEntry.ref == f"ref:{a.id}"))).scalar_one_or_none()
             if not ref_entry:

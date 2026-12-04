@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 import asyncio
 import csv
 import io
+import html
 from aiogram import Router, F, Bot
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
@@ -37,7 +38,7 @@ EVENT_RU = {
     "network_rejected": "Сеть отклонила/отозвала лид", "network_payout_received": "Получена сумма выплаты сети",
     "confirmed": "Вознаграждение начислено", "expired": "Истёк срок оформления",
     "hold_elapsed": "Срок холда истёк без ответа сети", "rejected": "Сделка отклонена",
-    "admin_comment": "Комментарий администратора", "more_info_requested": "Запрошены дополнительные сведения",
+    "admin_comment": "Комментарий администратора", "more_info_requested": "Запрошены дополнительные сведения", "reward_adjusted": "Изменена сумма вознаграждения",
 }
 PAYOUT_EVENT_RU = {"created":"Создан запрос", "taken":"Взят в обработку", "paid":"Перевод подтверждён",
                    "rejected":"Отклонён с возвратом", "cancelled":"Отменён пользователем", "clawback_cancelled":"Отменён из-за отзыва лида", "review_required":"Требуется сверка после отзыва лида"}
@@ -146,6 +147,24 @@ async def q(c: CallbackQuery, bot: Bot):
             files = list(a.proof_files or [])
             latest = files[-1] if files else {"file_id": a.proof, "kind": "photo"}
             if isinstance(latest, str): latest = {"file_id": latest, "kind": "photo"}
+            network_approved = bool((a.verification or {}).get("network_approved"))
+            manual_report = (a.verification or {}).get("manual_report_text")
+            if manual_report and not files:
+                report_keyboard = ik([("🔎 Детали сделки", f"adm:deal:{a.id}")],
+                                     [("✅ Начислить сейчас", f"adm:confirm:{a.id}"), ("⏳ В холд", f"adm:hold:{a.id}")],
+                                     [("❌ Отказ с причиной", f"adm:no:{a.id}")])
+                await bot.send_message(c.from_user.id,
+                    f"📝 <b>Текстовый отчёт без документов</b>\n#{a.id} · {html.escape(o.name if o else 'Оффер')} · user {a.user_id}\n\n{html.escape(str(manual_report))}",
+                    reply_markup=report_keyboard)
+                continue
+            if not files and not a.proof and network_approved:
+                keyboard = ik([("🔎 Детали сделки", f"adm:deal:{a.id}")],
+                              [("✅ Начислить сейчас", f"adm:confirm:{a.id}")],
+                              [("❌ Отказ с причиной", f"adm:no:{a.id}")])
+                await bot.send_message(c.from_user.id,
+                                       f"#{a.id} · {o.name} · user {a.user_id}\\nСеть подтвердила конверсию, холд завершён. Пользовательские документы не обязательны.",
+                                       reply_markup=keyboard)
+                continue
             keyboard = ik([("🔎 Детали сделки", f"adm:deal:{a.id}"), ("📎 Все доказательства", f"adm:proofs:{a.id}")],
                           [("✅ Начислить сейчас", f"adm:confirm:{a.id}"), ("⏳ В холд", f"adm:hold:{a.id}")],
                           [("❌ Отказ с причиной", f"adm:no:{a.id}")])
@@ -165,13 +184,15 @@ async def manual_confirm(c: CallbackQuery, bot: Bot):
     async with Session() as s:
         a = (await s.execute(select(App).where(App.id == aid).with_for_update())).scalar_one_or_none()
         if not a or a.status not in (PROOF, HOLD): return await c.answer("Заявка уже обработана или ещё не прислано подтверждение", show_alert=True)
-        o = await s.get(Offer, a.offer_id)
-        complete, missing = proofs_complete(a, o)
-        if not complete:
-            return await c.answer("Нельзя начислить: не хватает обязательных доказательств/не отправлен комплект. " + "; ".join(missing[:2]), show_alert=True)
+        network_approved = bool((a.verification or {}).get("network_approved"))
+        if not network_approved:
+            o = await s.get(Offer, a.offer_id)
+            complete, missing = proofs_complete(a, o)
+            if not complete:
+                return await c.answer("Нельзя начислить: не хватает обязательных доказательств/не отправлен комплект. " + "; ".join(missing[:2]), show_alert=True)
         ts = (await s.execute(select(Tier).where(Tier.offer_id == a.offer_id))).scalars().all()
         if not ts: return await c.answer("У оффера не настроена выплата", show_alert=True)
-        credited = await confirm(bot, s, a, None, actor_id=c.from_user.id, comment="Подтверждено администратором вручную")
+        credited = await confirm(bot, s, a, None, actor_id=c.from_user.id, comment="Подтверждено администратором вручную по postback сети без пользовательских доказательств" if network_approved else "Подтверждено администратором вручную")
         if not credited:
             return await c.answer("Сделка уже изменилась или была обработана другим администратором.", show_alert=True)
     if c.message.photo:
@@ -204,9 +225,9 @@ async def to_hold(c: CallbackQuery, bot: Bot):
         if ver.get("proof_submitted_at"):
             ver["proof_reviewed_at"] = ver["proof_submitted_at"]
         a.verification = ver
-        s.add(DealEvent(app_id=a.id, actor_id=c.from_user.id, event="hold_set", from_status=old, to_status=HOLD, comment=f"Ручной холд {days} дней до {a.hold_until:%Y-%m-%d}; ждём решение сети"))
+        s.add(DealEvent(app_id=a.id, actor_id=c.from_user.id, event="hold_set", from_status=old, to_status=HOLD, comment=f"Ручной холд {days} дней до {a.hold_until:%Y-%m-%d}; " + ("сеть уже подтвердила конверсию" if ver.get("network_approved") else "ждём решение сети")))
         await s.commit()
-        await notify(bot, a.user_id, f"⏳ Сделка #{a.id} переведена в холд до {a.hold_until:%d.%m.%Y}. Ожидаем подтверждение партнёрской сети.")
+        await notify(bot, a.user_id, f"⏳ Сделка #{a.id} переведена в холд до {a.hold_until:%d.%m.%Y}. " + ("Партнёрская сеть уже подтвердила конверсию." if (a.verification or {}).get("network_approved") else "Ожидаем подтверждение партнёрской сети."))
     try: await c.message.edit_reply_markup(reply_markup=None)
     except Exception: pass
     await c.answer("В холде ✅")
@@ -255,17 +276,32 @@ async def rej(c: CallbackQuery, state: FSMContext):
 @r.message(A.rej)
 async def rej_do(m: Message, state: FSMContext, bot: Bot):
     if not adm(m.from_user.id): return
-    d = await state.get_data(); await state.clear()
+    d = await state.get_data()
     if d.get("payout_id"):
         pid = int(d["payout_id"])
         async with Session() as s:
             pre = await s.get(PayoutReq, pid)
-            if not pre: return await m.answer("Запрос на вывод не найден.")
+            if not pre:
+                await state.clear()
+                return await m.answer("Запрос на вывод не найден.")
             u = (await s.execute(select(User).where(User.id == pre.user_id).with_for_update())).scalar_one_or_none()
             p = (await s.execute(select(PayoutReq).where(PayoutReq.id == pid).with_for_update())).scalar_one_or_none()
             if not u or not p or p.status not in ("pending", "processing", "review_required"):
+                await state.clear()
                 return await m.answer("Запрос на вывод уже обработан; повторный возврат запрещён.")
-            old = p.status; p.status, p.admin_note, p.updated_at, p.processed_by = "rejected", (m.text or "Причина не указана")[:1500], datetime.utcnow(), m.from_user.id
+            raw_reason = (m.text or "").strip()
+            if p.status in ("processing", "review_required"):
+                prefix = "НЕ ПЕРЕВЕДЕНО:"
+                if not raw_reason.upper().startswith(prefix):
+                    return await m.answer("Возврат заблокирован. Запрос уже в обработке или заморожен. Сначала проверь банковскую выписку. Если перевода точно не было, введи: НЕ ПЕРЕВЕДЕНО: причина. Если перевод был — не возвращай деньги, подтверди фактический перевод.")
+                reason = raw_reason[len(prefix):].strip()
+                if not reason:
+                    return await m.answer("После «НЕ ПЕРЕВЕДЕНО:» укажи причину. Состояние запроса не изменено.")
+            else:
+                reason = raw_reason or "Причина не указана"
+            old = p.status
+            audit_reason = (("Проверено администратором: банковский перевод не выполнялся. " if old in ("processing", "review_required") else "") + reason)[:1500]
+            p.status, p.admin_note, p.updated_at, p.processed_by = "rejected", audit_reason, datetime.utcnow(), m.from_user.id
             ref = f"withdraw-refund:{p.id}"
             exists = (await s.execute(select(WalletEntry).where(WalletEntry.ref == ref))).scalar_one_or_none()
             if not exists:
@@ -273,8 +309,10 @@ async def rej_do(m: Message, state: FSMContext, bot: Bot):
                 s.add(WalletEntry(user_id=u.id, amount=p.amount, kind="withdraw_refund", ref=ref, note="Возврат отклонённой выплаты"))
             s.add(PayoutEvent(payout_id=p.id, actor_id=m.from_user.id, event="rejected", from_status=old, to_status="rejected", comment=p.admin_note))
             await s.commit()
+            await state.clear()
             await notify(bot, u.id, f"❌ Запрос на вывод #{p.id} отклонён.\nПричина: {p.admin_note}\n{p.amount} ₽ возвращены на доступный баланс.")
         return await m.answer(f"Запрос #{pid} отклонён; средства возвращены.")
+    await state.clear()
     async with Session() as s:
         a = (await s.execute(select(App).where(App.id == d["aid"]).with_for_update())).scalar_one_or_none()
         if not a or a.status in (CONFIRMED, PAID, REJECTED, EXPIRED): return await m.answer("Сделка уже закрыта; изменение отменено.")
@@ -295,7 +333,8 @@ async def holds(c: CallbackQuery):
             snap = a.offer_snapshot or {}
             end = a.hold_until.strftime("%d.%m.%Y") if a.hold_until else "срок не задан"
             state = "сеть подтвердила" if (a.verification or {}).get("network_approved") else "ждём сеть/ручную проверку"
-            lines.append(f"#{a.id} · {snap.get('name','оффер')} · {snap.get('reward',0)} ₽ · до {end} · {state}")
+            reward_text = (f"{snap.get('user_share_percent', 80)}% от выплаты сети" if snap.get("reward_mode") == "percent" else f"{snap.get('reward',0)} ₽")
+            lines.append(f"#{a.id} · {snap.get('name','оффер')} · {reward_text} · до {end} · {state}")
             buttons.append([(f"#{a.id} · {snap.get('name','оффер')[:24]}", f"adm:deal:{a.id}")])
     await c.message.answer("⏳ <b>Холды</b>\n" + ("\n".join(lines) if lines else "пусто"))
     if buttons: await c.message.answer("Открой сделку для доказательств и действий:", reply_markup=ik(*buttons))
@@ -336,6 +375,22 @@ async def paid(c: CallbackQuery, bot: Bot):
     if not adm(c.from_user.id): return
     pid = int(c.data.split(":")[2])
     async with Session() as s:
+        preview = await s.get(PayoutReq, pid)
+        if not preview:
+            return await c.answer("Запрос не найден.", show_alert=True)
+        # Lock the friend and referrer in stable ID order before the payout.
+        # The first-payout referral bonus touches both balances in this transaction.
+        friend_preview = await s.get(User, preview.user_id)
+        if friend_preview is None:
+            return await c.answer("Пользователь не найден.", show_alert=True)
+        affected_ids = {preview.user_id}
+        if friend_preview.referrer_id and friend_preview.referrer_id != preview.user_id:
+            affected_ids.add(friend_preview.referrer_id)
+        locked_users = (await s.execute(
+            select(User).where(User.id.in_(affected_ids)).order_by(User.id).with_for_update()
+        )).scalars().all()
+        if not any(row.id == preview.user_id for row in locked_users):
+            return await c.answer("Пользователь не найден.", show_alert=True)
         p = (await s.execute(select(PayoutReq).where(PayoutReq.id == pid).with_for_update())).scalar_one_or_none()
         if not p or p.status not in ("processing", "review_required"):
             return await c.answer("Запрос не находится в обработке или уже закрыт.", show_alert=True)
@@ -364,7 +419,10 @@ async def payout_reject(c: CallbackQuery, state: FSMContext):
         p = await s.get(PayoutReq, pid)
         if not p or p.status not in ("pending", "processing", "review_required"): return await c.answer("Запрос уже обработан", show_alert=True)
     await state.set_state(A.rej); await state.update_data(payout_id=pid)
-    await c.message.answer(f"Укажи причину отклонения запроса на вывод #{pid}. Деньги будут возвращены на доступный баланс.")
+    if p.status in ("processing", "review_required"):
+        await c.message.answer(f"Запрос #{pid} уже в обработке или заморожен после отзыва лида. Перед возвратом ОБЯЗАТЕЛЬНО проверь банковскую выписку. Если перевода точно не было, введи: НЕ ПЕРЕВЕДЕНО: причина. Если перевод был — не отклоняй запрос, нажми «Подтвердить фактический перевод».")
+    else:
+        await c.message.answer(f"Укажи причину отклонения запроса на вывод #{pid}. Деньги будут возвращены на доступный баланс.")
     await c.answer()
 
 @r.callback_query(F.data == "adm:apps")
@@ -392,10 +450,12 @@ async def deal_detail(c: CallbackQuery):
         events = (await s.execute(select(DealEvent).where(DealEvent.app_id==aid).order_by(DealEvent.created))).scalars().all()
         ev = "\n".join(f"{e.created:%d.%m %H:%M} · {EVENT_RU.get(e.event, 'Изменение')}: {e.comment}" for e in events) or "Событий пока нет"
         hold_until_text = a.hold_until.strftime("%d.%m.%Y %H:%M") if a.hold_until else "не установлен"
+        reward_text = (f"{snap.get('user_share_percent', 80)}% от выплаты сети"
+                       if snap.get("reward_mode") == "percent" else f"{snap.get('reward', a.cashback)} ₽")
         txt = (f"🧾 <b>Сделка #{aid}</b>\nПользователь: {u.name or '—'} (@{u.username or '—'}) · <code>{u.id}</code>\n"
                f"Оффер: {snap.get('brand','')} · {snap.get('name','—')} ({snap.get('code','—')})\nУсловие на момент создания: {snap.get('condition','—')}\n"
                f"Особые условия акции на момент создания: {snap.get('promo_notes') or '—'}\nИсточник правил: {snap.get('source_url') or '—'}\n"
-               f"Награда: {snap.get('reward',a.cashback)} ₽ · Холд: {snap.get('hold_days','—')} дн.\nСтатус: <b>{RU.get(a.status,a.status)}</b>\n"
+               f"Награда: {reward_text} · Холд: {snap.get('hold_days','—')} дн.\nСтатус: <b>{RU.get(a.status,a.status)}</b>\n"
                f"Выплата от партнёрской сети: {a.payout} ₽ · Начислено пользователю: {a.cashback} ₽\nХолд до: {hold_until_text} · сеть подтвердила: {'да' if (a.verification or {}).get('network_approved') else 'нет'}\nПричина отказа: {a.reason or '—'}\n"
                f"Файлов подтверждения: {len(a.proof_files or [])}\n\n<b>История:</b>\n{ev}")
         requirements = proof_requirements(a, await s.get(Offer, a.offer_id))

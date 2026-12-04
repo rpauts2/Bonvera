@@ -17,19 +17,19 @@ export default function Wallet() {
       {data && (
         <>
           <section className="px-5">
-            <div className="card-gold relative overflow-hidden p-5">
-              <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-gold/10 blur-2xl" />
+            <div className="wallet-balance-hero relative overflow-hidden p-5">
+              <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full bg-violet-400/10 blur-2xl" />
               <div className="text-xs font-semibold uppercase tracking-wider text-indigo-300/70">
                 Доступно к выводу
               </div>
-              <div className="mt-2 text-4xl font-extrabold text-gold-gradient">
+              <div className="mt-2 text-4xl font-extrabold text-violet-gradient">
                 {rub(data.summary.available)}
               </div>
               <div className="mt-1 text-[12px] text-indigo-300/70">
                 минимальная сумма вывода — {rub(data.summary.min_withdraw)}
               </div>
               {data.summary.available >= data.summary.min_withdraw ? (
-                <Link to="/withdraw" className="btn-gold mt-4 w-full" onClick={() => haptic("medium")}>
+                <Link to="/withdraw" className="btn-violet mt-4 w-full" onClick={() => haptic("medium")}>
                   <Icon name="arrow-up" className="h-4 w-4" /> Вывести по СБП
                 </Link>
               ) : (
@@ -56,9 +56,9 @@ export default function Wallet() {
           <section className="mt-3 grid grid-cols-2 gap-3 px-5">
             <div className="card-glass p-4">
               <div className="flex items-center gap-1.5 text-[12px] text-indigo-300/75">
-                <Icon name="clock" className="h-3.5 w-3.5 text-gold" /> Холд сети
+                <Icon name="clock" className="h-3.5 w-3.5 text-violet-200" /> Холд сети
               </div>
-              <div className="mt-1 text-lg font-extrabold text-gold">{rub(data.summary.hold)}</div>
+              <div className="mt-1 text-lg font-extrabold text-violet-200">{rub(data.summary.hold)}</div>
               <div className="mt-0.5 text-[12px] leading-snug text-indigo-300/40">
                 ожидание подтверждения партнёрской сетью
               </div>
@@ -100,7 +100,7 @@ export default function Wallet() {
               <div className="mt-1 text-[12px] text-indigo-300/75">всего выплачено</div>
             </div>
             <div className="card-glass p-4 text-center">
-              <div className="text-lg font-extrabold text-gold-gradient">
+              <div className="text-lg font-extrabold text-violet-gradient">
                 {rub(data.summary.referral_earned)}
               </div>
               <div className="mt-1 text-[12px] text-indigo-300/75">заработано на друзьях</div>

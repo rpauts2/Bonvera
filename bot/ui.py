@@ -34,7 +34,7 @@ HOW = """📖 <b>Как это работает</b>
 
 <b>1.</b> «Взять в работу» → личная ссылка. Оформляй <b>только по ней</b>.
 <b>2.</b> Выполни условие: получить карту / покупку / депозит.
-<b>3.</b> Загрузи скрин — поможем, если что-то не так.
+<b>3.</b> Прикрепи подтверждение или отправь текстовый отчёт без файлов.
 <b>4.</b> Холд: рекламодатель проверяет. Дата видна в заявке.
 <b>5.</b> Подтверждено → кэшбэк на балансе → вывод от 300 ₽ по СБП.
 
@@ -45,7 +45,7 @@ HOW = """📖 <b>Как это работает</b>
 • покупка = перевод, наличные, связь или ЖКХ
 • вернул товар после покупки
 
-<b>Правило:</b> один банк — одна заявка."""
+<b>Повторное оформление:</b> лимит указан в карточке конкретного предложения. Разные предложения одного банка учитываются отдельно."""
 
 MFO_GATE = """🏦 <b>Займы</b>
 
@@ -76,11 +76,17 @@ def card(o, tiers, bank):
     reward_lines = []
     for x in tiers:
         reward_lines.append(f"• <b>{x.cashback} ₽</b>")
-    reward_text = "\n".join(reward_lines) or "Уточняется у администратора"
+    if (o.reward_mode or "fixed") == "percent":
+        reward_text = f"• <b>{float(o.user_share_percent or 80):g}% от выплаты партнёрской сети</b>"
+    else:
+        reward_text = "\n".join(reward_lines) or "Уточняется у администратора"
     age_text = f"{o.age_min}+" if o.age_max >= 120 else f"{o.age_min}–{o.age_max} лет"
+    repeat_limit = max(0, int(getattr(o, "max_per_user", 1) or 0))
+    repeat_text = "без внутреннего лимита" if repeat_limit == 0 else f"до {repeat_limit} раз(а)"
     s = (f"{bank.emoji} <b>{bank.name} · {o.name}</b>\n{'—'*22}\n"
          f"💵 <b>Твоё вознаграждение:</b>\n{reward_text}\n\n🎯 <b>Целевое действие:</b> {o.condition_text or o.action}\n"
-         f"⏳ <b>Холд:</b> до {o.hold} дней после подтверждения сети\n🔞 <b>Возраст:</b> {age_text}\n")
+         f"⏳ <b>Холд:</b> до {o.hold} дней после подтверждения сети\n🔞 <b>Возраст:</b> {age_text}\n"
+         f"🔁 <b>Повторное оформление:</b> {repeat_text}; правила партнёра также действуют\n")
     if o.verification_steps:
         s += "\n<b>Этапы выполнения:</b>\n" + "\n".join(f"{i+1}. {x}" for i, x in enumerate(o.verification_steps))
     if o.required_proofs:

@@ -1,4 +1,4 @@
-import asyncio, logging
+import asyncio, logging, sys
 from aiogram import Bot, Dispatcher
 from aiogram.fsm.storage.redis import RedisStorage
 from aiogram.client.default import DefaultBotProperties
@@ -10,9 +10,26 @@ from bot.user import r as user_r
 from bot.admin import r as admin_r
 from bot.web import make_web, make_scheduler
 
+
+async def run_migrations():
+    """Apply the Alembic head before ORM startup; never serve an outdated schema."""
+    process = await asyncio.create_subprocess_exec(
+        sys.executable, "-m", "alembic", "upgrade", "head",
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.STDOUT,
+    )
+    output, _ = await process.communicate()
+    if process.returncode:
+        safe_output = output.decode("utf-8", errors="replace").replace(cfg.db, "[DATABASE_URL]")
+        logging.error("database migration failed (exit %s):\\n%s", process.returncode, safe_output[-4000:])
+        raise RuntimeError("Alembic migration failed; application startup aborted")
+    logging.info("database migrations are up to date (Alembic head)")
+
+
 async def main():
     logging.basicConfig(level=logging.INFO)
     validate_runtime_config()
+    await run_migrations()
     await init_db()
     n = await seed(); logging.info(f"каталог: {n} офферов")
     bot = Bot(cfg.token, default=DefaultBotProperties(parse_mode="HTML"))

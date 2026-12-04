@@ -12,6 +12,7 @@ from collections import deque
 from datetime import datetime, timedelta
 from io import BytesIO
 from pathlib import Path
+from uuid import uuid4
 
 from aiohttp import web
 from sqlalchemy import delete, select
@@ -20,7 +21,7 @@ from sqlalchemy.exc import IntegrityError
 from bot import services
 from bot.bonuses import CHANNEL_BONUS, grant_bonus
 from bot.config import cfg
-from bot.db import AdminAuditEvent, App, Bank, BroadcastCampaign, DealEvent, DealMessage, Offer, OfferEvent, PayoutEvent, PayoutReq, PbLog, Session, TmaSession, Tier, User, WalletEntry
+from bot.db import AdminAuditEvent, App, Bank, BroadcastCampaign, DealEvent, DealMessage, Offer, OfferEvent, OfferClick, PayoutEvent, PayoutReq, PbLog, RefAcc, Session, TmaSession, Tier, User, WalletEntry
 from bot.logic import notify, parse_subid, phone_decrypt, phone_encrypt, phone_norm, phash, subid
 from bot.proofs import proof_progress, proofs_complete
 from bot.tma_auth import InitDataError, create_session, session_user_id, token_hash, verify_init_data, verify_telegram_login
@@ -338,7 +339,7 @@ async def offer_detail(request):
 
 TAKE_ERROR_STATUS = {
     "banned": 403, "not_accepted": 403, "no_offer": 404, "no_user": 404,
-    "bank_taken": 409, "max_active": 409, "no_slots": 409, "disabled": 409,
+    "bank_taken": 409, "offer_limit": 409, "max_active": 409, "no_slots": 409, "disabled": 409,
     "category_closed": 409, "bk_not_approved": 409, "no_link": 409,
 }
 
@@ -385,6 +386,44 @@ async def app_detail(request):
         if a is None:
             return err("not_found", "Сделка не найдена.", 404)
         return ok(await services.app_detail(s, a))
+
+
+async def app_partner_click(request):
+    """Record an authenticated user click before opening the partner destination.
+
+    Clicks are attributed to the BONVERA application. Exact network click
+    attribution is only possible when a partner explicitly returns its own
+    click identifier in a postback; this endpoint does not invent that link.
+    """
+    try:
+        aid = int(request.match_info["id"])
+    except (TypeError, ValueError):
+        return err("not_found", "Сделка не найдена.", 404)
+    uid = request["uid"]
+    async with Session() as s:
+        a = (await s.execute(
+            select(App).where(App.id == aid, App.user_id == uid)
+        )).scalar_one_or_none()
+        if a is None:
+            return err("not_found", "Сделка не найдена.", 404)
+        if a.status not in ("new", "proof"):
+            return err("closed", "Переход к партнёру для этой сделки закрыт.", 409)
+        snapshot = a.offer_snapshot or {}
+        offer = await s.get(Offer, a.offer_id)
+        destination = snapshot.get("url") or (offer.url if offer else "")
+        if not destination:
+            return err("no_link", "У предложения пока нет партнёрской ссылки.", 409)
+        from bot.logic import link
+        personal_link = link(
+            destination, a.subid,
+            snapshot.get("link_param") or (offer.link_param if offer else "subid"),
+        )
+        click_id = uuid4().hex
+        s.add(OfferClick(
+            click_id=click_id, app_id=a.id, user_id=uid, offer_id=a.offer_id,
+        ))
+        await s.commit()
+    return ok({"click_id": click_id, "url": personal_link})
 
 
 async def app_proofs_upload(request):
@@ -619,6 +658,54 @@ async def app_submit(request):
                                   f"Пользователь: ID {uid}\nФайлов: {file_count}\nОткрой /admin → сделка #{aid}.")
         return ok(await services.app_detail(s, a))
 
+
+
+async def app_report(request):
+    """Submit a text-only completion report; documents are optional, not fabricated."""
+    try:
+        aid = int(request.match_info["id"])
+        body = await request.json()
+    except Exception:
+        return err("bad_request", "Некорректный запрос.")
+    report = body.get("report") if isinstance(body, dict) else None
+    if not isinstance(report, str):
+        return err("bad_report", "Напиши текстовый отчёт о выполнении условий.")
+    report = report.strip()
+    if not 10 <= len(report) <= 2000:
+        return err("bad_report", "Отчёт должен содержать от 10 до 2000 символов.")
+    uid = request["uid"]
+    async with Session() as s:
+        a = (await s.execute(select(App).where(App.id == aid).with_for_update())).scalar_one_or_none()
+        if a is None or a.user_id != uid:
+            return err("not_found", "Заявка не найдена.", 404)
+        if a.status not in ("new", "proof", "hold"):
+            return err("closed", "Для этой заявки отчёт уже закрыт.", 409)
+        ver = dict(a.verification or {})
+        submitted_at = ver.get("proof_submitted_at")
+        if submitted_at:
+            if ver.get("manual_report") and ver.get("manual_report_text") == report:
+                return ok(await services.app_detail(s, a))
+            return err("already_submitted", "Заявка уже отправлена на проверку. Напиши поддержке, если нужно дополнить отчёт.", 409)
+        old = a.status
+        now = datetime.utcnow().isoformat()
+        ver.update({"manual_report": True, "manual_report_text": report, "manual_report_at": now,
+                    "proof_submitted_at": now})
+        ver.pop("more_info_requested_at", None)
+        ver.pop("more_info_text", None)
+        a.verification = ver
+        if a.status == "new":
+            a.status = "proof"
+        offer = await s.get(Offer, a.offer_id)
+        offer_name = (a.offer_snapshot or {}).get("name") or (offer.name if offer else "Оффер")
+        s.add(DealEvent(app_id=a.id, actor_id=uid, event="manual_report_submitted", from_status=old,
+                        to_status=a.status, comment="Текстовый отчёт без файлов: " + report))
+        await s.commit()
+    bot = request.app.get(BOT_KEY)
+    for admin_id in cfg.admins:
+        await notify(bot, admin_id, f"📝 <b>Текстовый отчёт без документов</b>\nЗаявка #{aid} · {html.escape(offer_name)}\nПользователь: <code>{uid}</code>\n\n{html.escape(report)}")
+    async with Session() as s:
+        a = await s.get(App, aid)
+        return ok(await services.app_detail(s, a))
 
 
 async def deal_messages_list(request):
@@ -880,10 +967,10 @@ async def admin_section(request):
             tier_by_offer = {}
             for tier in tier_rows:
                 tier_by_offer.setdefault(tier.offer_id, tier)
-            data = [{"id": o.id, "name": o.name, "code": o.code, "bank": b.name, "category": b.category, "enabled": o.enabled, "network_status": o.network_status, "url": o.url, "approval": o.approval, "hold": o.hold, "age_min": o.age_min, "age_max": o.age_max, "network_payout": tier_by_offer[o.id].payout if o.id in tier_by_offer else 0, "user_reward": tier_by_offer[o.id].cashback if o.id in tier_by_offer else 0} for o, b in rows]
+            data = [{"id": o.id, "name": o.name, "code": o.code, "bank": b.name, "category": b.category, "enabled": o.enabled, "network_status": o.network_status, "url": o.url, "approval": o.approval, "hold": o.hold, "age_min": o.age_min, "age_max": o.age_max, "max_per_user": max(0, int(o.max_per_user or 0)), "reward_mode": o.reward_mode or "fixed", "user_share_percent": float(o.user_share_percent or 80), "network_payout": tier_by_offer[o.id].payout if o.id in tier_by_offer else 0, "user_reward": tier_by_offer[o.id].cashback if o.id in tier_by_offer else 0} for o, b in rows]
         elif section == "applications":
             rows = (await s.execute(select(App).order_by(App.created.desc()).limit(200))).scalars().all()
-            data = [{"id": a.id, "user_id": a.user_id, "offer": (a.offer_snapshot or {}).get("name", f"Оффер #{a.offer_id}"), "status": a.status, "payout": a.payout, "cashback": a.cashback, "created": a.created.isoformat() if a.created else None, "reason": a.reason, "proof_files": [{"index": i, "name": str(item.get("name") or item.get("label") or f"Доказательство {i+1}"), "label": str(item.get("label") or ""), "uploaded_at": item.get("uploaded_at")} for i, item in enumerate(a.proof_files or []) if isinstance(item, dict)]} for a in rows]
+            data = [{"id": a.id, "user_id": a.user_id, "offer": (a.offer_snapshot or {}).get("name", f"Оффер #{a.offer_id}"), "status": a.status, "payout": a.payout, "reward": services.app_reward_estimate(a), "cashback": a.cashback, "network_approved": bool((a.verification or {}).get("network_approved")), "created": a.created.isoformat() if a.created else None, "reason": a.reason, "report": str((a.verification or {}).get("manual_report_text") or ""), "proof_files": [{"index": i, "name": str(item.get("name") or item.get("label") or f"Доказательство {i+1}"), "label": str(item.get("label") or ""), "uploaded_at": item.get("uploaded_at")} for i, item in enumerate(a.proof_files or []) if isinstance(item, dict)]} for a in rows]
         elif section == "payouts":
             rows = (await s.execute(select(PayoutReq).order_by(PayoutReq.created.desc()).limit(200))).scalars().all()
             data = [{"id": p.id, "user_id": p.user_id, "amount": p.amount, "bank": p.bank, "status": p.status, "admin_note": p.admin_note, "created": p.created.isoformat() if p.created else None, "paid_at": p.paid_at.isoformat() if p.paid_at else None} for p in rows]
@@ -913,6 +1000,61 @@ async def admin_section(request):
             parsed = {p.id: parse_subid(p.subid or "") for p in rows}
             live = {row[0] for row in (await s.execute(select(App.id).where(App.id.in_([aid for aid in parsed.values() if aid] or [0])))).all()}
             data = [{"id": p.id, "subid": p.subid, "status": p.status, "payout": p.payout, "raw": p.raw, "can_bind": not (p.subid or "").strip() and (p.status or "").strip().lower() in PB_OK, "bound_app_id": parsed[p.id] if parsed[p.id] in live else None} for p in rows]
+        elif section == "clicks":
+            # Count raw outbound clicks and distinct applications separately.
+            click_rows = (await s.execute(
+                select(
+                    OfferClick.offer_id,
+                    func.count(OfferClick.id),
+                    func.count(func.distinct(OfferClick.app_id)),
+                ).group_by(OfferClick.offer_id)
+            )).all()
+            click_stats = {
+                int(offer_id): {"clicks": int(clicks), "applications": int(applications)}
+                for offer_id, clicks, applications in click_rows
+            }
+            # A network conversion is counted once per application even when the
+            # network retries callbacks or sends later status corrections.
+            converted_apps = (
+                select(App.offer_id.label("offer_id"), App.id.label("app_id"))
+                .join(OfferClick, OfferClick.app_id == App.id)
+                .join(PbLog, PbLog.subid == App.subid)
+                .where(
+                    PbLog.status.in_(PB_OK),
+                    App.status.in_(("hold", "confirmed", "paid")),
+                )
+                .distinct()
+                .subquery()
+            )
+            conversion_rows = (await s.execute(
+                select(converted_apps.c.offer_id, func.count())
+                .group_by(converted_apps.c.offer_id)
+            )).all()
+            conversions = {int(offer_id): int(count) for offer_id, count in conversion_rows}
+            offer_stmt = (
+                select(Offer, Bank)
+                .join(Bank, Bank.id == Offer.bank_id)
+                .where(Offer.id.in_(list(click_stats)))
+                .order_by(Offer.name)
+            )
+            if query:
+                pattern = f"%{query}%"
+                offer_stmt = offer_stmt.where(or_(Offer.name.ilike(pattern), Bank.name.ilike(pattern)))
+            offer_rows = (await s.execute(offer_stmt)).all()
+            data = []
+            for offer, bank in offer_rows:
+                stats = click_stats.get(offer.id, {"clicks": 0, "applications": 0})
+                converted = conversions.get(offer.id, 0)
+                applications = stats["applications"]
+                data.append({
+                    "offer_id": offer.id,
+                    "offer": offer.name,
+                    "partner": bank.name,
+                    "clicks": stats["clicks"],
+                    "applications_with_click": applications,
+                    "network_conversions": converted,
+                    "conversion_pct": round(converted * 100 / applications, 1) if applications else 0,
+                })
         elif section == "finance":
             credits = int((await s.execute(select(func.coalesce(func.sum(WalletEntry.amount), 0)).where(WalletEntry.amount > 0))).scalar() or 0)
             debits = int((await s.execute(select(func.coalesce(func.sum(-WalletEntry.amount), 0)).where(WalletEntry.amount < 0))).scalar() or 0)
@@ -982,6 +1124,167 @@ async def admin_user_action(request):
     return ok({"id": uid, "banned": banned})
 
 
+async def admin_user_balance_update(request):
+    """Set the user's available balance through an auditable wallet ledger entry."""
+    if request["uid"] not in cfg.admins:
+        return err("forbidden", "Нет доступа.", 403)
+    try:
+        uid = int(request.match_info["id"])
+        body = await request.json()
+    except Exception:
+        return err("bad_request", "Некорректный запрос.")
+    if not isinstance(body, dict) or isinstance(body.get("balance"), bool):
+        return err("bad_json", "Укажи новый доступный баланс и причину изменения.")
+    try:
+        target = int(body.get("balance"))
+    except (TypeError, ValueError):
+        return err("bad_balance", "Баланс должен быть целым числом.")
+    reason = body.get("reason")
+    reason = reason.strip() if isinstance(reason, str) else ""
+    if target < 0 or target > 100_000_000:
+        return err("bad_balance", "Доступный баланс должен быть от 0 до 100 000 000 ₽.")
+    if not 3 <= len(reason) <= 500:
+        return err("bad_reason", "Укажи причину изменения длиной от 3 до 500 символов.")
+    async with Session() as s:
+        user = (await s.execute(select(User).where(User.id == uid).with_for_update())).scalar_one_or_none()
+        if user is None:
+            return err("not_found", "Пользователь не найден.", 404)
+        old_balance = int(user.balance or 0)
+        delta = target - old_balance
+        if delta:
+            user.balance = target
+            s.add(WalletEntry(
+                user_id=uid, amount=delta, kind="admin_adjustment",
+                ref=f"admin-balance:{uid}:{uuid4().hex}",
+                note=f"Ручная корректировка доступного баланса: {reason}"[:1000],
+            ))
+            await _admin_audit(s, request["uid"], "user_balance_adjusted", "user", uid,
+                               f"Баланс {old_balance} → {target} ₽; изменение {delta:+d} ₽. Причина: {reason}")
+        await s.commit()
+    if delta:
+        await notify(request.app[BOT_KEY], uid,
+                     f"ℹ️ Администратор скорректировал доступный баланс: {old_balance} → {target} ₽.")
+    return ok({"id": uid, "old_balance": old_balance, "balance": target, "delta": delta})
+
+
+async def admin_application_reward_update(request):
+    """Change one deal's reward; credited changes are balanced through ledger deltas."""
+    if request["uid"] not in cfg.admins:
+        return err("forbidden", "Нет доступа.", 403)
+    try:
+        app_id = int(request.match_info["id"])
+        body = await request.json()
+    except Exception:
+        return err("bad_request", "Некорректный запрос.")
+    if not isinstance(body, dict) or isinstance(body.get("reward"), bool):
+        return err("bad_json", "Укажи новую сумму вознаграждения и причину.")
+    try:
+        target = int(body.get("reward"))
+    except (TypeError, ValueError):
+        return err("bad_reward", "Вознаграждение должно быть целым числом.")
+    reason = body.get("reason")
+    reason = reason.strip() if isinstance(reason, str) else ""
+    if target < 1 or target > 100_000_000:
+        return err("bad_reward", "Вознаграждение должно быть от 1 до 100 000 000 ₽.")
+    if not 3 <= len(reason) <= 500:
+        return err("bad_reason", "Укажи причину изменения длиной от 3 до 500 символов.")
+    bot = request.app[BOT_KEY]
+    referral_notice = None
+    adjustment_notices = []
+    async with Session() as s:
+        deal = (await s.execute(select(App).where(App.id == app_id).with_for_update())).scalar_one_or_none()
+        if deal is None:
+            return err("not_found", "Заявка не найдена.", 404)
+        if deal.status not in ("new", "proof", "hold", "confirmed", "paid"):
+            return err("invalid_status", "Нельзя менять награду у отклонённой или истёкшей заявки.", 409)
+        snapshot = dict(deal.offer_snapshot or {})
+        credited = deal.status in ("confirmed", "paid")
+        old_reward = int(deal.cashback or 0) if credited else int(snapshot.get("reward") or 0)
+        delta = target - old_reward
+        ref_acc = None
+        if credited:
+            ref_acc = (await s.execute(
+                select(RefAcc).where(RefAcc.app_id == deal.id).with_for_update()
+            )).scalar_one_or_none()
+        # The deal owner and referrer may be different users. Acquire both
+        # balance locks in deterministic ID order to avoid reciprocal-referral
+        # deadlocks during concurrent reward corrections.
+        affected_ids = {deal.user_id}
+        if ref_acc is not None:
+            affected_ids.add(ref_acc.referrer_id)
+        locked_users = (await s.execute(
+            select(User).where(User.id.in_(affected_ids)).order_by(User.id).with_for_update()
+        )).scalars().all()
+        users_by_id = {row.id: row for row in locked_users}
+        user = users_by_id.get(deal.user_id)
+        if user is None:
+            return err("user_not_found", "Пользователь заявки не найден.", 404)
+        if credited:
+            credit = (await s.execute(select(WalletEntry).where(WalletEntry.ref == f"app:{deal.id}").with_for_update())).scalar_one_or_none()
+            if credit is None:
+                return err("ledger_missing", "Не найдена исходная операция начисления. Сначала нужна сверка баланса.", 409)
+            if delta > 0:
+                user.balance += delta
+                s.add(WalletEntry(
+                    user_id=user.id, amount=delta, kind="admin_adjustment",
+                    ref=f"admin-app-reward:{deal.id}:{uuid4().hex}",
+                    note=f"Корректировка награды по заявке #{deal.id}: {reason}"[:1000],
+                ))
+            elif delta < 0:
+                from bot.logic import clawback_credit
+                user, notices = await clawback_credit(
+                    s, user.id, -delta, f"admin-app-reward:{deal.id}:{uuid4().hex}",
+                    "admin_adjustment", f"Уменьшение награды по заявке #{deal.id}: {reason}",
+                    actor_id=request["uid"],
+                )
+                adjustment_notices.extend(notices)
+            deal.cashback = target
+            # Keep an already-issued referral commission aligned with the corrected deal reward.
+            if ref_acc is not None:
+                expected_referral = int(target * cfg.ref_pct / 100)
+                referral_delta = expected_referral - int(ref_acc.amount or 0)
+                if referral_delta:
+                    referrer = (await s.execute(select(User).where(User.id == ref_acc.referrer_id).with_for_update())).scalar_one_or_none()
+                    if referrer is not None:
+                        if referral_delta > 0:
+                            referrer.balance += referral_delta
+                            s.add(WalletEntry(
+                                user_id=referrer.id, amount=referral_delta, kind="admin_adjustment",
+                                ref=f"admin-ref-reward:{deal.id}:{uuid4().hex}",
+                                note=f"Корректировка реферального бонуса по заявке #{deal.id}"[:1000],
+                            ))
+                        elif referral_delta < 0:
+                            from bot.logic import clawback_credit
+                            referrer, notices = await clawback_credit(
+                                s, referrer.id, -referral_delta, f"admin-ref-reward:{deal.id}:{uuid4().hex}",
+                                "admin_adjustment", f"Уменьшение реферального бонуса по заявке #{deal.id}",
+                                actor_id=request["uid"],
+                            )
+                            adjustment_notices.extend(notices)
+                        referral_notice = (referrer.id, referral_delta, int(referrer.balance))
+                ref_acc.amount = expected_referral
+        snapshot["reward"] = target
+        deal.offer_snapshot = snapshot
+        s.add(DealEvent(app_id=deal.id, actor_id=request["uid"], event="reward_adjusted",
+                        from_status=deal.status, to_status=deal.status,
+                        comment=f"Награда {old_reward} → {target} ₽; изменение {delta:+d} ₽; "
+                                f"{'уже начислено, баланс скорректирован' if credited else 'будет начислено при подтверждении'}. Причина: {reason}"))
+        await _admin_audit(s, request["uid"], "application_reward_adjusted", "application", deal.id,
+                           f"Награда {old_reward} → {target} ₽; изменение {delta:+d} ₽; credited={credited}; причина: {reason}")
+        user_balance = int(user.balance or 0)
+        await s.commit()
+    for notice_user_id, notice_text in adjustment_notices:
+        await notify(bot, notice_user_id, notice_text)
+    await notify(bot, deal.user_id,
+                 f"ℹ️ Вознаграждение по заявке #{deal.id} изменено: {old_reward} → {target} ₽."
+                 + (f" Доступный баланс: {user_balance} ₽." if credited else " Новая сумма будет начислена после подтверждения заявки."))
+    if referral_notice:
+        await notify(bot, referral_notice[0],
+                     f"ℹ️ Реферальный бонус по заявке друга скорректирован на {referral_notice[1]:+d} ₽. Баланс: {referral_notice[2]} ₽.")
+    return ok({"id": deal.id, "old_reward": old_reward, "reward": target, "delta": delta,
+               "credited": credited, "user_balance": user_balance})
+
+
 async def admin_proof_file(request):
     if request["uid"] not in cfg.admins:
         return err("forbidden", "Нет доступа.", 403)
@@ -1042,10 +1345,12 @@ async def admin_app_action(request):
         if action == "confirm":
             if old not in ("proof", "hold"):
                 return err("invalid_status", "Подтвердить можно только заявку с отправленными доказательствами или на холде.", 409)
-            offer = await s.get(Offer, deal.offer_id)
-            complete, missing = proofs_complete(deal, offer)
-            if not complete:
-                return err("proofs_incomplete", "Не хватает доказательств: " + "; ".join(missing[:4]), 409)
+            network_approved = bool((deal.verification or {}).get("network_approved"))
+            if not network_approved:
+                offer = await s.get(Offer, deal.offer_id)
+                complete, missing = proofs_complete(deal, offer)
+                if not complete:
+                    return err("proofs_incomplete", "Не хватает доказательств: " + "; ".join(missing[:4]), 409)
             if not (await s.execute(select(Tier.id).where(Tier.offer_id == deal.offer_id))).first():
                 return err("reward_not_configured", "У оффера не настроено вознаграждение.", 409)
             from bot.logic import confirm
@@ -1078,11 +1383,11 @@ async def admin_app_action(request):
                 if verification.get("proof_submitted_at"):
                     verification["proof_reviewed_at"] = verification["proof_submitted_at"]
                 deal.verification = verification
-                comment = f"Ручной холд {days} дней через веб-админку; ожидается решение сети"
+                comment = f"Ручной холд {days} дней через веб-админку; " + ("сеть уже подтвердила конверсию" if verification.get("network_approved") else "ожидается решение сети")
             s.add(DealEvent(app_id=deal.id, actor_id=request["uid"], event="hold_set", from_status=old, to_status=deal.status, comment=comment))
             await _admin_audit(s, request["uid"], "application_hold", "application", deal.id, comment)
             await s.commit()
-            await notify(bot, deal.user_id, f"⏳ Заявка #{deal.id} переведена в холд до {deal.hold_until:%d.%m.%Y}. Ожидаем проверку партнёрской сети.")
+            await notify(bot, deal.user_id, f"⏳ Заявка #{deal.id} переведена в холд до {deal.hold_until:%d.%m.%Y}. " + ("Партнёрская сеть уже подтвердила конверсию." if (deal.verification or {}).get("network_approved") else "Ожидаем проверку партнёрской сети."))
             return ok({"id": app_id, "status": "hold"})
         reason = body.get("reason", "") if isinstance(body, dict) else ""
         reason = reason.strip() if isinstance(reason, str) else ""
@@ -1159,7 +1464,10 @@ async def admin_postback_bind(request):
             deal.hold_alerted_at = None
             s.add(DealEvent(app_id=deal.id, actor_id=request["uid"], event="network_approved_manual", from_status=old, to_status="hold",
                             comment=f"Ручная привязка постбэка #{postback.id}: сеть подтвердила конверсию; холд {days} дней до {deal.hold_until:%Y-%m-%d}"))
-            notice = (deal.user_id, f"✅ Партнёрская сеть подтвердила сделку #{deal.id}.\n⏳ Вознаграждение {int((deal.offer_snapshot or {}).get('reward', 0))} ₽ в холде до {deal.hold_until:%d.%m.%Y}. После окончания холда администратор проверит сделку и доказательства; деньги станут доступны после ручного подтверждения.")
+            snap = deal.offer_snapshot or {}
+            reward_text = (f"{snap.get('user_share_percent', 80)}% от фактической выплаты сети"
+                           if snap.get("reward_mode") == "percent" else f"{int(snap.get('reward', 0))} ₽")
+            notice = (deal.user_id, f"✅ Партнёрская сеть подтвердила сделку #{deal.id}.\n⏳ Вознаграждение {reward_text} в холде до {deal.hold_until:%d.%m.%Y}. После окончания холда администратор завершит проверку и начислит вознаграждение. Если сеть уже подтвердила конверсию, отдельные скриншоты не обязательны.")
         await _admin_audit(s, request["uid"], "postback_bound", "postback", str(postback.id), f"app_id={deal.id}; lead_id={_pb_lead_id(postback.raw) or '—'}")
         result = {"id": postback.id, "subid": postback.subid, "app_id": deal.id, "status": deal.status, "payout": deal.payout}
         await s.commit()
@@ -1313,19 +1621,33 @@ async def admin_offer_create(request):
         return err("bad_field", "Название оффера обязательно, до 160 символов.")
     if not bank_name or len(bank_name) > 80:
         return err("bad_field", "Название партнёра обязательно, до 80 символов.")
-    if category not in ("cards", "bk", "mfo", "cpl"):
+    if category not in ("cards", "bk", "mfo", "cpl", "deposits", "invest", "mortgage", "rko", "loans", "other", "games", "telecom"):
         return err("bad_field", "Неизвестная категория.")
     if url and not url.startswith(("https://", "http://")):
         return err("bad_url", "Партнёрская ссылка должна начинаться с http:// или https://.")
+    reward_mode = str(body.get("reward_mode") or "fixed").strip().lower()
     try:
         rate = int(body.get("rate") or 0)
+        user_reward = int(body.get("user_reward") if body.get("user_reward") not in (None, "") else rate)
+        user_share_percent = float(body.get("user_share_percent", 80))
         hold = int(body.get("hold") or 30)
+        max_per_user = int(body.get("max_per_user", 1))
     except (TypeError, ValueError):
-        return err("bad_field", "Ставка и холд должны быть целыми числами.")
-    if not 0 <= rate <= 100000000:
-        return err("bad_field", "Ставка вне диапазона.")
+        return err("bad_field", "Ставка сети, награда, доля пользователя и холд должны быть корректными числами.")
+    if reward_mode not in ("fixed", "percent"):
+        return err("bad_reward_mode", "Режим награды должен быть fixed или percent.")
+    if reward_mode == "fixed" and not 1 <= rate <= 100000000:
+        return err("bad_field", "Выплата сети должна быть от 1 до 100 000 000 ₽.")
+    if reward_mode == "fixed" and not 1 <= user_reward <= 100000000:
+        return err("bad_field", "Награда пользователю должна быть от 1 до 100 000 000 ₽.")
+    if reward_mode == "percent" and not 0 <= rate <= 100000000:
+        return err("bad_field", "Для процентной модели ставка сети должна быть от 0 до 100 000 000.")
+    if reward_mode == "percent" and not 0 < user_share_percent <= 100:
+        return err("bad_user_share", "Доля пользователя должна быть больше 0 и не выше 100%.")
     if not 0 <= hold <= 365:
         return err("bad_field", "Холд вне диапазона.")
+    if not 0 <= max_per_user <= 100:
+        return err("bad_repeat_limit", "Лимит повторного оформления: от 0 (без лимита) до 100.")
 
     code = raw_code or "".join(ch if (ch.isalnum() or ch in "-_") else "-" for ch in name.lower()).strip("-")[:40]
     if not code or len(code) > 60 or not all(ch.isalnum() or ch in "-_" for ch in code) or not code.isascii():
@@ -1338,7 +1660,7 @@ async def admin_offer_create(request):
             return err("duplicate_code", f"Оффер с кодом {code} уже существует.", 409)
         bank = (await s.execute(select(Bank).where(Bank.slug == code))).scalar_one_or_none()
         if bank is None:
-            emoji = {"cards": "\U0001F4B3", "bk": "\u26bd", "mfo": "\U0001F3E6", "cpl": "\U0001F4DD"}[category]
+            emoji = OFFER_IMPORT_EMOJI[category]
             bank = Bank(slug=code, name=bank_name, emoji=emoji, category=category, sort=900)
             s.add(bank)
             await s.flush()
@@ -1348,16 +1670,19 @@ async def admin_offer_create(request):
         await s.flush()
         offer.url = url
         offer.link_param = "sub1"
-        offer.network_status = "approved"
-        offer.enabled = True
+        offer.reward_mode = reward_mode
+        offer.user_share_percent = user_share_percent
+        offer.network_status = "approved" if url and category != "bk" else "needs_approval"
+        offer.enabled = bool(url) and category != "bk"
         offer.hold = hold
+        offer.max_per_user = max_per_user
         offer.kind = kind
         if condition:
             offer.condition_text = condition
             offer.action = condition
-        s.add(Tier(offer_id=offer.id, payout=rate, cashback=rate, label="Ставка ProCPA"))
+        s.add(Tier(offer_id=offer.id, payout=rate, cashback=(user_reward if reward_mode == "fixed" else 0), label=("Выплата сети / награда пользователю" if reward_mode == "fixed" else f"{user_share_percent:g}% фактической выплаты сети")))
         s.add(AdminAuditEvent(actor_id=request["uid"], action="offer_created", target_type="offer",
-                              target_id=str(offer.id), details=f"{name} / {code} / {category} / {rate}"))
+                              target_id=str(offer.id), details=f"{name} / {code} / {category} / mode={reward_mode} / сеть {rate} / пользователь {user_reward} / доля {user_share_percent}% / repeat_limit={max_per_user} / enabled={offer.enabled}"))
         await s.commit()
         return ok({"id": offer.id, "code": code}, status=201)
 
@@ -1374,6 +1699,19 @@ async def admin_offer_update(request):
         return err("bad_json", "Некорректный запрос.")
     allowed = {"name": (160, True), "url": (2000, False), "action": (10000, False), "rules": (10000, False), "condition_text": (3000, False)}
     values = {}
+    if "reward_mode" in body:
+        mode = body["reward_mode"]
+        if mode not in ("fixed", "percent"):
+            return err("bad_reward_mode", "Режим награды должен быть fixed или percent.")
+        values["reward_mode"] = mode
+    if "user_share_percent" in body:
+        try:
+            share = float(body["user_share_percent"])
+        except (TypeError, ValueError):
+            return err("bad_user_share", "Доля пользователя должна быть числом от 0 до 100%.")
+        if not 0 < share <= 100:
+            return err("bad_user_share", "Доля пользователя должна быть больше 0 и не выше 100%.")
+        values["user_share_percent"] = share
     for key, (limit, required) in allowed.items():
         if key in body:
             value = body[key]
@@ -1382,12 +1720,16 @@ async def admin_offer_update(request):
             values[key] = value.strip()
     if "url" in values and values["url"] and not values["url"].startswith(("https://", "http://")):
         return err("bad_url", "Партнёрская ссылка должна начинаться с http:// или https://.")
-    for key, low, high in (("hold", 0, 365), ("age_min", 18, 120), ("age_max", 18, 120), ("network_payout", 0, 100000000), ("user_reward", 1, 100000000)):
+    for key, low, high in (("max_per_user", 0, 100), ("hold", 0, 365), ("age_min", 18, 120), ("age_max", 18, 120), ("network_payout", 0, 100000000), ("user_reward", 0, 100000000)):
         if key in body:
             value = body[key]
             if not isinstance(value, int) or isinstance(value, bool) or not low <= value <= high:
                 return err("bad_field", f"Поле {key}: значение вне допустимого диапазона.")
             values[key] = value
+    if values.get("reward_mode") == "percent" and values.get("user_reward", 0) != 0:
+        return err("bad_user_reward", "Для процентной модели фиксированная награда должна быть равна 0.")
+    if values.get("reward_mode", "fixed") == "fixed" and "user_reward" in values and values["user_reward"] < 1:
+        return err("bad_user_reward", "Для фиксированной модели награда должна быть положительной.")
     if not values:
         return err("empty_update", "Нет полей для изменения.")
     async with Session() as s:
@@ -1407,25 +1749,30 @@ async def admin_offer_update(request):
         current_tier = (await s.execute(select(Tier).where(Tier.offer_id == offer.id).order_by(Tier.id))).scalars().first()
         before = {
             "name": offer.name, "condition": offer.condition_text or offer.action,
-            "network_payout": current_tier.payout if current_tier else 0, "user_reward": current_tier.cashback if current_tier else 0, "hold_days": offer.hold,
+            "reward_mode": offer.reward_mode or "fixed", "user_share_percent": float(offer.user_share_percent or 80),
+            "network_payout": current_tier.payout if current_tier else 0, "user_reward": current_tier.cashback if current_tier else 0, "hold_days": offer.hold, "max_per_user": offer.max_per_user,
             "minimum": offer.purchase_min, "age_min": offer.age_min, "age_max": offer.age_max,
             "tracking_param": offer.link_param, "partner_url": offer.url, "source_url": offer.source_url,
         }
         after = dict(before)
-        after.update({"name": values.get("name", offer.name), "condition": values.get("condition_text", values.get("action", offer.condition_text or offer.action)), "network_payout": values.get("network_payout", before["network_payout"]), "user_reward": values.get("user_reward", before["user_reward"]), "hold_days": values.get("hold", offer.hold), "age_min": next_age_min, "age_max": next_age_max, "partner_url": next_url, "source_url": values.get("source_url", offer.source_url)})
+        after.update({"name": values.get("name", offer.name), "condition": values.get("condition_text", values.get("action", offer.condition_text or offer.action)), "network_payout": values.get("network_payout", before["network_payout"]), "user_reward": values.get("user_reward", before["user_reward"]), "reward_mode": values.get("reward_mode", before["reward_mode"]), "user_share_percent": values.get("user_share_percent", before["user_share_percent"]), "hold_days": values.get("hold", offer.hold), "max_per_user": values.get("max_per_user", offer.max_per_user), "age_min": next_age_min, "age_max": next_age_max, "partner_url": next_url, "source_url": values.get("source_url", offer.source_url)})
+        if "reward_mode" in values and after["reward_mode"] == "fixed" and int(after["user_reward"] or 0) < 1:
+            return err("bad_user_reward", "При переключении на фиксированную модель укажи положительную награду пользователя.")
+        if after["reward_mode"] == "percent" and int(after["user_reward"] or 0) != 0:
+            return err("bad_user_reward", "Для процентной модели фиксированная награда должна быть равна 0.")
         from bot.offer_rules import bk_approval_must_be_reset
         reset_approval = bk_approval_must_be_reset(bank.category if bank else "", before, after)
         for key, value in values.items():
             if key in {"network_payout", "user_reward"}:
                 continue
             setattr(offer, key, value)
-        if "network_payout" in values or "user_reward" in values:
+        if any(key in values for key in ("network_payout", "user_reward", "reward_mode")):
             if current_tier is None:
-                current_tier = Tier(offer_id=offer.id, payout=after["network_payout"], cashback=after["user_reward"])
+                current_tier = Tier(offer_id=offer.id, payout=after["network_payout"], cashback=(after["user_reward"] if offer.reward_mode != "percent" else 0))
                 s.add(current_tier)
             else:
                 current_tier.payout = after["network_payout"]
-                current_tier.cashback = after["user_reward"]
+                current_tier.cashback = after["user_reward"] if offer.reward_mode != "percent" else 0
         if reset_approval:
             offer.network_status = "needs_approval"
             offer.approval = "Старое согласование сброшено после изменения существенных условий. Требуется повторное письменное подтверждение."
@@ -1436,11 +1783,11 @@ async def admin_offer_update(request):
         s.add(OfferEvent(offer_id=offer.id, actor_id=request["uid"], event="updated", details=f"Поля: {summary}"))
         await _admin_audit(s, request["uid"], "offer_updated", "offer", offer.id, f"Изменены поля: {summary}" + ("; согласование сброшено, оффер отключён" if reset_approval else ""))
         await s.commit()
-        return ok({"id": offer.id, "name": offer.name, "url": offer.url, "action": offer.action, "rules": offer.rules, "hold": offer.hold, "age_min": offer.age_min, "age_max": offer.age_max, "network_payout": after["network_payout"], "user_reward": after["user_reward"], "condition_text": offer.condition_text, "enabled": offer.enabled, "network_status": offer.network_status, "approval_reset": reset_approval})
+        return ok({"id": offer.id, "name": offer.name, "url": offer.url, "action": offer.action, "rules": offer.rules, "hold": offer.hold, "age_min": offer.age_min, "age_max": offer.age_max, "network_payout": after["network_payout"], "user_reward": after["user_reward"], "condition_text": offer.condition_text, "enabled": offer.enabled, "network_status": offer.network_status, "max_per_user": offer.max_per_user, "approval_reset": reset_approval})
 
 
 OFFER_IMPORT_LIMIT = 500
-OFFER_IMPORT_EMOJI = {"cards": "\U0001F4B3", "bk": "\u26bd", "mfo": "\U0001F3E6", "cpl": "\U0001F4DD"}
+OFFER_IMPORT_EMOJI = {"cards": "💳", "bk": "⚽", "mfo": "🏦", "cpl": "📝", "deposits": "💰", "invest": "📈", "mortgage": "🏠", "rko": "🏢", "loans": "🏦", "other": "🧩", "games": "🎮", "telecom": "📱"}
 
 
 def _offer_import_row(raw, line: int):
@@ -1470,6 +1817,15 @@ def _offer_import_row(raw, line: int):
         return None, "url длиннее 2000 символов"
     if len(condition) > 3000:
         return None, "condition длиннее 3000 символов"
+    reward_mode = str(raw.get("reward_mode") or "fixed").strip().lower()
+    if reward_mode not in ("fixed", "percent"):
+        return None, "reward_mode должен быть fixed или percent"
+    try:
+        user_share_percent = float(raw.get("user_share_percent", 80))
+    except (TypeError, ValueError):
+        return None, "user_share_percent должен быть числом"
+    if not 0 < user_share_percent <= 100:
+        return None, "user_share_percent должен быть больше 0 и не выше 100"
     raw_rate = raw.get("rate")
     if isinstance(raw_rate, bool):
         return None, "rate должен быть целым числом"
@@ -1482,13 +1838,27 @@ def _offer_import_row(raw, line: int):
             return None, "rate должен быть целым числом"
     if not 0 <= rate <= 100000000:
         return None, "rate вне диапазона 0..100000000"
+    raw_reward = raw.get("user_reward")
+    if isinstance(raw_reward, bool):
+        return None, "user_reward должен быть целым числом"
+    if raw_reward is None or str(raw_reward).strip() == "":
+        user_reward = (rate * 80 // 100 // 10) * 10
+    else:
+        try:
+            user_reward = int(str(raw_reward).strip())
+        except (TypeError, ValueError):
+            return None, "user_reward должен быть целым числом"
+    if reward_mode == "fixed" and not 1 <= user_reward <= 100000000:
+        return None, "user_reward должен быть положительным для fixed"
+    if reward_mode == "percent" and user_reward != 0:
+        return None, "для percent укажи user_reward=0"
     if not code:
         code = "".join(ch if (ch.isalnum() or ch in "-_") else "-" for ch in name.lower()).strip("-")[:40]
     if not code or len(code) > 60 or not code.isascii() or not all(ch.isalnum() or ch in "-_" for ch in code):
         return None, "code: латиница, цифры, дефис и подчёркивание (до 60)"
     if category == "cards" and kind not in ("debit", "credit"):
         kind = "credit" if "кредит" in name.lower() else "debit"
-    return {"line": line, "code": code, "name": name, "bank": bank_name, "category": category, "url": url, "rate": rate, "condition": condition, "kind": kind}, ""
+    return {"line": line, "code": code, "name": name, "bank": bank_name, "category": category, "url": url, "rate": rate, "user_reward": user_reward, "reward_mode": reward_mode, "user_share_percent": user_share_percent, "condition": condition, "kind": kind}, ""
 
 
 async def _offer_import_preview(session, rows):
@@ -1560,28 +1930,30 @@ async def admin_offer_import(request):
                     bank.name = data["bank"]
                 offer = offers.get(data["code"])
                 if offer is None:
-                    offer = Offer(code=data["code"], bank_id=bank.id, name=data["name"], url=data["url"], link_param="sub1", network_status="approved", enabled=True, kind=data["kind"])
+                    offer = Offer(code=data["code"], bank_id=bank.id, name=data["name"], url=data["url"], link_param="sub1", network_status="approved" if data["url"] and data["category"] != "bk" else "needs_approval", enabled=bool(data["url"]) and data["category"] != "bk" and (data["reward_mode"] == "percent" or (data["rate"] > 0 and data["user_reward"] > 0)), kind=data["kind"], reward_mode=data["reward_mode"], user_share_percent=data["user_share_percent"])
                     s.add(offer)
                     await s.flush()
-                    s.add(Tier(offer_id=offer.id, payout=data["rate"], cashback=data["rate"], label="Импорт CSV"))
+                    s.add(Tier(offer_id=offer.id, payout=data["rate"], cashback=(data["user_reward"] if data["reward_mode"] == "fixed" else 0), label="Импорт CSV: сеть / пользователь"))
                     created += 1
                 else:
                     offer.name = data["name"]
+                    offer.reward_mode = data["reward_mode"]
+                    offer.user_share_percent = data["user_share_percent"]
                     if data["url"]:
                         offer.url = data["url"]
                     if data["kind"]:
                         offer.kind = data["kind"]
                     tier = (await s.execute(select(Tier).where(Tier.offer_id == offer.id).order_by(Tier.id))).scalars().first()
                     if tier is None:
-                        s.add(Tier(offer_id=offer.id, payout=data["rate"], cashback=data["rate"], label="Импорт CSV"))
+                        s.add(Tier(offer_id=offer.id, payout=data["rate"], cashback=data["user_reward"], label="Импорт CSV: сеть / пользователь"))
                     else:
                         tier.payout = data["rate"]
-                        tier.cashback = data["rate"]
+                        tier.cashback = data["user_reward"] if data["reward_mode"] == "fixed" else 0
                     updated += 1
                 if data["condition"] and offer.condition_text != data["condition"]:
                     offer.condition_text = data["condition"]
                     offer.action = data["condition"]
-                s.add(OfferEvent(offer_id=offer.id, actor_id=request["uid"], event="imported", details=f"Импорт CSV: ставка {data['rate']} ₽"))
+                s.add(OfferEvent(offer_id=offer.id, actor_id=request["uid"], event="imported", details=f"Импорт CSV: сеть {data['rate']} ₽ / пользователь {data['user_reward']} ₽"))
             await _admin_audit(s, request["uid"], "offer_imported", "offer", f"batch:{len(parsed)}", f"Импорт CSV: создано {created}, обновлено {updated}; коды: {', '.join(codes)[:1500]}")
             await s.commit()
         except IntegrityError:
@@ -1606,8 +1978,27 @@ async def admin_payout_action(request):
         return err("bad_id", "Некорректный ID выплаты.")
     referral = None
     async with Session() as s:
+        preview = await s.get(PayoutReq, payout_id)
+        if preview is None:
+            return err("not_found", "Запрос на вывод не найден.", 404)
+        # Match clawback_credit lock order: user first, then payout. This avoids
+        # a user<->payout deadlock when an admin action races a network clawback.
+        user = None
+        if action in {"paid", "reject"}:
+            friend_preview = await s.get(User, preview.user_id)
+            if friend_preview is None:
+                return err("user_not_found", "Пользователь не найден.", 409)
+            affected_ids = {preview.user_id}
+            if action == "paid" and friend_preview.referrer_id and friend_preview.referrer_id != preview.user_id:
+                affected_ids.add(friend_preview.referrer_id)
+            locked_users = (await s.execute(
+                select(User).where(User.id.in_(affected_ids)).order_by(User.id).with_for_update()
+            )).scalars().all()
+            user = next((row for row in locked_users if row.id == preview.user_id), None)
+            if user is None:
+                return err("user_not_found", "Пользователь не найден.", 409)
         payout = (await s.execute(select(PayoutReq).where(PayoutReq.id == payout_id).with_for_update())).scalar_one_or_none()
-        if payout is None:
+        if payout is None or payout.user_id != preview.user_id:
             return err("not_found", "Запрос на вывод не найден.", 404)
         old = payout.status
         if action == "take":
@@ -1626,11 +2017,13 @@ async def admin_payout_action(request):
             reason = reason.strip() if isinstance(reason, str) else ""
             if not reason or len(reason) > 1500:
                 return err("bad_reason", "Для отказа укажи причину длиной до 1500 символов.")
+            from bot.finance_rules import review_required_refund_allowed
+            if not review_required_refund_allowed(old, body.get("confirm_not_sent") is True):
+                return err("manual_transfer_check_required", "Запрос уже находится в обработке или заморожен после отзыва лида. Перед возвратом проверь банковскую выписку и явно подтверди, что перевод не выполнялся.", 409)
             if old not in ("pending", "processing", "review_required"):
                 return err("invalid_status", "Этот запрос уже закрыт; повторный возврат запрещён.", 409)
-            user = (await s.execute(select(User).where(User.id == payout.user_id).with_for_update())).scalar_one_or_none()
-            if user is None:
-                return err("user_not_found", "Пользователь не найден.", 409)
+            if old in ("processing", "review_required"):
+                reason = "Проверено администратором: банковский перевод не выполнялся. " + reason
             payout.status, payout.admin_note, payout.updated_at, payout.processed_by = "rejected", reason, datetime.utcnow(), request["uid"]
             refund_ref = f"withdraw-refund:{payout.id}"
             exists = (await s.execute(select(WalletEntry).where(WalletEntry.ref == refund_ref))).scalar_one_or_none()
@@ -1682,6 +2075,8 @@ def setup_tma(app: web.Application, bot):
     r.add_get("/api/v1/admin/overview", admin_overview)
     r.add_get("/api/v1/admin/section/{section}", admin_section)
     r.add_post("/api/v1/admin/applications/{id}/action", admin_app_action)
+    r.add_put("/api/v1/admin/applications/{id}/reward", admin_application_reward_update)
+    r.add_put("/api/v1/admin/users/{id}/balance", admin_user_balance_update)
     r.add_post("/api/v1/admin/postbacks/{id}/bind", admin_postback_bind)
     r.add_get("/api/v1/admin/applications/{id}/proof/{idx}", admin_proof_file)
     r.add_post("/api/v1/admin/users/{id}/action", admin_user_action)
@@ -1704,9 +2099,11 @@ def setup_tma(app: web.Application, bot):
     r.add_post("/api/v1/offers/{id}/take", offer_take)
     r.add_get("/api/v1/apps", apps_list)
     r.add_get("/api/v1/apps/{id}", app_detail)
+    r.add_post("/api/v1/apps/{id}/click", app_partner_click)
     r.add_post("/api/v1/apps/{id}/proofs", app_proofs_upload)
     r.add_get("/api/v1/apps/{id}/proofs/{idx}/file", app_proof_file)
     r.add_post("/api/v1/apps/{id}/submit", app_submit)
+    r.add_post("/api/v1/apps/{id}/report", app_report)
     r.add_get("/api/v1/apps/{id}/messages", deal_messages_list)
     r.add_post("/api/v1/apps/{id}/messages", deal_message_create)
     r.add_get("/api/v1/wallet", wallet)

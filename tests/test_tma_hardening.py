@@ -319,6 +319,26 @@ def test_admin_payout_reject_returns_reserved_funds_once(loop, client, offers, m
     message.from_user = SimpleNamespace(id=999001)
     loop.run_until_complete(admin_mod.rej_do(message, state, BotStub()))
 
+    async def verify_blocked():
+        async with Session() as s:
+            payout = await s.get(PayoutReq, pid)
+            user = await s.get(User, uid)
+            entries = (await s.execute(
+                select(WalletEntry).where(
+                    WalletEntry.user_id == uid,
+                    WalletEntry.ref == f"withdraw-refund:{pid}",
+                )
+            )).scalars().all()
+            assert payout.status == "processing"
+            assert user.balance == 0
+            assert entries == []
+
+    loop.run_until_complete(verify_blocked())
+
+    # An explicit bank-statement confirmation is required before releasing funds.
+    message.text = "НЕ ПЕРЕВЕДЕНО: реквизиты не прошли проверку"
+    loop.run_until_complete(admin_mod.rej_do(message, state, BotStub()))
+
     async def verify():
         async with Session() as s:
             payout = await s.get(PayoutReq, pid)
@@ -336,7 +356,7 @@ def test_admin_payout_reject_returns_reserved_funds_once(loop, client, offers, m
                 )
             )).scalars().all()
             assert payout.status == "rejected"
-            assert payout.admin_note == message.text
+            assert "банковский перевод не выполнялся" in payout.admin_note
             assert user.balance == 450
             assert len(entries) == 1 and entries[0].amount == 450
             assert len(events) == 1

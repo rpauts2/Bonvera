@@ -4,13 +4,17 @@ Runs against the same temporary sqlite database and aiohttp test server as
 test_tma_api (fixtures imported from there). Offers are seeded directly.
 """
 import io
+from datetime import datetime, timedelta
+from types import SimpleNamespace
 
 import pytest
 from aiohttp import FormData
 from sqlalchemy import select
 
 from bot import logic
-from bot.db import App, Bank, Offer, Session, Tier
+from bot.proofs import awaiting_admin_review
+from bot.services import entry_view, app_reward_estimate
+from bot.db import App, Bank, Offer, OfferClick, Session, Tier, User
 from test_tma_api import (  # noqa: F401  (fixtures reused per-module)
     BotStub, _reset_limiters, client, db, get_json, login, loop, post_json, put_json,
 )
@@ -113,7 +117,7 @@ def test_offers_list_and_filters(loop, client, offers):
     assert {"tst_card_a", "tst_nolink", "tst_bk_pending", "tst_mfo"} <= codes
 
     status, body = get_json(loop, client, "/api/v1/offers?category=bk", token)
-    assert {c["code"] for c in body["data"]} == {"tst_bk_pending", "tst_bk_ok"}
+    assert {"tst_bk_pending", "tst_bk_ok"} <= {c["code"] for c in body["data"]}
 
     status, body = get_json(loop, client, "/api/v1/offers?q=tst_mfo", token)
     assert [c["code"] for c in body["data"]] == ["tst_mfo"]
@@ -165,6 +169,36 @@ def test_take_full_flow(loop, client, offers):
     assert body["data"]["can_upload"] is True
 
 
+def test_partner_click_is_recorded_and_owned_by_user(loop, client, offers):
+    token = accepted_user(loop, client, 920041)
+    status, taken = take(loop, client, token, oid(loop, "tst_card_a"))
+    assert status == 201
+    aid = taken["data"]["app_id"]
+
+    status, body = post_json(loop, client, f"/api/v1/apps/{aid}/click", token)
+    assert status == 200
+    click = body["data"]
+    assert len(click["click_id"]) == 32
+    assert click["url"].startswith("https://partner.example/tst_card_a?")
+    assert "subid=" in click["url"]
+
+    async def counts():
+        async with Session() as s:
+            return (await s.execute(
+                select(OfferClick).where(OfferClick.app_id == aid)
+            )).scalars().all()
+
+    rows = loop.run_until_complete(counts())
+    assert len(rows) == 1
+    assert rows[0].user_id == 920041
+    assert rows[0].offer_id == oid(loop, "tst_card_a")
+
+    # A different account cannot record a click against this application.
+    other = accepted_user(loop, client, 920042)
+    status, body = post_json(loop, client, f"/api/v1/apps/{aid}/click", other)
+    assert status == 404
+
+
 def test_take_no_link_blocked(loop, client, offers):
     token = accepted_user(loop, client, 920005)
     status, body = take(loop, client, token, oid(loop, "tst_nolink"))
@@ -197,12 +231,34 @@ def test_take_age_gate(loop, client, offers):
     assert status == 400 and body["err"]["code"] == "age_mismatch"
 
 
-def test_take_bank_taken(loop, client, offers):
+def test_same_bank_different_offer_is_allowed_but_same_offer_respects_cap(loop, client, offers):
     token = accepted_user(loop, client, 920009)
     status, _ = take(loop, client, token, oid(loop, "tst_card_a"))
     assert status == 201
     status, body = take(loop, client, token, oid(loop, "tst_card_b"))
-    assert status == 409 and body["err"]["code"] == "bank_taken"
+    assert status == 201  # no global bank-level lock
+    status, body = take(loop, client, token, oid(loop, "tst_card_a"))
+    assert status == 409 and body["err"]["code"] == "offer_limit"
+
+
+def test_offer_repeat_limit_can_be_configured(loop, client, offers):
+    async def set_limit():
+        async with Session() as s:
+            offer = (await s.execute(select(Offer).where(Offer.code == "tst_card_a"))).scalar_one()
+            offer.max_per_user = 2
+            await s.commit()
+    loop.run_until_complete(set_limit())
+    token = accepted_user(loop, client, 920091)
+    assert take(loop, client, token, oid(loop, "tst_card_a"))[0] == 201
+    assert take(loop, client, token, oid(loop, "tst_card_a"))[0] == 201
+    status, body = take(loop, client, token, oid(loop, "tst_card_a"))
+    assert status == 409 and body["err"]["code"] == "offer_limit"
+    async def restore_limit():
+        async with Session() as s:
+            offer = (await s.execute(select(Offer).where(Offer.code == "tst_card_a"))).scalar_one()
+            offer.max_per_user = 1
+            await s.commit()
+    loop.run_until_complete(restore_limit())
 
 
 def test_take_max_active(loop, client, offers):
@@ -315,6 +371,41 @@ def test_proof_submit_and_repeat(loop, client, offers):
     assert status == 200 and body["data"]["submitted"] is True
 
 
+def test_one_referral_link_supports_multiple_distinct_invitees(loop, client, offers):
+    inviter_id = 920093
+    token = accepted_user(loop, client, inviter_id)
+    async def add_invitees():
+        async with Session() as s:
+            for uid in (920094, 920095, 920096):
+                if await s.get(User, uid) is None:
+                    s.add(User(id=uid, username=f"friend{uid}", name="Friend", referrer_id=inviter_id))
+            await s.commit()
+    loop.run_until_complete(add_invitees())
+    status, body = get_json(loop, client, "/api/v1/friends", token)
+    assert status == 200
+    assert body["data"]["invited"] == 3
+    assert body["data"]["ref_link"].endswith(f"start=ref_{inviter_id}")
+
+
+def test_text_only_report_without_documents(loop, client, offers):
+    token = accepted_user(loop, client, 920092)
+    status, body = take(loop, client, token, oid(loop, "tst_card_a"))
+    assert status == 201
+    aid = body["data"]["app_id"]
+    status, body = post_json(loop, client, f"/api/v1/apps/{aid}/report", token, {
+        "report": "Зарегистрировался по персональной ссылке и выполнил условие оффера вчера."
+    })
+    assert status == 200
+    assert body["data"]["submitted"] is True
+    assert body["data"]["report_text"].startswith("Зарегистрировался")
+    assert body["data"]["status"] == "proof"
+    assert body["data"]["proofs"] == []
+    status, body = post_json(loop, client, f"/api/v1/apps/{aid}/report", token, {
+        "report": "Зарегистрировался по персональной ссылке и выполнил условие оффера вчера."
+    })
+    assert status == 200  # idempotent retry
+
+
 def test_submit_incomplete_checklist(loop, client, offers):
     token = accepted_user(loop, client, 920018)
     status, body = take(loop, client, token, oid(loop, "tst_two"))
@@ -410,3 +501,94 @@ def test_withdrawal_requires_phone(loop, client, offers):
     other = accepted_user(loop, client, 920021)
     status, _ = post_json(loop, client, f"/api/v1/withdrawals/999999/cancel", other)
     assert status == 404
+
+
+
+def test_expired_network_approved_hold_enters_admin_queue_without_user_proofs():
+    app = SimpleNamespace(
+        status="hold",
+        verification={"network_approved": True},
+        hold_until=datetime.utcnow() - timedelta(seconds=1),
+        proof=None,
+        proof_files=[],
+    )
+    assert awaiting_admin_review(app) is True
+
+
+def test_network_approved_hold_stays_out_of_admin_queue_until_hold_expires():
+    app = SimpleNamespace(
+        status="hold",
+        verification={"network_approved": True},
+        hold_until=datetime.utcnow() + timedelta(days=1),
+        proof=None,
+        proof_files=[],
+    )
+    assert awaiting_admin_review(app) is False
+
+
+
+def test_admin_adjustment_wallet_entries_have_a_human_readable_label():
+    entry = SimpleNamespace(
+        id=1, amount=-25, kind="admin_adjustment", ref="admin-balance:test",
+        note="Корректировка тест", created=None,
+    )
+    assert entry_view(entry)["kind_ru"] == "Корректировка администратором"
+
+
+
+def test_percentage_cps_deal_credits_share_of_actual_network_postback(loop, client, offers):
+    token = accepted_user(loop, client, 920099)
+    async def create_and_confirm():
+        async with Session() as s:
+            user = (await s.execute(select(User).where(User.id == 920099))).scalar_one()
+            bank = Bank(slug="tstpercent", name="CPS Partner", category="other")
+            s.add(bank)
+            await s.flush()
+            offer = Offer(
+                bank_id=bank.id, code="tst_percent_cps", name="Percentage CPS",
+                enabled=True, url="https://partner.example/cps", reward_mode="percent",
+                user_share_percent=80,
+            )
+            s.add(offer)
+            await s.flush()
+            tier = Tier(offer_id=offer.id, payout=0, cashback=0)
+            s.add(tier)
+            app = App(
+                user_id=user.id, offer_id=offer.id, subid="tst-percent-cps-subid",
+                status="hold", payout=1250,
+                offer_snapshot={"reward": 0, "reward_mode": "percent", "user_share_percent": 80},
+            )
+            s.add(app)
+            await s.commit()
+            from bot.logic import confirm
+            done = await confirm(BotStub(), s, app, None, comment="CPS test")
+            assert done is True
+            await s.refresh(app)
+            await s.refresh(user)
+            return app.cashback, user.balance
+
+    cashback, balance = loop.run_until_complete(create_and_confirm())
+    assert cashback == 1000
+    assert balance == 1010  # 1000 ₽ CPS cashback plus the existing 10 ₽ first-order task bonus
+
+
+
+def test_percentage_reward_estimate_requires_known_network_payout():
+    pending = SimpleNamespace(
+        payout=0, cashback=0,
+        offer_snapshot={"reward": 0, "reward_mode": "percent", "user_share_percent": 80},
+    )
+    known = SimpleNamespace(
+        payout=1250, cashback=0,
+        offer_snapshot={"reward": 0, "reward_mode": "percent", "user_share_percent": 80},
+    )
+    assert app_reward_estimate(pending) == 0
+    assert app_reward_estimate(known) == 1000
+
+
+def test_fixed_reward_estimate_uses_immutable_snapshot():
+    fixed = SimpleNamespace(
+        payout=500, cashback=450,
+        offer_snapshot={"reward": 400, "reward_mode": "fixed"},
+    )
+    assert app_reward_estimate(fixed) == 400

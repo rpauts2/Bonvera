@@ -222,9 +222,90 @@ def test_repeated_postback_is_deterministic_and_keeps_single_deal(loop, client, 
             events = (await s.execute(
                 select(func.count()).select_from(DealEvent).where(DealEvent.app_id == deal["aid"])
             )).scalar()
-            return apps, events
+            logs = (await s.execute(
+                select(func.count()).select_from(PbLog).where(PbLog.subid == deal["sid"])
+            )).scalar()
+            return apps, events, logs
 
-    apps, events = loop.run_until_complete(state())
+    apps, events, logs = loop.run_until_complete(state())
     assert len(apps) == 1  # вторая сделка не создана
     assert apps[0].status == HOLD
     assert events == 1  # повторный постбэк не переобработал сделку
+    assert logs == 1  # одинаковый сетевой callback записан ровно один раз
+
+
+
+def test_fractional_ruble_postback_amount_is_rejected(loop, client):
+    resp = _get(
+        loop, client, secret=SECRET, subid=subid(_missing_aid(loop)),
+        status="approved", payout="100.50",
+    )
+    assert resp.status == 400
+    assert _json(loop, resp) == {"ok": False, "err": "payout"}
+
+
+
+@pytest.fixture
+def percentage_deal(loop, client):
+    tag = uuid4().hex[:8]
+
+    async def create():
+        async with Session() as s:
+            uid = 9_700_100_001
+            bank = Bank(slug=f"pb-cps-bank-{tag}", name="PB CPS Bank")
+            s.add(bank)
+            await s.flush()
+            # Live offer can later change; the deal snapshot must control its reward rules.
+            offer = Offer(
+                bank_id=bank.id, code=f"pb-cps-offer-{tag}", name="PB CPS Offer",
+                hold=7, reward_mode="fixed",
+            )
+            s.add(offer)
+            await s.flush()
+            s.add(User(id=uid, name="PB CPS tester", balance=0))
+            app = App(
+                user_id=uid, offer_id=offer.id, status="new", payout=0,
+                offer_snapshot={
+                    "hold_days": 7, "reward": 0, "reward_mode": "percent",
+                    "user_share_percent": 80,
+                },
+                verification={},
+            )
+            s.add(app)
+            await s.flush()
+            app.subid = subid(app.id)
+            await s.commit()
+            return {"aid": app.id, "uid": uid, "sid": app.subid}
+
+    data = loop.run_until_complete(create())
+    yield data
+
+    async def cleanup():
+        async with Session() as s:
+            rows = (await s.execute(select(App).where(App.user_id == data["uid"]))).scalars().all()
+            for row in rows:
+                for ev in (await s.execute(select(DealEvent).where(DealEvent.app_id == row.id))).scalars().all():
+                    await s.delete(ev)
+                await s.delete(row)
+            for log in (await s.execute(select(PbLog).where(PbLog.subid == data["sid"]))).scalars().all():
+                await s.delete(log)
+            await s.execute(User.__table__.delete().where(User.id == data["uid"]))
+            await s.commit()
+
+    loop.run_until_complete(cleanup())
+
+
+def test_percentage_deal_rejects_non_rub_currency_for_automatic_calculation(loop, client, percentage_deal):
+    resp = _get(
+        loop, client, secret=SECRET, subid=percentage_deal["sid"],
+        status="approved", payout="1000", currency="USD",
+    )
+    assert resp.status == 200
+    assert _json(loop, resp) == {"ok": True, "app": percentage_deal["aid"]}
+
+    async def state():
+        async with Session() as s:
+            app = await s.get(App, percentage_deal["aid"])
+            return app.status, app.payout, app.verification.get("network_approved")
+
+    assert loop.run_until_complete(state()) == (HOLD, 0, True)

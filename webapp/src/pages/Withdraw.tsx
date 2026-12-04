@@ -272,13 +272,13 @@ export default function Withdraw() {
       {booted && (
         <>
           <section className="px-5">
-            <div className="card-gold relative overflow-hidden p-5">
-              <div className="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-gold/10 blur-2xl" />
+            <div className="card-glass relative overflow-hidden border border-violet-300/15 p-5">
+              <div className="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-violet-500/20 blur-2xl" />
               <div className="relative">
                 <div className="text-xs font-semibold uppercase tracking-wider text-indigo-300/70">
                   Доступно к выводу
                 </div>
-                <div className="mt-1 text-4xl font-extrabold text-gold-gradient">{rub(available)}</div>
+                <div className="mt-1 text-4xl font-extrabold text-violet-gradient">{rub(available)}</div>
                 <div className="mt-1 text-[12px] text-indigo-300/70">
                   минимальная сумма — {rub(minWd)}
                 </div>
@@ -308,12 +308,12 @@ export default function Withdraw() {
 
           {created ? (
             <section className="px-5 pt-3">
-              <div className="card-gold p-5 text-center">
+              <div className="card-glass border border-violet-300/15 p-5 text-center">
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-glow/15 text-emerald-glow">
                   <Icon name="check" className="h-7 w-7" />
                 </div>
                 <div className="mt-3 text-lg font-extrabold">Заявка на вывод создана</div>
-                <div className="mt-1 text-3xl font-extrabold text-gold-gradient">{rub(created.amount)}</div>
+                <div className="mt-1 text-3xl font-extrabold text-violet-gradient">{rub(created.amount)}</div>
                 <div className="mt-2 inline-flex items-center rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-[12px] font-bold text-gold">
                   Заявка №{created.id} · {created.status_ru}
                 </div>
@@ -345,7 +345,7 @@ export default function Withdraw() {
                   Администратор проверит реквизиты и выполнит перевод по СБП. Номер заявки и решение
                   останутся в списке ниже.
                 </p>
-                <button className="btn-gold mt-4 min-h-12 w-full" onClick={openRequests}>
+                <button className="btn-violet mt-4 min-h-12 w-full" onClick={openRequests}>
                   <Icon name="doc" className="h-4 w-4" /> Мои заявки
                 </button>
                 {available >= minWd && (
@@ -370,7 +370,7 @@ export default function Withdraw() {
                   {rub(Math.max(0, minWd - available))}.
                 </p>
                 <div className="mt-3">
-                  <ProgressBar value={available} max={minWd} gold />
+                  <ProgressBar value={available} max={minWd} />
                 </div>
                 <Link to="/catalog" className="btn-primary mt-4 min-h-12 w-full" onClick={() => haptic("light")}>
                   <Icon name="catalog" className="h-4 w-4" /> Выбрать предложение
@@ -450,7 +450,7 @@ export default function Withdraw() {
               </section>
 
               <section className="px-5 pt-3">
-                <div className="card-glass space-y-4 p-5">
+                <div className="withdraw-form-panel card-glass space-y-4 p-5">
                   <div>
                     <label className="mb-1.5 block text-sm font-extrabold" htmlFor="wd-bank">
                       Банк для СБП
@@ -569,7 +569,7 @@ export default function Withdraw() {
 
               <section className="px-5 pt-3">
                 <button
-                  className="btn-gold min-h-12 w-full"
+                  className="btn-violet min-h-12 w-full"
                   disabled={busy || !canSubmit}
                   onClick={() => void submit()}
                 >
@@ -598,7 +598,7 @@ export default function Withdraw() {
             <ol className="card-glass space-y-3 p-5">
               {STEPS.map((step, index) => (
                 <li key={step.title} className="flex gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-gold/10 text-[12px] font-extrabold text-gold">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-violet-300/30 bg-violet-400/10 text-[12px] font-extrabold text-violet-200">
                     {index + 1}
                   </span>
                   <div className="min-w-0">

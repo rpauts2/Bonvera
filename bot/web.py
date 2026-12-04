@@ -2,6 +2,8 @@ from aiohttp import web
 from datetime import datetime, timedelta
 import hmac
 import logging
+import hashlib
+from sqlalchemy.exc import IntegrityError
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from sqlalchemy import select
 from bot.config import cfg
@@ -88,9 +90,9 @@ def make_web(bot):
             return web.json_response({"ok": False, "err": "auth"}, status=403)
         sid = pick_subid(q)
         st = (q.get("status") or "").lower()
-        try: payout = int(float(q.get("payout", 0) or 0))
-        except (ValueError, TypeError): payout = 0
-        if payout < 0: return web.json_response({"ok": False, "err": "payout"}, status=400)
+        from bot.finance_rules import parse_network_payout
+        try: payout = parse_network_payout(q.get("payout", 0))
+        except ValueError: return web.json_response({"ok": False, "err": "payout"}, status=400)
         aid = parse_subid(sid)
         async with Session() as s:
             # Store only whitelisted operational fields; arbitrary network query params
@@ -101,7 +103,27 @@ def make_web(bot):
                 val = q.get(key)
                 if val:
                     safe_q[key] = str(val)[:64]
-            s.add(PbLog(subid=sid, status=st, payout=payout, raw=str(safe_q))); await s.commit()
+            network_ref = str(q.get("lead_id") or q.get("order_id") or q.get("click_id") or "")[:64]
+            currency_key = (q.get("currency") or "RUB").strip().upper()[:8]
+            # A single app subid is one conversion identity. Include the provider
+            # lead/order ID when supplied and the status/payout so a later rejection
+            # or payout correction remains a distinct event. No subid and no provider
+            # ID means there is no safe stable key: keep the callback for manual review.
+            event_key = None
+            duplicate_event = False
+            if sid or network_ref:
+                fingerprint = "|".join((sid, network_ref, st, str(payout), currency_key))
+                event_key = hashlib.sha256(fingerprint.encode("utf-8")).hexdigest()
+                duplicate_event = (await s.execute(select(PbLog.id).where(PbLog.event_key == event_key))).scalar_one_or_none() is not None
+            if not duplicate_event:
+                s.add(PbLog(subid=sid, event_key=event_key, status=st, payout=payout, raw=str(safe_q)))
+                try:
+                    await s.commit()
+                except IntegrityError:
+                    # Two identical callbacks can race between the lookup and insert.
+                    # The unique index is the final idempotency guard.
+                    await s.rollback()
+                    duplicate_event = True
             if not aid:
                 await _alert_unattributed(bot, "нет subid", sid, st, payout, safe_q)
                 return web.json_response({"ok": False, "err": "subid"})
@@ -109,6 +131,15 @@ def make_web(bot):
             if not a:
                 await _alert_unattributed(bot, "заявка не найдена", sid, st, payout, safe_q)
                 return web.json_response({"ok": False, "err": "app"})
+            if duplicate_event:
+                return web.json_response({"ok": True, "app": aid})
+            # Percentage CPS rewards are calculated only from a ruble-denominated
+            # network payout. Unknown currencies must never be treated as RUB.
+            currency = (q.get("currency") or "RUB").strip().upper()
+            if (a.offer_snapshot or {}).get("reward_mode") == "percent" and currency not in {"RUB", "RUR", "643"}:
+                payout = 0
+                for admin_id in cfg.admins:
+                    await notify(bot, admin_id, f"⚠️ CPS postback по заявке #{a.id}: валюта {currency!r} не распознана как RUB. Автоматический расчёт награды отключён; требуется ручная сверка.")
             if st in OK and a.status in (CONFIRMED, PAID) and payout > 0 and a.payout <= 0:
                 a.payout = payout
                 s.add(DealEvent(app_id=a.id, actor_id=None, event="network_payout_received", from_status=a.status, to_status=a.status,
@@ -134,18 +165,36 @@ def make_web(bot):
                     s.add(DealEvent(app_id=a.id, actor_id=None, event="network_approved_hold", from_status=old, to_status=HOLD,
                                     comment=f"Сеть подтвердила целевое действие; холд {days} дней до {a.hold_until:%Y-%m-%d}"))
                     await s.commit()
-                    await notify(bot, a.user_id, f"✅ Партнёрская сеть подтвердила сделку #{a.id}.\n⏳ Вознаграждение {int((a.offer_snapshot or {}).get('reward',0))} ₽ в холде до {a.hold_until:%d.%m.%Y}. После окончания холда администратор проверит сделку и доказательства; деньги станут доступны после ручного подтверждения.")
+                    snap = a.offer_snapshot or {}
+                    if snap.get("reward_mode") == "percent":
+                        reward_text = f"{snap.get('user_share_percent', 80)}% от фактической выплаты сети"
+                    else:
+                        reward_text = f"{int(snap.get('reward', 0))} ₽"
+                    await notify(bot, a.user_id, f"✅ Партнёрская сеть подтвердила сделку #{a.id}.\n⏳ Вознаграждение: {reward_text}, в холде до {a.hold_until:%d.%m.%Y}. После окончания холда администратор завершит проверку и начислит вознаграждение. Если сеть уже подтвердила конверсию, отдельные скриншоты не обязательны.")
             elif st in NO and a.status not in (REJECTED, EXPIRED):
                 # Clawback: reverse prior cashback and referral reward if the network revokes a confirmed lead.
-                u = await s.get(User, a.user_id)
                 clawback_notices = []
                 if a.status in (CONFIRMED, PAID) and a.cashback:
+                    # A deal owner and their referrer can be two different users.
+                    # Lock both rows in stable ID order before either clawback mutates
+                    # balances/payout reservations; otherwise reciprocal referrals
+                    # revoked concurrently can deadlock (A→B while B→A).
+                    refrow = (await s.execute(
+                        select(RefAcc).where(RefAcc.app_id == a.id).with_for_update()
+                    )).scalar_one_or_none()
+                    affected_ids = {a.user_id}
+                    if refrow and refrow.amount > 0:
+                        affected_ids.add(refrow.referrer_id)
+                    locked_users = (await s.execute(
+                        select(User).where(User.id.in_(affected_ids)).order_by(User.id).with_for_update()
+                    )).scalars().all()
+                    users_by_id = {row.id: row for row in locked_users}
+                    u = users_by_id.get(a.user_id)
                     u, user_notices = await clawback_credit(
                         s, a.user_id, a.cashback, f"clawback:app:{a.id}", "clawback",
                         f"Отзыв подтверждённого лида сетью по сделке #{a.id}"
                     )
                     clawback_notices.extend(user_notices)
-                    refrow = (await s.execute(select(RefAcc).where(RefAcc.app_id == a.id))).scalar_one_or_none()
                     if refrow and refrow.amount > 0:
                         _, ref_notices = await clawback_credit(
                             s, refrow.referrer_id, refrow.amount, f"clawback:ref:{a.id}", "referral_clawback",

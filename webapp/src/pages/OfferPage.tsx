@@ -9,11 +9,28 @@ import { Icon } from "../components/Icon";
 import { ErrorState, ListSkeleton, PageHeader, SectionTitle } from "../components/ui";
 import { haptic, hapticNotify, openExternal } from "../lib/telegram";
 
+const BK_BANNERS: Record<string, string> = {
+  pari: "/offers/bk/pari.svg",
+  marafon_bet: "/offers/bk/marafon_bet.svg",
+  fonbet: "/offers/bk/fonbet.svg",
+  melbet: "/offers/bk/melbet.svg",
+  baltbet: "/offers/bk/baltbet.svg",
+  leon: "/offers/bk/leon.svg",
+};
+
 const CAT_LABEL: Record<string, string> = {
   cards: "Банковская карта",
   bk: "Букмекер",
   mfo: "Займ МФО",
   cpl: "CPL-заявка",
+  deposits: "Вклад",
+  invest: "Инвестиции",
+  mortgage: "Ипотека",
+  loans: "Кредит",
+  other: "Сервис",
+  games: "Игра",
+  telecom: "Связь",
+  rko: "РКО",
 };
 
 /** Заголовки трёх шагов оформления: условия → что понадобится → подтверждение. */
@@ -131,22 +148,22 @@ export default function OfferPage() {
       {offer && (
         <>
           <section className="px-5">
-            <div className="card-glass overflow-hidden">
-              <div className="relative aspect-video w-full overflow-hidden bg-[radial-gradient(circle_at_25%_20%,rgba(34,211,238,.18),transparent_42%),linear-gradient(135deg,#17234b,#090e20)]">
+            <div className="offer-detail-hero card-glass overflow-hidden">
+              <div className="offer-detail-art relative aspect-[16/7] w-full overflow-hidden bg-[radial-gradient(circle_at_25%_20%,rgba(168,85,247,.28),transparent_42%),linear-gradient(135deg,#28104f,#090817)]">
                 <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
                   <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.06] text-3xl font-black text-white/80 shadow-2xl">
                     {offer.brand.trim().charAt(0).toUpperCase() || "B"}
                   </div>
                 </div>
-                {offer.image_url && (
+                {(offer.category === "bk" ? BK_BANNERS[offer.brand_slug] ?? offer.image_url : offer.image_url) && (
                   <img
-                    src={offer.image_url}
+                    src={offer.category === "bk" ? BK_BANNERS[offer.brand_slug] ?? offer.image_url : offer.image_url}
                     alt={offer.brand + " · " + offer.name}
                     onError={(event) => { event.currentTarget.style.display = "none"; }}
                     className="relative z-[1] h-full w-full object-cover"
                   />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/20 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#090611] via-[#090611]/25 to-transparent" />
                 <span className="absolute left-4 top-4 rounded-full border border-white/10 bg-navy-950/80 px-3 py-1 text-[11px] font-bold text-indigo-100 backdrop-blur">
                   {CAT_LABEL[offer.category] ?? offer.category}
                 </span>
@@ -164,15 +181,15 @@ export default function OfferPage() {
                   <h2 className="mt-1 text-xl font-extrabold leading-snug text-white">{offer.name}</h2>
                 </div>
 
-                <div className="rounded-2xl border border-gold/20 bg-gradient-to-r from-gold/10 via-gold/5 to-transparent p-4">
-                  <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-gold/75">
+                <div className="offer-reward-panel rounded-2xl p-4">
+                  <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-violet-200/75">
                     Твоё вознаграждение
                   </div>
-                  <div className="mt-1 text-4xl font-black tracking-tight text-gold-gradient">
-                    {offer.reward.toLocaleString("ru-RU")} ₽
+                  <div className="mt-1 text-4xl font-black tracking-tight text-violet-gradient">
+                    {offer.reward_mode === "percent" ? offer.reward_label : offer.reward > 0 ? `${offer.reward.toLocaleString("ru-RU")} ₽` : "Ставка уточняется"}
                   </div>
                   <p className="mt-1 text-[11px] leading-relaxed text-indigo-200/65">
-                    Начисление после подтверждения выполнения условий партнёра.
+                    {offer.reward_mode === "percent" ? `Тебе начисляется ${offer.user_share_percent}% от фактической выплаты партнёрской сети после подтверждения конверсии.` : offer.reward > 0 ? "Начисление после подтверждения выполнения условий партнёра." : "Сумма выплаты ещё не настроена. Оформление будет доступно после проверки."}
                   </p>
                 </div>
 
@@ -248,6 +265,13 @@ export default function OfferPage() {
               </div>
             </section>
           )}
+
+          <section className="px-5 pt-3">
+            <div className="rounded-2xl border border-white/[0.07] bg-white/[0.035] p-3 text-xs text-indigo-200/70">
+              <span className="font-bold text-indigo-100">Повторное оформление: </span>
+              {offer.max_per_user === 0 ? "без внутреннего лимита BONVERA; действуют правила партнёра." : `до ${offer.max_per_user} раз(а) на один аккаунт/подтверждённый номер; действуют также правила партнёра.`}
+            </div>
+          </section>
 
           <SectionTitle>Что нужно сделать</SectionTitle>
           <section className="px-5">
@@ -340,7 +364,7 @@ export default function OfferPage() {
               </Link>
             ) : offer.available && !ageBlocked ? (
               <>
-                <button className="btn-gold min-h-11 w-full" onClick={openCheckout}>
+                <button className="btn-violet min-h-11 w-full" onClick={openCheckout}>
                   <Icon name="spark" className="h-4 w-4" /> Получить кэшбэк
                 </button>
                 <p className="mt-2 text-center text-[12px] leading-relaxed text-indigo-300/75">
@@ -349,7 +373,7 @@ export default function OfferPage() {
               </>
             ) : (
               <div className="space-y-2">
-                <button className="btn-gold w-full" disabled>
+                <button className="btn-violet w-full" disabled>
                   <Icon name="lock" className="h-4 w-4" /> Оформление недоступно
                 </button>
                 <p className="text-center text-[12px] leading-relaxed text-indigo-300/75">
@@ -502,9 +526,9 @@ export default function OfferPage() {
                       <div className="mt-1 text-[15px] font-extrabold leading-snug text-white">{offer.name}</div>
                       <div className="mt-3 flex items-end justify-between gap-3">
                         <div>
-                          <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-gold/75">Награда</div>
-                          <div className="text-2xl font-black tracking-tight text-gold-gradient">
-                            {offer.reward.toLocaleString("ru-RU")} ₽
+                          <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-violet-200/75">Награда</div>
+                          <div className="text-2xl font-black tracking-tight text-violet-gradient">
+                            {offer.reward_mode === "percent" ? offer.reward_label : `${offer.reward.toLocaleString("ru-RU")} ₽`}
                           </div>
                         </div>
                         <div className="text-right text-[11px] leading-relaxed text-indigo-300/75">
@@ -582,7 +606,7 @@ export default function OfferPage() {
                   {step < CHECKOUT_STEPS.length - 1 ? (
                     <button
                       type="button"
-                      className="btn-gold min-h-11 flex-1"
+                      className="btn-violet min-h-11 flex-1"
                       disabled={!agreed[step]}
                       onClick={() => setStep(step + 1)}
                     >
@@ -591,7 +615,7 @@ export default function OfferPage() {
                   ) : (
                     <button
                       type="button"
-                      className="btn-gold min-h-11 flex-1"
+                      className="btn-violet min-h-11 flex-1"
                       disabled={taking || ageSaving || !agreed[0] || !agreed[1]}
                       onClick={() => void take()}
                     >

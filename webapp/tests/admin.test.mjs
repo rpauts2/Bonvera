@@ -24,6 +24,14 @@ test("admin workspace exposes operational sections and server-backed actions", a
   assert.match(admin, /admin\/offers\/\$\{offerEdit\.id\}/);
   assert.match(admin, /Отказать и вернуть/);
   assert.match(admin, /admin\/applications\/.*action/);
+  assert.match(admin, /admin\/applications\/.*reward/);
+  assert.match(admin, /admin\/users\/.*balance/);
+  assert.match(admin, /Изменить награду/);
+  assert.match(admin, /Изменить баланс/);
+  assert.match(admin, /value="deposits"/);
+  assert.match(admin, /value="invest"/);
+  assert.match(admin, /defaultUserReward=Math.floor\(networkPayout\*0\.8\/10\)\*10/);
+  assert.match(admin, /network_approved/);
   assert.match(admin, /admin\/payouts\/.*action/);
   assert.match(admin, /admin\/postbacks\/.*\/bind/);
   assert.match(admin, /can_bind/);

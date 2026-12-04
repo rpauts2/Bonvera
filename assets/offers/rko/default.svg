@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="490" viewBox="0 0 1120 490">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#081b24"/><stop offset=".62" stop-color="#0e7490"/><stop offset="1" stop-color="#050611"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#67e8f9" stop-opacity=".48"/><stop offset="1" stop-color="#67e8f9" stop-opacity="0"/></radialGradient>
+ <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#fff" stroke-opacity=".06"/></pattern>
+ <filter id="blur"><feGaussianBlur stdDeviation="30"/></filter>
+</defs>
+<rect width="1120" height="490" fill="url(#bg)"/><rect width="1120" height="490" fill="url(#grid)"/>
+<ellipse cx="850" cy="250" rx="340" ry="260" fill="url(#glow)" filter="url(#blur)"/>
+<path d="M0 355 Q250 275 520 350 T1120 330V490H0Z" fill="#030611" opacity=".48"/>
+<g transform="translate(845 245)" fill="none" stroke="#67e8f9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".78">
+ <rect x="-112" y="-92" width="224" height="184" rx="22" stroke-opacity=".45"/>
+ <path d="M-112 -34H112M-48 -92V92M48 -92V92" stroke-opacity=".2" stroke-width="3"/>
+ <path d="M-70 18H-20L5 -12L34 16H72" stroke-width="10"/>
+ <circle cx="-64" cy="-62" r="8" fill="#67e8f9" stroke="none"/><circle cx="64" cy="-62" r="8" fill="#67e8f9" stroke="none"/>
+</g>
+<text x="74" y="215" font-family="Arial, Helvetica, sans-serif" font-size="66" font-weight="900" letter-spacing="2" fill="#fff">РАСЧЁТНЫЙ СЧЁТ</text>
+<rect x="76" y="245" width="220" height="5" rx="2.5" fill="#67e8f9"/>
+<text x="76" y="292" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="5" fill="#fff" opacity=".68">BONVERA • БИЗНЕС-ФИНАНСЫ</text>
+<text x="76" y="430" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="3" fill="#fff" opacity=".42">КАТАЛОГ BONVERA</text>
+</svg>

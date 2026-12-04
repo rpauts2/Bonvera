@@ -2044,6 +2044,7 @@ def setup_tma(app: web.Application, bot):
     r.add_post("/api/v1/offers/{id}/take", offer_take)
     r.add_get("/api/v1/apps", apps_list)
     r.add_get("/api/v1/apps/{id}", app_detail)
+    r.add_post("/api/v1/apps/{id}/click", app_partner_click)
     r.add_post("/api/v1/apps/{id}/proofs", app_proofs_upload)
     r.add_get("/api/v1/apps/{id}/proofs/{idx}/file", app_proof_file)
     r.add_post("/api/v1/apps/{id}/submit", app_submit)

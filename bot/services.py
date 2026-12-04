@@ -91,6 +91,16 @@ async def user_profile(s: Session, u: User) -> dict:
     }
 
 
+def offer_reward_snapshot(o: Offer, tier: Tier | None) -> dict:
+    """Freeze the reward model and share percentage when a deal is created."""
+    mode = o.reward_mode or "fixed"
+    return {
+        "reward": int(tier.cashback) if tier and mode != "percent" else 0,
+        "reward_mode": mode,
+        "user_share_percent": float(o.user_share_percent or 80),
+    }
+
+
 def app_reward_estimate(a: App) -> int:
     """Return a known reward estimate; percentage deals need an actual network payout."""
     snap = a.offer_snapshot or {}
@@ -364,9 +374,7 @@ async def create_deal(s: Session, uid: int, oid: int) -> tuple[App | None, str |
         "code": o.code, "name": o.name, "brand": bk.name, "emoji": bk.emoji, "category": bk.category,
         "condition": o.condition_text or o.action, "promo_notes": o.notes or "", "source_url": o.source_url or "",
         "verification_steps": list(o.verification_steps or []), "proofs": list(o.required_proofs or []),
-        "reward": reward if (o.reward_mode or "fixed") != "percent" else 0,
-        "reward_mode": o.reward_mode or "fixed",
-        "user_share_percent": float(o.user_share_percent or 80),
+        **offer_reward_snapshot(o, tier),
         "hold_days": o.hold, "age_min": o.age_min, "age_max": o.age_max,
         "url": o.url, "link_param": o.link_param, "created_terms_at": datetime.utcnow().isoformat(),
     }

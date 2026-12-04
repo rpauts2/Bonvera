@@ -14,7 +14,7 @@ from sqlalchemy import select
 from bot import logic
 from bot.proofs import awaiting_admin_review
 from bot.services import entry_view, app_reward_estimate
-from bot.db import App, Bank, Offer, Session, Tier, User
+from bot.db import App, Bank, Offer, OfferClick, Session, Tier, User
 from test_tma_api import (  # noqa: F401  (fixtures reused per-module)
     BotStub, _reset_limiters, client, db, get_json, login, loop, post_json, put_json,
 )
@@ -167,6 +167,36 @@ def test_take_full_flow(loop, client, offers):
     status, body = get_json(loop, client, f"/api/v1/apps/{aid}", token)
     assert body["data"]["proofs_required"] == ["Скриншот активации"]
     assert body["data"]["can_upload"] is True
+
+
+def test_partner_click_is_recorded_and_owned_by_user(loop, client, offers):
+    token = accepted_user(loop, client, 920041)
+    status, taken = take(loop, client, token, oid(loop, "tst_card_a"))
+    assert status == 201
+    aid = taken["data"]["app_id"]
+
+    status, body = post_json(loop, client, f"/api/v1/apps/{aid}/click", token)
+    assert status == 200
+    click = body["data"]
+    assert len(click["click_id"]) == 32
+    assert click["url"].startswith("https://partner.example/tst_card_a?")
+    assert "subid=" in click["url"]
+
+    async def counts():
+        async with Session() as s:
+            return (await s.execute(
+                select(OfferClick).where(OfferClick.app_id == aid)
+            )).scalars().all()
+
+    rows = loop.run_until_complete(counts())
+    assert len(rows) == 1
+    assert rows[0].user_id == 920041
+    assert rows[0].offer_id == oid(loop, "tst_card_a")
+
+    # A different account cannot record a click against this application.
+    other = accepted_user(loop, client, 920042)
+    status, body = post_json(loop, client, f"/api/v1/apps/{aid}/click", other)
+    assert status == 404
 
 
 def test_take_no_link_blocked(loop, client, offers):

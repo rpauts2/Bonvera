@@ -323,7 +323,8 @@ async def holds(c: CallbackQuery):
             snap = a.offer_snapshot or {}
             end = a.hold_until.strftime("%d.%m.%Y") if a.hold_until else "срок не задан"
             state = "сеть подтвердила" if (a.verification or {}).get("network_approved") else "ждём сеть/ручную проверку"
-            lines.append(f"#{a.id} · {snap.get('name','оффер')} · {snap.get('reward',0)} ₽ · до {end} · {state}")
+            reward_text = (f"{snap.get('user_share_percent', 80)}% от выплаты сети" if snap.get("reward_mode") == "percent" else f"{snap.get('reward',0)} ₽")
+            lines.append(f"#{a.id} · {snap.get('name','оффер')} · {reward_text} · до {end} · {state}")
             buttons.append([(f"#{a.id} · {snap.get('name','оффер')[:24]}", f"adm:deal:{a.id}")])
     await c.message.answer("⏳ <b>Холды</b>\n" + ("\n".join(lines) if lines else "пусто"))
     if buttons: await c.message.answer("Открой сделку для доказательств и действий:", reply_markup=ik(*buttons))
@@ -442,7 +443,7 @@ async def deal_detail(c: CallbackQuery):
         txt = (f"🧾 <b>Сделка #{aid}</b>\nПользователь: {u.name or '—'} (@{u.username or '—'}) · <code>{u.id}</code>\n"
                f"Оффер: {snap.get('brand','')} · {snap.get('name','—')} ({snap.get('code','—')})\nУсловие на момент создания: {snap.get('condition','—')}\n"
                f"Особые условия акции на момент создания: {snap.get('promo_notes') or '—'}\nИсточник правил: {snap.get('source_url') or '—'}\n"
-               f"Награда: {snap.get('reward',a.cashback)} ₽ · Холд: {snap.get('hold_days','—')} дн.\nСтатус: <b>{RU.get(a.status,a.status)}</b>\n"
+               f"Награда: {(f'{snap.get('user_share_percent', 80)}% от выплаты сети' if snap.get('reward_mode') == 'percent' else f'{snap.get('reward',a.cashback)} ₽')} · Холд: {snap.get('hold_days','—')} дн.\nСтатус: <b>{RU.get(a.status,a.status)}</b>\n"
                f"Выплата от партнёрской сети: {a.payout} ₽ · Начислено пользователю: {a.cashback} ₽\nХолд до: {hold_until_text} · сеть подтвердила: {'да' if (a.verification or {}).get('network_approved') else 'нет'}\nПричина отказа: {a.reason or '—'}\n"
                f"Файлов подтверждения: {len(a.proof_files or [])}\n\n<b>История:</b>\n{ev}")
         requirements = proof_requirements(a, await s.get(Offer, a.offer_id))

@@ -417,7 +417,7 @@ def test_admin_widget_login_only_allows_configured_admin(loop, client, monkeypat
     assert any(row["id"] == 919991 for row in users["data"]["items"])
     status, finance = get_json(loop, client, "/api/v1/admin/section/finance", result["token"])
     assert status == 200 and "wallet_credits" in finance["data"]["items"]
-    for section in ("offers", "applications", "payouts", "broadcasts", "audit"):
+    for section in ("offers", "applications", "payouts", "broadcasts", "audit", "clicks"):
         section_status, section_body = get_json(loop, client, f"/api/v1/admin/section/{section}", result["token"])
         assert section_status == 200 and section_body["data"]["section"] == section
     status, denied = get_json(loop, client, "/api/v1/admin/section/users")

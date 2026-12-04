@@ -280,17 +280,17 @@ async def rej_do(m: Message, state: FSMContext, bot: Bot):
                 await state.clear()
                 return await m.answer("Запрос на вывод уже обработан; повторный возврат запрещён.")
             raw_reason = (m.text or "").strip()
-            if p.status == "review_required":
+            if p.status in ("processing", "review_required"):
                 prefix = "НЕ ПЕРЕВЕДЕНО:"
                 if not raw_reason.upper().startswith(prefix):
-                    return await m.answer("Возврат заблокирован. Сначала проверь банковскую выписку. Если перевода точно не было, введи: НЕ ПЕРЕВЕДЕНО: причина. Если перевод был — не возвращай деньги, подтверди фактический перевод.")
+                    return await m.answer("Возврат заблокирован. Запрос уже в обработке или заморожен. Сначала проверь банковскую выписку. Если перевода точно не было, введи: НЕ ПЕРЕВЕДЕНО: причина. Если перевод был — не возвращай деньги, подтверди фактический перевод.")
                 reason = raw_reason[len(prefix):].strip()
                 if not reason:
                     return await m.answer("После «НЕ ПЕРЕВЕДЕНО:» укажи причину. Состояние запроса не изменено.")
             else:
                 reason = raw_reason or "Причина не указана"
             old = p.status
-            audit_reason = (("Проверено администратором: банковский перевод не выполнялся. " if old == "review_required" else "") + reason)[:1500]
+            audit_reason = (("Проверено администратором: банковский перевод не выполнялся. " if old in ("processing", "review_required") else "") + reason)[:1500]
             p.status, p.admin_note, p.updated_at, p.processed_by = "rejected", audit_reason, datetime.utcnow(), m.from_user.id
             ref = f"withdraw-refund:{p.id}"
             exists = (await s.execute(select(WalletEntry).where(WalletEntry.ref == ref))).scalar_one_or_none()
@@ -408,8 +408,8 @@ async def payout_reject(c: CallbackQuery, state: FSMContext):
         p = await s.get(PayoutReq, pid)
         if not p or p.status not in ("pending", "processing", "review_required"): return await c.answer("Запрос уже обработан", show_alert=True)
     await state.set_state(A.rej); await state.update_data(payout_id=pid)
-    if p.status == "review_required":
-        await c.message.answer(f"Запрос #{pid} заморожен после отзыва партнёрского лида. Перед возвратом ОБЯЗАТЕЛЬНО проверь банковскую выписку. Если перевода точно не было, введи: НЕ ПЕРЕВЕДЕНО: причина. Если перевод был — не отклоняй запрос, нажми «Подтвердить фактический перевод».")
+    if p.status in ("processing", "review_required"):
+        await c.message.answer(f"Запрос #{pid} уже в обработке или заморожен после отзыва лида. Перед возвратом ОБЯЗАТЕЛЬНО проверь банковскую выписку. Если перевода точно не было, введи: НЕ ПЕРЕВЕДЕНО: причина. Если перевод был — не отклоняй запрос, нажми «Подтвердить фактический перевод».")
     else:
         await c.message.answer(f"Укажи причину отклонения запроса на вывод #{pid}. Деньги будут возвращены на доступный баланс.")
     await c.answer()

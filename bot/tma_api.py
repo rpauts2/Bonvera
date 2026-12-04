@@ -21,7 +21,7 @@ from sqlalchemy.exc import IntegrityError
 from bot import services
 from bot.bonuses import CHANNEL_BONUS, grant_bonus
 from bot.config import cfg
-from bot.db import AdminAuditEvent, App, Bank, BroadcastCampaign, DealEvent, DealMessage, Offer, OfferEvent, PayoutEvent, PayoutReq, PbLog, RefAcc, Session, TmaSession, Tier, User, WalletEntry
+from bot.db import AdminAuditEvent, App, Bank, BroadcastCampaign, DealEvent, DealMessage, Offer, OfferEvent, OfferClick, PayoutEvent, PayoutReq, PbLog, RefAcc, Session, TmaSession, Tier, User, WalletEntry
 from bot.logic import notify, parse_subid, phone_decrypt, phone_encrypt, phone_norm, phash, subid
 from bot.proofs import proof_progress, proofs_complete
 from bot.tma_auth import InitDataError, create_session, session_user_id, token_hash, verify_init_data, verify_telegram_login
@@ -386,6 +386,44 @@ async def app_detail(request):
         if a is None:
             return err("not_found", "Сделка не найдена.", 404)
         return ok(await services.app_detail(s, a))
+
+
+async def app_partner_click(request):
+    """Record an authenticated user click before opening the partner destination.
+
+    Clicks are attributed to the BONVERA application. Exact network click
+    attribution is only possible when a partner explicitly returns its own
+    click identifier in a postback; this endpoint does not invent that link.
+    """
+    try:
+        aid = int(request.match_info["id"])
+    except (TypeError, ValueError):
+        return err("not_found", "Сделка не найдена.", 404)
+    uid = request["uid"]
+    async with Session() as s:
+        a = (await s.execute(
+            select(App).where(App.id == aid, App.user_id == uid)
+        )).scalar_one_or_none()
+        if a is None:
+            return err("not_found", "Сделка не найдена.", 404)
+        if a.status not in ("new", "proof"):
+            return err("closed", "Переход к партнёру для этой сделки закрыт.", 409)
+        snapshot = a.offer_snapshot or {}
+        offer = await s.get(Offer, a.offer_id)
+        destination = snapshot.get("url") or (offer.url if offer else "")
+        if not destination:
+            return err("no_link", "У предложения пока нет партнёрской ссылки.", 409)
+        from bot.logic import link
+        personal_link = link(
+            destination, a.subid,
+            snapshot.get("link_param") or (offer.link_param if offer else "subid"),
+        )
+        click_id = uuid4().hex
+        s.add(OfferClick(
+            click_id=click_id, app_id=a.id, user_id=uid, offer_id=a.offer_id,
+        ))
+        await s.commit()
+    return ok({"click_id": click_id, "url": personal_link})
 
 
 async def app_proofs_upload(request):

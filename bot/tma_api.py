@@ -1017,6 +1017,7 @@ async def admin_section(request):
             # network retries callbacks or sends later status corrections.
             converted_apps = (
                 select(App.offer_id.label("offer_id"), App.id.label("app_id"))
+                .join(OfferClick, OfferClick.app_id == App.id)
                 .join(PbLog, PbLog.subid == App.subid)
                 .where(
                     PbLog.status.in_(PB_OK),

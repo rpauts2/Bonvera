@@ -203,9 +203,11 @@ async def take(c: CallbackQuery, state: FSMContext, answer=True):
         await s.commit()
         url = link(o.url, a.subid, o.link_param); age = o.age_min
     dl = datetime.utcnow() + timedelta(hours=cfg.booking_h)
+    reward_label = (f"{float(o.user_share_percent or 80):g}% от фактической выплаты сети"
+                    if (o.reward_mode or "fixed") == "percent" else f"{reward} ₽")
     await c.message.answer(
         f"🚀 <b>Заявка #{a.id} открыта</b>\n\n🔗 Твоя ссылка:\n{url or '⚠️ ссылка не задана — напиши в поддержку'}\n\n"
-        f"🎯 {o.action}\n🔞 " + (f"{o.age_min}–{o.age_max} лет" if o.age_max < 120 else f"{o.age_min}+ лет") + f"\n💵 Вознаграждение: {reward} ₽ после проверки" + f"\n⏳ Холд: до {o.hold} дней после подтверждения сети\n⏳ Бронь до {dl:%d.%m %H:%M} UTC\n\n"
+        f"🎯 {o.action}\n🔞 " + (f"{o.age_min}–{o.age_max} лет" if o.age_max < 120 else f"{o.age_min}+ лет") + f"\n💵 Вознаграждение: {reward_label} после проверки" + f"\n⏳ Холд: до {o.hold} дней после подтверждения сети\n⏳ Бронь до {dl:%d.%m %H:%M} UTC\n\n"
         f"❗️ Оформляй <b>только по этой ссылке</b>, не через приложение банка.\nВыполнил — жми «📤 Загрузить скрин».",
         reply_markup=ik([("📤 Загрузить скрин", f"proof:{a.id}")], [("📋 Мои заявки", "myapps")]),
         disable_web_page_preview=True)
